@@ -243,6 +243,16 @@ body[data-t="perf"] [data-tipo="carg"],body[data-t="carg"] [data-tipo="perf"]{di
 .allok{padding:12px;border-radius:10px;background:var(--chip);font-weight:650;color:var(--ok)}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center}
 .bar .btn{flex:1;max-width:340px}
+.bar .btn.barhome{flex:0 0 auto;min-width:58px;padding:4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:20px;line-height:1}
+.bar .btn.barhome small{font-size:11px;font-weight:700;margin-top:2px}
+.home{position:fixed;inset:0;z-index:95;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
+.homein{max-width:680px;margin:0 auto;padding:22px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.homehd .k{margin:0;font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.homehd h2{margin:4px 0 0;font-size:24px}
+.homeback{width:100%;margin:14px 0 0;min-height:52px;font-size:16px;font-weight:700;border-color:var(--acc);color:var(--acc)}
+.homenew{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.homenew .btn{min-height:58px;font-size:16px}
+.hrow.hdone{opacity:.92}
 .viewer{position:fixed;inset:0;z-index:90;background:#55595d;overflow:auto}
 .vbar{position:sticky;top:0;z-index:2;background:var(--panel);display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);align-items:center}
 .vbar h2{font-size:18px;margin:0 auto 0 0}
@@ -683,7 +693,20 @@ body.lock{overflow:hidden}
 </main>
 <p class="foot">Funciona sin internet. Los datos quedan en este teléfono hasta que descargues o compartas el informe.</p>
 
+<div class="home" id="home" hidden role="dialog" aria-label="Menú de posturas">
+  <div class="homein">
+    <div class="homehd"><div><p class="k">DMC · Checklist de frente</p><h2>¿Qué postura quieres trabajar?</h2></div></div>
+    <button class="btn homeback" type="button" id="homeClose" hidden>Volver al checklist</button>
+    <div class="homenew"><button class="btn pri" type="button" data-homenew="perf">+ Nueva perforación</button><button class="btn pri" type="button" data-homenew="carg">+ Nuevo carguío</button></div>
+    <h3 class="hh">Posturas en curso</h3>
+    <div class="hlist" id="homeList"></div>
+    <div id="homeDone"></div>
+    <div class="btns" style="margin-top:16px"><button class="btn ghost" type="button" id="homeAll">Ver todos mis checklists</button></div>
+  </div>
+</div>
+
 <div class="bar">
+  <button class="btn barhome" type="button" id="barHome" aria-label="Menú de posturas"><span aria-hidden="true">☰</span><small>Menú</small></button>
   <a class="btn" href="#s-revision" id="barRev">Revisión</a>
   <button class="btn pri" type="button" id="barView">Ver informe</button>
 </div>
@@ -1791,8 +1814,9 @@ function renderHistory(){
   const qs=normName($('#hq').value).trim(), toks=$('#hq').value.split(/\s+/).map(normName).filter(Boolean);
   const list=hRecs.filter(r=>{const hay=normName([r.frente,r.fecha,fd(r.fecha),r.turno,r.jefe,TIPOS[hTipo(r)]].join(' '));return toks.every(t=>hay.includes(t));})
     .sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||(b.savedAt||'').localeCompare(a.savedAt||''));
-  const G=openGroups(), chip=(r,l)=>r?`<button class="btn stg${r.conf?' ok':''}${r.id===S.hid?' cur':''}" type="button" data-hopen="${esc(r.id)}">${l}<small>${r.id===S.hid?'abierto ahora':r.conf?'✓ confirmado':'en curso'}</small></button>`:`<span class="stg none">${l}<small>sin iniciar</small></span>`;
-  setH($('#hcur'),G.length?`<h3 class="hh">En curso (${G.length})</h3>`+G.map(g=>{const r0=g[0],pf=g.find(r=>hTipo(r)==='perf'),cg=g.find(r=>hTipo(r)==='carg');return `<div class="hrow hcur"><div><b>${esc(r0.frente||'Sin nombre')}</b><small>${r0.fecha?fd(r0.fecha):''}${r0.turno?' · Turno '+esc(r0.turno):''} · guardado ${fdt(r0.savedAt)}</small></div><div class="hbtns">${chip(pf,'Perforación')}${chip(cg,'Carguío')}</div></div>`;}).join('')+'<h3 class="hh">Todos</h3>':'');
+  const G=openGroups();
+  setH($('#hcur'),G.length?`<h3 class="hh">En curso (${G.length})</h3>`+curRows(G)+'<h3 class="hh">Todos</h3>':'');
+  if(!$('#home').hidden) renderHome();
   renderStageInfo();
   if(!hRecs.length){el.innerHTML='<p class="hint">Todavía no hay checklists guardados. Se guardan solos mientras los llenas.</p>';return;}
   if(!list.length){el.innerHTML=`<p class="hint">No hay checklists que coincidan con "${esc($('#hq').value)}".</p>`;return;}
@@ -1876,6 +1900,28 @@ function renderStageInfo(){
     :hasData(S)?`Al tocar "${N==='carguío'?'Carguío':'Perforación'}" se crea su checklist con los datos de esta postura, y este queda guardado.`:'';
   setH(el,`${a?'<span>'+a+'</span> ':''}<a href="#s-historial">Mis checklists${n?' · '+n+' en curso':''}</a>`);
 }
+function when(iso){if(!iso) return '—';const d=new Date(iso),n=new Date(),hm=`${pad(d.getHours())}:${pad(d.getMinutes())}`,day=x=>x.toDateString(),y=new Date(n);y.setDate(n.getDate()-1);return day(d)===day(n)?'hoy a las '+hm:day(d)===day(y)?'ayer a las '+hm:fdt(iso);}
+function curRows(G,cls){
+  const chip=(r,l,o)=>r?`<button class="btn stg${r.conf?' ok':''}${r.id===S.hid?' cur':''}" type="button" data-hopen="${esc(r.id)}">${l}<small>${r.id===S.hid?'abierto ahora':r.conf?'✓ confirmado':'en curso'}</small></button>`:o?`<button class="btn stg none" type="button" data-hstart="${esc(o.id)}:${l==='Carguío'?'carg':'perf'}">${l}<small>+ iniciar</small></button>`:`<span class="stg none">${l}<small>sin iniciar</small></span>`;
+  return G.map(g=>{const r0=g[0],pf=g.find(r=>hTipo(r)==='perf'),cg=g.find(r=>hTipo(r)==='carg');return `<div class="hrow ${cls||'hcur'}"><div><b>${esc(r0.frente||'Sin nombre')}</b><small>${r0.fecha?fd(r0.fecha):''}${r0.turno?' · Turno '+esc(r0.turno):''} · guardado ${when(r0.savedAt)}</small></div><div class="hbtns">${chip(pf,'Perforación',cg)}${chip(cg,'Carguío',pf)}</div></div>`;}).join('');
+}
+/* menú de inicio: elegir qué postura continuar */
+function doneGroups(){
+  if(!hRecs) return [];
+  const G=new Map(); for(const r of hRecs){const k=recPid(r)||r.id; if(!G.has(k)) G.set(k,[]); G.get(k).push(r);}
+  return [...G.values()].filter(g=>g.every(r=>r.conf)).map(g=>g.sort(byNew)).sort((a,b)=>byNew(a[0],b[0])).slice(0,4);
+}
+function renderHome(){
+  const G=openGroups(), D=doneGroups();
+  setH($('#homeList'),G.length?curRows(G):'<p class="hint">No hay posturas en curso. Empieza un checklist nuevo.</p>');
+  setH($('#homeDone'),D.length?'<h3 class="hh">Confirmados recientes</h3><div class="hlist">'+curRows(D,'hdone')+'</div>':'');
+  const cur=hasData(S); $('#homeClose').hidden=!cur; if(cur) $('#homeClose').textContent='Volver a '+(S.d.frente.trim()||'el checklist abierto');
+}
+function openHome(){
+  if(hRecs===null){$('#s-historial').scrollIntoView({behavior:'smooth'});return;}
+  autoHist(true); renderHome(); $('#home').hidden=false; $('#home').scrollTop=0; document.body.classList.add('lock');
+}
+function closeHome(){$('#home').hidden=true;document.body.classList.toggle('lock',!$('#viewer').hidden||$('#s-plano').classList.contains('full'));}
 function openGroups(){
   if(!hRecs) return [];
   const G=new Map(); for(const r of hRecs){const k=recPid(r)||r.id; if(!G.has(k)) G.set(k,[]); G.get(k).push(r);}
@@ -1901,12 +1947,20 @@ document.addEventListener('change',async e=>{
   else if(act==='del') toast(`¿Borrar "${rec.frente||'checklist'}" de este teléfono?`,{label:'Borrar',fn:async()=>{try{await idbReq('readwrite',x=>x.delete(id));await loadHistory();toast('Checklist borrado del teléfono.');}catch(_){toast('No se pudo borrar.');}}});
 });
 document.addEventListener('click',async e=>{
+  const st0=e.target.closest('[data-hstart]');
+  if(st0){const [id,t]=st0.dataset.hstart.split(':'), rec=hRecs&&hRecs.find(x=>x.id===id); if(!rec) return; const fh=!!st0.closest('#home');
+    if(rec.id!==S.hid){await autoHist(true); const st=normalize(rec.state); if(!st.hid) st.hid=rec.id; openState(st);} await switchStage(t); if(fh) closeHome(); return;}
+  const nw=e.target.closest('[data-homenew]');
+  if(nw){const t=nw.dataset.homenew, had=hasData(S); await autoHist(true); openState(blank(t),'Nuevo checklist de '+TNAME[t]+'.'+(had?' El anterior quedó guardado en Mis checklists.':'')); closeHome(); return;}
+  if(e.target.closest('#homeClose')){closeHome();return;}
+  if(e.target.closest('#homeAll')){closeHome();$('#s-historial').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(e.target.closest('#barHome')){openHome();return;}
   const hs=e.target.closest('[data-hsend]');
   if(hs){const rec=hRecs&&hRecs.find(x=>x.id===hs.dataset.hsend);if(!rec) return;hs.disabled=true;try{const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;const r=await putState(st,'Mis checklists');if(rec.id===S.hid){S.sent={key:r.key,at:new Date().toISOString(),h:stableHash(S)};persist();renderSendState();}toast(sendMsg(r));}catch(err){toast(sendErr(err));}finally{hs.disabled=false;}return;}
   const o=e.target.closest('[data-hopen]'), r=e.target.closest('[data-hrep]'), d=e.target.closest('[data-hdel]');
   if(!o&&!r&&!d) return;
   const id=(o||r||d).dataset.hopen||(o||r||d).dataset.hrep||(o||r||d).dataset.hdel, rec=hRecs&&hRecs.find(x=>x.id===id); if(!rec) return;
-  if(o){if(rec.id===S.hid){window.scrollTo({top:0});toast('Ese checklist ya está abierto.');return;} await autoHist(true); const st=normalize(rec.state); if(!st.hid) st.hid=rec.id; openState(st,`Abierto: ${TNAME[st.tipo]} de ${rec.frente||'checklist sin nombre'}.`);}
+  if(o){const fh=!!o.closest('#home'); if(rec.id===S.hid){if(fh) closeHome(); else{window.scrollTo({top:0});toast('Ese checklist ya está abierto.');} return;} await autoHist(true); const st=normalize(rec.state); if(!st.hid) st.hid=rec.id; openState(st,`Abierto: ${TNAME[st.tipo]} de ${rec.frente||'checklist sin nombre'}.`); if(fh) closeHome();}
   else if(r){const st=normalize(rec.state);saveFile(repName(st),reportHTML(st),'text/html');}
   else confirmTap(d,async()=>{try{await idbReq('readwrite',x=>x.delete(id));await loadHistory();toast('Checklist borrado del teléfono.');}catch(_){toast('No se pudo borrar.');}});
 });
@@ -2044,7 +2098,7 @@ $('#aClose').onclick=acClose;
 $('#aDown').onclick=async()=>{if(!AC.open) return;toast('Preparando el informe…');try{const st=await acFull(AC.open);saveFile(repName(st),reportHTML(st),'text/html');}catch(e){toast('No se pudieron leer las fotos guardadas.');}};
 $('#aOpen').onclick=async()=>{if(!AC.open) return;toast('Abriendo…');try{const st=await acFull(AC.open);const r=AC.open;acClose();replaceState(st,'Abierto desde el Archivo: '+(r.frente||'checklist')+'.');window.scrollTo({top:0});}catch(e){toast('No se pudo abrir este checklist.');}};
 $('#aDel').onclick=e=>{const r=AC.open;if(!r) return;confirmTap(e.currentTarget,async()=>{try{await AC.db.collection('informes').doc(r.id).delete();if(AC.assets){for(const id of [...Object.values(r.fotos||{}),r.planImg].filter(Boolean)){try{await AC.assets.delete(id);}catch(_){}}}acClose();toast('Checklist borrado del Archivo central.');}catch(err){toast('No se pudo borrar (necesitas ser editor).');}});};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#aViewer').hidden) acClose();if(e.key==='Escape'&&!$('#lightbox').hidden) $('#lbClose').click();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#home').hidden&&hasData(S)) closeHome();if(e.key==='Escape'&&!$('#aViewer').hidden) acClose();if(e.key==='Escape'&&!$('#lightbox').hidden) $('#lbClose').click();});
 (async()=>{
   const C=window.claude&&typeof window.claude.use==='function'?window.claude:null; if(!C) return;
   const [db,assets,user]=await Promise.all(['db','assets','user'].map(n=>C.use(n).catch(()=>null)));
@@ -2385,7 +2439,7 @@ planRO.observe($('#planBox'));
 document.head.insertAdjacentHTML('beforeend','<style>'+REPORT_CSS+'</style>');
 
 /* ---------- inicio ---------- */
-buildUI(); fillNames(); fillUbt(); fillJumbo(); fillMemo(); loadHistory();
+buildUI(); fillNames(); fillUbt(); fillJumbo(); fillMemo(); loadHistory().then(()=>{if(hRecs!==null&&!/[?&]nomenu/.test(location.search)) openHome();});
 const start=hot=>{
   const st=(hot&&hot.d)?hot:loadLocal(); S=normalize(st); mode=defMode(); renderAll();
   try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot) window.claude.hot.snapshot(()=>S);}catch(e){}
