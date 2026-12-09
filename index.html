@@ -264,6 +264,8 @@ body[data-t="perf"] [data-tipo="carg"],body[data-t="carg"] [data-tipo="perf"]{di
 .homeback{width:100%;margin:14px 0 0;min-height:52px;font-size:16px;font-weight:700;border-color:var(--acc);color:var(--acc)}
 .homenew{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
 .homenew .btn{min-height:58px;font-size:16px}
+.homeopen{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:56px;margin:0 0 8px;font-size:15px;font-weight:700;line-height:1.2}
+.homeopen small{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
 .hrow.hdone{opacity:.92}
 .viewer{position:fixed;inset:0;z-index:90;background:#55595d;overflow:auto}
 .vbar{position:sticky;top:0;z-index:2;background:var(--panel);display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);align-items:center}
@@ -701,8 +703,9 @@ body.lock{overflow:hidden}
   <h2>Archivo</h2>
   <p class="lead">Todo se guarda solo en este teléfono, en <a href="#s-historial" style="color:var(--acc);font-weight:700">Mis checklists</a>.</p>
   <div class="btns">
+    <button class="btn pri" type="button" id="bSendCk">Enviar checklist</button>
     <button class="btn" type="button" id="bNew">Nuevo checklist</button>
-    <label class="btn">Abrir un informe<input type="file" id="openIn" class="vh"></label>
+    <label class="btn">Abrir checklist o informe<input type="file" id="openIn" class="vh"></label>
     <button class="btn pri" type="button" id="bInstall" hidden>Instalar como app</button>
   </div>
   <p class="hint" id="instHint" hidden></p>
@@ -725,6 +728,7 @@ body.lock{overflow:hidden}
     <div class="homehd"><div><p class="k">Checklist de frente · Perforación y carguío</p><h2>¿Qué postura quieres trabajar?</h2></div></div>
     <button class="btn homeback" type="button" id="homeClose" hidden>Volver al checklist</button>
     <div class="homenew"><button class="btn pri" type="button" data-homenew="perf">+ Nueva perforación</button><button class="btn pri" type="button" data-homenew="carg">+ Nuevo carguío</button></div>
+    <label class="btn homeopen">📂 Abrir checklist desde archivo<small>Formatos admitidos: .html y .json</small><input type="file" id="openIn2" class="vh"></label>
     <h3 class="hh">Posturas en curso</h3>
     <div class="hlist" id="homeList"></div>
     <div id="homeDone"></div>
@@ -769,7 +773,7 @@ body.lock{overflow:hidden}
     <svg class="tick" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><path d="M36 62l17 17 32-36"/></svg>
     <h2 id="doneT">¡Checklist completado!</h2>
     <p id="doneTxt"></p>
-    <div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn noart" type="button" data-act="share" id="doneShare" hidden>Compartir</button><button class="btn" type="button" data-act="menu">Ir al menú</button><button class="btn" type="button" data-act="done">Listo</button></div>
+    <div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn noart" type="button" data-act="share" id="doneShare" hidden>Compartir</button><button class="btn" type="button" data-act="ck">Enviar checklist</button><button class="btn" type="button" data-act="menu">Ir al menú</button><button class="btn" type="button" data-act="done">Listo</button></div>
   </div>
 </div>
 <datalist id="names"></datalist><datalist id="ubtList"></datalist><datalist id="ugtList"></datalist><datalist id="litoList"></datalist><datalist id="jumboList"></datalist><datalist id="modeloList"><option value="Sandvik DD311"><option value="Sandvik DD321"><option value="Sandvik DD421"><option value="Sandvik DD422i"><option value="Epiroc Boomer S1 D"><option value="Epiroc Boomer S2"><option value="Epiroc Boomer 282"><option value="Epiroc Boomer M2 C"></datalist>
@@ -1363,10 +1367,11 @@ function fromOldDMC(doc){
 }
 function stateFromText(text){
   if(/^\s*\{/.test(text)){const o=JSON.parse(text);if(o._files) restoreFiles(o._files);return normalize(o.state||o);}
-  const doc=new DOMParser().parseFromString(text,'text/html'), js=doc.getElementById('chk-data');
+  const doc=new DOMParser().parseFromString(text,'text/html'), js=doc.getElementById('chk-data'), fj=doc.getElementById('chk-files');
+  if(fj){try{restoreFiles(JSON.parse(fj.textContent));}catch(_){}}
   if(js){const raw=JSON.parse(js.textContent), im=doc.querySelector('image[data-plan-img]'); if(raw.plan&&raw.plan.img&&im) raw.plan.img.data=im.getAttribute('href'); const st=normalize(raw); const f={}; doc.querySelectorAll('img[data-slot]').forEach(im=>{f[im.dataset.slot]=im.getAttribute('src');}); return normalize(Object.assign(st,{fotos:f}));}
   if(doc.querySelector('.dmc-report')) return normalize(fromOldDMC(doc));
-  throw new Error('No reconozco este archivo como informe o respaldo.');
+  throw new Error('No reconozco este archivo como checklist, informe o respaldo de esta app.');
 }
 
 /* ---------- informe ---------- */
@@ -1472,6 +1477,17 @@ function stampNow(){const t=new Date();return `Generado el ${fd(today())} a las 
 function reportHTML(st){
   const data=JSON.stringify(Object.assign({},st,{fotos:{},plan:Object.assign({},st.plan,{img:st.plan.img?{w:st.plan.img.w,h:st.plan.img.h}:null})})).replace(/</g,'\\u003c');
   return `<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Informe DMC - ${esc(st.d.frente||'frente')}</title><style>body{margin:0;background:#fff}${REPORT_CSS}</style></head><body>${reportBody(st,stampNow())}<script type="application/json" id="chk-data">${data}</`+`script></body></html>`;
+}
+const ckName=st=>`checklist_DMC_${st.tipo==='perf'?'PERF':'CARG'}_${slug(st.d.frente)}_${st.d.fecha||today()}.html`;
+async function filesOf(st){const F={}; for(const k in st.adj) for(const a of st.adj[k]){try{const b=await adjBlob(a); if(b) F[a.id]={name:a.name,data:await blobUrl(b)};}catch(_){}} return F;}
+async function checklistFile(st){
+  let h=reportHTML(st); const F=await filesOf(st);
+  if(Object.keys(F).length) h=h.replace('</body></html>','<script type="application/json" id="chk-files">'+JSON.stringify(F).replace(/</g,'\\u003c')+'</'+'script></body></html>');
+  return h.replace('<body>','<body><div class="ckb" style="font-family:Arial,Helvetica,sans-serif;background:#fff4e5;border-bottom:2px solid #d9480f;color:#7c2d12;padding:12px 16px;font-size:14px;line-height:1.4"><b>Checklist DMC para abrir en la app.</b> En la app: ☰ Menú → <b>Abrir checklist desde archivo</b> y elige este archivo. Se abre el checklist completo para verlo o editarlo. Abajo se ve como informe.</div><style>@media print{.ckb{display:none}}</style>');
+}
+async function sendChecklist(st){
+  st=st||S; if(!hasData(st)){toast('Este checklist todavía está vacío.');return;}
+  toast('Preparando el checklist…'); try{const h=await checklistFile(st); await shareFile(ckName(st),h,'text/html');}catch(e){toast('No se pudo preparar el archivo.');}
 }
 const repName=st=>`informe_DMC_${st.tipo==='perf'?'PERF':'CARG'}_${slug(st.d.frente)}_${st.d.fecha||today()}.html`;
 
@@ -1930,7 +1946,7 @@ function renderHistory(){
   renderStageInfo();
   if(!hRecs.length){el.innerHTML='<p class="hint">Todavía no hay checklists guardados. Se guardan solos mientras los llenas.</p>';return;}
   if(!list.length){el.innerHTML=`<p class="hint">No hay checklists que coincidan con "${esc($('#hq').value)}".</p>`;return;}
-  el.innerHTML=`<p class="hint" style="margin:0">${list.length} de ${hRecs.length} ${pl(hRecs.length,'checklist','checklists')}</p>`+list.slice(0,60).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[hTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Terminado</span>':'<span class="pill">En curso</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} tiros${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-hopen="${esc(r.id)}">Abrir</button><select data-hmore="${esc(r.id)}" aria-label="Más acciones"><option value="">Más ▾</option><option value="rep">Descargar informe</option>${AC.db?'<option value="send">Enviar al Archivo central</option>':''}<option value="del">Borrar del teléfono</option></select></div></div>`).join('');
+  el.innerHTML=`<p class="hint" style="margin:0">${list.length} de ${hRecs.length} ${pl(hRecs.length,'checklist','checklists')}</p>`+list.slice(0,60).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[hTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Terminado</span>':'<span class="pill">En curso</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} tiros${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-hopen="${esc(r.id)}">Abrir</button><select data-hmore="${esc(r.id)}" aria-label="Más acciones"><option value="">Más ▾</option><option value="ck">Enviar checklist</option><option value="rep">Descargar informe</option>${AC.db?'<option value="send">Enviar al Archivo central</option>':''}<option value="del">Borrar del teléfono</option></select></div></div>`).join('');
 }
 const hTipo=r=>r.tipo||(r.state&&r.state.tipo)||'carg';
 const acTipo=r=>r._t||(r._t=(()=>{try{return JSON.parse(r.estado).tipo||'carg';}catch(e){return 'carg';}})());
@@ -2053,6 +2069,7 @@ document.addEventListener('change',async e=>{
   const m=e.target.closest&&e.target.closest('[data-hmore]'); if(!m) return;
   const id=m.dataset.hmore, act=m.value, rec=hRecs&&hRecs.find(x=>x.id===id); m.value=''; if(!rec||!act) return;
   if(act==='rep'){const st=normalize(rec.state);saveFile(repName(st),reportHTML(st),'text/html');}
+  else if(act==='ck'){const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;sendChecklist(st);}
   else if(act==='send'){try{const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;const r=await putState(st,'Mis checklists');if(rec.id===S.hid){S.sent={key:r.key,at:new Date().toISOString(),h:stableHash(S)};persist();renderSendState();}toast(sendMsg(r));}catch(err){toast(sendErr(err));}}
   else if(act==='del') toast(`¿Borrar "${rec.frente||'checklist'}" de este teléfono?`,{label:'Borrar',fn:async()=>{try{await idbReq('readwrite',x=>x.delete(id));await loadHistory();toast('Checklist borrado del teléfono.');}catch(_){toast('No se pudo borrar.');}}});
 });
@@ -2477,7 +2494,9 @@ document.addEventListener('change',async e=>{
     catch(err){toast(err.message||'No se pudo leer el DXF.');}
     return;}
   if(el.id==='imgIn'||el.id==='imgCam'){const f=el.files&&el.files[0];el.value='';if(!f) return;importPlanFile(f,el.id==='imgCam'?'Foto del plano':'');return;}
-  if(el.id==='openIn'){const f=el.files&&el.files[0];el.value='';if(!f) return;try{const st=stateFromText(await f.text());replaceState(st,'Abierto: '+(st.d.frente||f.name)+'.');}catch(err){toast(err.message||'No se pudo abrir el archivo.');}return;}
+  if(el.id==='openIn'||el.id==='openIn2'){const f=el.files&&el.files[0], fh=el.id==='openIn2';el.value='';if(!f) return;
+    try{const st=stateFromText(await f.text()); await autoHist(true); replaceState(st,`Abierto: ${TNAME[st.tipo]} de ${st.d.frente||f.name}. Quedó guardado en Mis checklists.`); if(fh) closeHome(); autoHist(true);}
+    catch(err){toast(err.message||'No se pudo abrir el archivo.');}return;}
   if(el.id==='csvIn'){const fs=[...(el.files||[])];el.value='';if(!fs.length) return;const ok=[],bad=[];
     for(const f of fs){try{ok.push(stateFromText(await f.text()));}catch(err){bad.push(f.name);}}
     if(ok.length){ok.sort((a,b)=>(a.d.fecha+a.d.frente).localeCompare(b.d.fecha+b.d.frente));await saveFile(`consolidado_DMC_${today()}.csv`,buildCSV(ok),'text/csv');}
@@ -2535,12 +2554,14 @@ document.addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]'); if(!a) return;
   if(a.dataset.act==='down') down(); else if(a.dataset.act==='share') share(); else if(a.dataset.act==='send') sendCurrent(false);
   else if(a.dataset.act==='done'){$('#done').hidden=true;$('#viewer').hidden=true;document.body.classList.remove('lock');}
+  else if(a.dataset.act==='ck'){sendChecklist();}
   else if(a.dataset.act==='menu'){$('#done').hidden=true;$('#viewer').hidden=true;document.body.classList.remove('lock');openHome();}
 });
 $('#vClose').onclick=()=>{$('#viewer').hidden=true;document.body.classList.remove('lock');};
 const down=()=>saveFile(repName(S),reportHTML(S),'text/html'), share=()=>shareFile(repName(S),reportHTML(S),'text/html');
 $('#bDown').onclick=down; $('#vDown').onclick=down; $('#bShare').onclick=share; $('#vShare').onclick=share;
 $('#vPrint').onclick=()=>{$('#printRoot').innerHTML=reportBody(S,stampNow());try{window.print();}catch(e){toast('Este navegador no permite imprimir desde aquí.');}};
+$('#bSendCk').onclick=()=>sendChecklist();
 $('#bBackup').onclick=async()=>{const F={}; for(const k in S.adj) for(const a of S.adj[k]){try{const b=await adjBlob(a); if(b) F[a.id]={name:a.name,data:await blobUrl(b)};}catch(_){}}
   saveFile(`respaldo_DMC_${slug(S.d.frente)}_${S.d.fecha||today()}.json`,JSON.stringify(Object.keys(F).length?Object.assign({},S,{_files:F}):S),'application/json');};
 $('#bNew').onclick=$('#bNew2').onclick=e=>{if(hRecs===null) confirmTap(e.currentTarget,newChecklist); else newChecklist();};
