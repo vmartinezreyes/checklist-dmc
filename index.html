@@ -221,6 +221,16 @@ body[data-t="perf"] [data-tipo="carg"],body[data-t="carg"] [data-tipo="perf"]{di
 .ph .pv.has{padding:0;cursor:zoom-in}
 .lightbox{position:fixed;inset:0;z-index:110;background:#000;display:flex;flex-direction:column;color:#fff}
 .lbbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#111}
+#lbTitle{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbstage .lbdoc{margin:0 auto;flex:none;align-self:flex-start;max-width:none}
+.lbstage .lbdoc img{margin:0 0 8px;width:100%;height:auto;display:block;background:#fff;max-width:none}
+.lbstage .lbdoc.tbl{background:#fff;color:#111;padding:8px;width:max-content;font-size:13px;margin:0}
+.lbdoc h4{margin:10px 0 6px;font-size:1.15em;color:#111}
+.lbload{margin:24px 16px;color:#ccc;font-size:15px;text-align:center}
+.lbdoc.tbl .lbload{color:#444}
+.xt{border-collapse:collapse;font-size:1em}
+.xt td,.xt th{border:1px solid #cfcfcf;padding:.2em .5em;white-space:nowrap;text-align:left;font-weight:400}
+.xt th{background:#f1f1f1;color:#777;font-size:.85em;position:sticky;left:0}
 .lbbar b{font-size:17px}
 .lbbar .btn{background:#222;color:#fff;border-color:#444}
 .lbstage{flex:1;min-height:0;overflow:auto;display:flex;position:relative;cursor:zoom-in;touch-action:pan-x pan-y;overscroll-behavior:contain}
@@ -300,6 +310,16 @@ body.lock{overflow:hidden}
 .stageinfo{margin:8px 0 2px;font-size:14px;color:var(--muted);line-height:1.4}
 .stageinfo:empty{display:none}
 .derived .dif b{color:var(--warn)}
+.cmpw{overflow-x:auto;margin:4px 0 8px}
+.cmpt{width:100%;border-collapse:collapse;font-size:14px}
+.cmpt th{font-size:12px;font-weight:700;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1.5px solid var(--line)}
+.cmpt td{padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.cmpt td:first-child{white-space:normal;font-weight:600}
+.cmpt .good{color:var(--ok);font-weight:700}
+.cmpt .bad{color:#ef4444;font-weight:700}
+.cmpt .inr{color:var(--ok);font-weight:700}
+.cmph{margin:4px 0 0;font-size:12.5px}
+.cmpt td:last-child{white-space:normal;min-width:96px}
 .adj{margin:12px 0 0;padding:10px 12px;border:1.5px dashed var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .adjt{flex:1 1 100%;font-size:14px;font-weight:700;color:var(--muted)}
 .adjl{flex:1 1 100%;display:grid;gap:6px}
@@ -375,7 +395,7 @@ body.lock{overflow:hidden}
   <a href="#s-fotos"><i data-sec="fotos"></i>Fotos</a>
   <a href="#s-sobrante" data-tipo="carg"><i data-sec="sobrante"></i>Sobrante</a>
   <a href="#s-chequeo"><i data-sec="chequeo"></i>Chequeo</a>
-  <a href="#s-obs"><i data-sec="obs"></i>Observaciones</a>
+  <a href="#s-obs"><i data-sec="obs"></i>Comentarios</a>
   <a href="#s-revision"><i id="navRev"></i>Revisión</a>
   <a href="#s-historial">Mis checklists</a>
   <a href="#s-central">Archivo central</a>
@@ -404,6 +424,7 @@ body.lock{overflow:hidden}
   <div class="derived" id="dGeo"></div>
   <h3>Disparo anterior</h3>
   <div class="grid g4 dgrid">
+    <label class="f wide"><span>DTM (código de la tronadura)</span><input type="text" id="f-dtm" data-k="ant.dtm" placeholder="N° DTM" maxlength="30" autocomplete="off"></label>
     <label class="f"><span>SOBRE (%)</span><input type="text" inputmode="decimal" id="f-sobre" data-k="ant.sobre" placeholder="Sobreexcav."></label>
     <label class="f"><span>SUBE (%)</span><input type="text" inputmode="decimal" id="f-sube" data-k="ant.sube" placeholder="Subexcav."></label>
     <label class="f w2"><span>Desarrollo horizontal (m)</span><input type="text" inputmode="decimal" id="f-desh" data-k="ant.des" placeholder="Ej: 2,4"></label>
@@ -433,7 +454,7 @@ body.lock{overflow:hidden}
 
 <section class="card" id="s-equipo" data-tipo="perf">
   <h2>Equipo de perforación</h2>
-  <p class="lead">Jumbo con que se perfora la frente. Si un sistema no funciona, explica en observaciones.</p>
+  <p class="lead">Jumbo con que se perfora la frente. Si un sistema no funciona, explica en comentarios.</p>
   <div class="grid g4">
     <label class="f w2"><span>Equipo / Código</span><input type="text" id="e-jumbo" data-k="d.jumbo" list="jumboList" placeholder="Ej: J-25" autocomplete="off" autocapitalize="characters"></label>
     <label class="f w2"><span>Modelo jumbo</span><input type="text" id="e-modelo" data-k="eq.modelo" list="modeloList" placeholder="Ej: Sandvik DD321" autocomplete="off"></label>
@@ -444,7 +465,7 @@ body.lock{overflow:hidden}
 
 <section class="card" id="s-insp" data-tipo="perf">
   <h2>Inspección de frente</h2>
-  <p class="lead">Antes de perforar. Si respondes "No", explica en observaciones.</p>
+  <p class="lead">Antes de perforar. Si respondes "No", explica en comentarios.</p>
   <div id="inspList"></div>
 </section>
 
@@ -585,11 +606,14 @@ body.lock{overflow:hidden}
   <h2>Resultados del disparo</h2>
   <p class="lead">Datos de topografía después de la tronadura. Puedes completarlos después: el checklist queda guardado.</p>
   <div class="grid g4 dgrid">
+    <label class="f wide"><span>DTM (código de la tronadura)</span><input type="text" id="r-dtm" data-k="res.dtm" placeholder="N° DTM" maxlength="30" autocomplete="off"></label>
     <label class="f"><span>SOBRE (%)</span><input type="text" inputmode="decimal" id="r-sobre" data-k="res.sobre" placeholder="%"></label>
     <label class="f"><span>SUBE (%)</span><input type="text" inputmode="decimal" id="r-sube" data-k="res.sube" placeholder="%"></label>
     <label class="f w2"><span>Desarrollo horizontal (m)</span><input type="text" inputmode="decimal" id="r-des" data-k="res.des" placeholder="m"></label>
   </div>
   <div class="adj" data-adj="topoRes"><span class="adjt">Informe de topografía de este disparo</span><div class="adjl" id="adjl-topoRes"></div><label class="btn sm">Adjuntar archivo<input type="file" class="vh" data-adjin="topoRes" accept=".pdf,image/*,.xlsx,.xls,.csv,.dwg,.dxf"></label></div>
+  <h3>Comparación con el disparo anterior</h3>
+  <div class="cmpw" id="resCmp"></div>
   <div class="derived" id="dRes"></div>
 </section>
 
@@ -617,14 +641,14 @@ body.lock{overflow:hidden}
 
 <section class="card" id="s-chequeo">
   <h2>Chequeo final</h2>
-  <p class="lead">Si respondes "No", explica en observaciones.</p>
+  <p class="lead">Si respondes "No", explica en comentarios.</p>
   <div class="q first"><span>Perforación según diseño</span><div class="seg"><button type="button" class="si" data-k="chk.perforacion" data-v="si">Sí</button><button type="button" class="no" data-k="chk.perforacion" data-v="no">No</button><button type="button" data-k="chk.perforacion" data-v="na">N/A</button></div></div>
   <div class="q" data-tipo="carg"><span>Carguío según diseño</span><div class="seg"><button type="button" class="si" data-k="chk.carguio" data-v="si">Sí</button><button type="button" class="no" data-k="chk.carguio" data-v="no">No</button><button type="button" data-k="chk.carguio" data-v="na">N/A</button></div></div>
   <div class="q" data-tipo="carg"><span>Diagrama actualizado</span><div class="seg"><button type="button" class="si" data-k="chk.diagrama" data-v="si">Sí</button><button type="button" class="no" data-k="chk.diagrama" data-v="no">No</button><button type="button" data-k="chk.diagrama" data-v="na">N/A</button></div></div>
 </section>
 
 <section class="card" id="s-obs">
-  <h2>Observaciones de la frente</h2>
+  <h2>Comentarios</h2>
   <p class="lead">Lo que no cabe en los campos: forma de carguío, tiros sin cargar, problemas de perforación.</p>
   <textarea id="f-obs" data-k="obs" placeholder="Ej: se marca la frente tiro a tiro; en corona se carga tiro por medio; total detonadores 50."></textarea>
   <div class="autoobs" id="autoObs" hidden></div>
@@ -732,9 +756,9 @@ body.lock{overflow:hidden}
   <div class="cbtns"><button class="btn" type="button" id="cRot">Girar 90°</button><button class="btn" type="button" id="cAll">Usar completa</button><button class="btn" type="button" id="cCancel">Cancelar</button><button class="btn pri" type="button" id="cOk">Recortar y usar</button></div>
 </div>
 <div class="lightbox" id="lightbox" hidden>
-  <div class="lbbar"><b id="lbTitle"></b><button class="btn" type="button" id="lbClose">Cerrar ✕</button></div>
-  <div class="lbstage" id="lbStage"><img id="lbImg" alt=""></div>
-  <p class="lbhint">Toca la foto para acercar o alejar, o pellizca con dos dedos.</p>
+  <div class="lbbar"><b id="lbTitle"></b><button class="btn" type="button" id="lbDown" hidden>Descargar</button><button class="btn" type="button" id="lbClose">Cerrar ✕</button></div>
+  <div class="lbstage" id="lbStage"><img id="lbImg" alt=""><div class="lbdoc" id="lbDoc" hidden></div></div>
+  <p class="lbhint" id="lbHint">Toca la foto para acercar o alejar, o pellizca con dos dedos.</p>
 </div>
 <div class="viewer" id="aViewer" hidden>
   <div class="vbar"><div style="margin-right:auto;min-width:0"><h2 id="aTitle" style="margin:0"></h2><p class="hint" id="aMeta" style="margin:0"></p></div><button class="btn pri" type="button" id="aOpen">Abrir en el checklist</button><button class="btn" type="button" id="aDown">Descargar</button><button class="btn danger" type="button" id="aDel" hidden>Borrar</button><button class="btn" type="button" id="aClose">Cerrar</button></div>
@@ -745,7 +769,7 @@ body.lock{overflow:hidden}
     <svg class="tick" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><path d="M36 62l17 17 32-36"/></svg>
     <h2 id="doneT">¡Checklist completado!</h2>
     <p id="doneTxt"></p>
-    <div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn noart" type="button" data-act="share" id="doneShare" hidden>Compartir</button><button class="btn" type="button" data-act="done">Listo</button></div>
+    <div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn noart" type="button" data-act="share" id="doneShare" hidden>Compartir</button><button class="btn" type="button" data-act="menu">Ir al menú</button><button class="btn" type="button" data-act="done">Listo</button></div>
   </div>
 </div>
 <datalist id="names"></datalist><datalist id="ubtList"></datalist><datalist id="ugtList"></datalist><datalist id="litoList"></datalist><datalist id="jumboList"></datalist><datalist id="modeloList"><option value="Sandvik DD311"><option value="Sandvik DD321"><option value="Sandvik DD421"><option value="Sandvik DD422i"><option value="Epiroc Boomer S1 D"><option value="Epiroc Boomer S2"><option value="Epiroc Boomer 282"><option value="Epiroc Boomer M2 C"></datalist>
@@ -776,7 +800,7 @@ const SIS=[['nav','navegación'],['pos','posicionamiento']];
 const sisTxt=v=>v==='si'?'Funciona':v==='no'?'No funciona':v==='na'?'No tiene':'';
 const CHECKS=[['perforacion','Perforación según diseño','both'],['carguio','Carguío según diseño','carg'],['diagrama','Diagrama actualizado','carg']];
 const checksOf=st=>CHECKS.filter(c=>tOk(c[2],st));
-const SECS={res:'Resultados',geo:'Geología',burden:'Burden',secuencia:'Secuencia',datos:'Datos',equipo:'Equipo',insp:'Inspección',plano:'Plano',fotos:'Fotos',carga:'Carguío',voucher:'Voucher',sobrante:'Sobrante',chequeo:'Chequeo',obs:'Observaciones'};
+const SECS={res:'Resultados',geo:'Geología',burden:'Burden',secuencia:'Secuencia',datos:'Datos',equipo:'Equipo',insp:'Inspección',plano:'Plano',fotos:'Fotos',carga:'Carguío',voucher:'Voucher',sobrante:'Sobrante',chequeo:'Chequeo',obs:'Comentarios'};
 const KG_TYPES=[['R','rainura','Rainura'],['A','aux','Auxiliares'],['Z','zap','Zapateras'],['M','','Muestra']];
 const KEY='chk-frente-dmc-v1', NKEY='chk-frente-dmc-nombres';
 const MODE_HINT={taco:'Toca cada pozo que lleva taco (queda con una T). Tócalo de nuevo para quitarlo. También puedes marcar un grupo completo y después ajustar pozo por pozo.',carga:'Elige explosivo y booster, y toca cada pozo cargado. Tócalo de nuevo para quitar la marca. También puedes aplicarlo a un grupo completo.',med:'Toca un tiro y escribe su largo medido en metros. Después toca el siguiente tiro para seguir midiendo.',cont:'Toca cada tiro que encuentres en la frente para contarlo (queda con relleno). Tócalo de nuevo para quitarlo.',nc:'Toca un tiro para marcarlo como no cargado (✕). Tócalo de nuevo para quitar la marca.',roto:'Toca un tiro para marcarlo como roto (R). Queda contado, pero no se carga.',extra:'Elige el tipo y toca donde se perforó un tiro que no está en el diseño.',tiro:'Elige el tipo y toca un tiro para cambiárselo, o toca un espacio vacío para agregar un tiro al diseño.',ret:'Toca un pozo que lleve un retardo distinto al de su tipo y escribe sus ms. Se ve en naranjo sobre el plano y se toma en cuenta en la secuencia.',texto:'Toca donde quieras dejar una nota escrita.',lapiz:'Dibuja con el dedo sobre el plano. Para desplazar el plano, vuelve a "Contar tiros".',borrar:'Toca un tiro extra o una marca para borrarla. En un tiro del diseño, borra sus marcas de terreno.'};
@@ -870,6 +894,20 @@ function renderSeq(){
   setH($('#seqTot'),dd+tt+(ex?`<span class="dif">Retardo distinto en el plano: <b>${esc(ex)}</b></span>`:''));
 }
 function adjTxt(st,k){return st.adj[k].map(a=>esc(a.name)).join('<br>')+' <small style="color:#6b7280">(adjunto en el checklist)</small>';}
+const SOBRE_RANGO=[15,19];
+const rDist=v=>v<SOBRE_RANGO[0]?SOBRE_RANGO[0]-v:v>SOBRE_RANGO[1]?v-SOBRE_RANGO[1]:0;
+function cmpRes(st){return [['SOBRE','sobre','%',1,'rango'],['SUBE','sube','%',1,-1],['Desarrollo horizontal','des',' m',2,1]].map(([l,k,u,d,good])=>{const a=num(st.ant[k]),r=num(st.res[k]);let ar='',cls='';
+  if(a!=null&&r!=null){const df=r-a, dtx=(df>0?'+':'')+fmt(df,d)+(u==='%'?' pts':' m'), arr=Math.abs(df)<1e-9?'=':df>0?'▲':'▼';
+    if(good==='rango'){const da=rDist(a),dr=rDist(r);
+      if(!da&&!dr){ar='✓ ambos en rango'+(Math.abs(df)<1e-9?'':` · ${dtx}`);cls='inr';}
+      else if(Math.abs(dr-da)<1e-9){ar=arr+' '+(Math.abs(df)<1e-9?'igual':dtx);}
+      else {ar=arr+' '+dtx;cls=dr<da?'good':'bad';}}
+    else if(Math.abs(df)<1e-9) ar='= igual';
+    else {ar=arr+' '+dtx;cls=(df>0?1:-1)*good>0?'good':'bad';}}
+  const f=x=>x==null?'—':fmt(x,d)+(u==='%'?' %':u), inR=x=>k==='sobre'&&x!=null&&!rDist(x);
+  return {l,a:f(a),r:f(r),ar,cls,ai:inR(a),ri:inR(r)};});}
+function cmpHTML(st,rep){const R=cmpRes(st), C={good:'#15803d',inr:'#15803d',bad:'#b91c1c'}, col=c=>rep?(C[c]?` style="color:${C[c]};font-weight:700"`:''):(c?` class="${c}"`:''), mk=x=>x?(rep?' <span style="color:#15803d">●</span>':' <span class="inr">●</span>'):'';
+  return `<table class="cmpt"><thead><tr><th></th><th>Disparo anterior</th><th>Este disparo</th><th>Cambio</th></tr></thead><tbody>${R.map(x=>`<tr><td>${x.l}</td><td>${x.a}${mk(x.ai)}</td><td><b>${x.r}</b>${mk(x.ri)}</td><td${col(x.cls)}>${x.ar||'—'}</td></tr>`).join('')}</tbody></table><p class="${rep?'nt':'hint cmph'}">SOBRE ideal: ${SOBRE_RANGO[0]}–${SOBRE_RANGO[1]} % (${rep?'<span style="color:#15803d">●</span>':'<span class="inr">●</span>'} = dentro del rango). Verde: mejora (SOBRE más cerca del rango, SUBE baja, desarrollo sube). Rojo: empeora.</p>`;}
 function resAv(st){const r=num(st.res.des),a=num(st.d.avance);return r!=null&&a?`${fmt(r,2)} de ${fmt(a,2)} m de diseño (${fmt(r/a*100,0)} %)`:'';}
 function fcInfo(st){const D=derived(st),m=num(st.fc.real),real=m!=null?m:D.fc,dis=num(st.fc.dis);return {real,calc:D.fc,dis,manual:m!=null,dev:real!=null&&dis?(real-dis)/dis*100:null};}
 function renderExtra(){
@@ -877,6 +915,7 @@ function renderExtra(){
   setH($('#dFc'),`<span>FC real <b>${F.real==null?'—':fmt(F.real,2)+' kg/m³'}</b>${F.real!=null?(F.manual?' (ingresado)':' (calculado: kg del voucher ÷ volumen)'):''}</span><span>FC de diseño <b>${F.dis==null?'—':fmt(F.dis,2)+' kg/m³'}</b></span>${F.dev!=null?`<span class="${Math.abs(F.dev)>10?'dif':''}">Diferencia <b>${F.dev>0?'+':''}${fmt(F.dev,1)} %</b></span>`:''}`);
   {const B=burdenStats(S); for(const [k,t] of BUR){const q=$('#b-'+k), b=B&&B[t]; if(q) q.placeholder=b&&b.vmed!=null?'≈ '+fmt(b.vmed,0)+' calculado':'ms/m';}
    setH($('#dBur'),B?BUR.filter(([k,t])=>B[t]).map(([k,t,l])=>`<span>${l}: <b>${esc(burTxt(B[t]))}</b></span>`).join(''):'<span>Elige un plano tipo (NP o UCL) para calcular el burden con sus distancias.</span>');}
+  setH($('#resCmp'),cmpHTML(S));
   setH($('#dRes'),resAv(S)?`<span>Avance efectivo <b>${esc(resAv(S))}</b></span>`:'');
 }
 function tacoStats(st){
@@ -923,7 +962,7 @@ const ynTxt=v=>v==='si'?'Sí':v==='no'?'No':v==='na'?'N/A':'';
 const normName=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
 const slug=s=>String(s||'frente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').toUpperCase()||'FRENTE';
 
-function blank(t){return{v:2,tipo:t==='carg'?'carg':'perf',d:{frente:'',nivel:'',fecha:today(),turno:'',jefe:'',jefeNivel:'',operador:'',jumbo:'',ancho:'4',alto:'4',avance:'',diam:'',dz:''},c:{corona:0,cajas:0,aux:0,zap:0,zap2:0,rainura:0,vacio:0,roto:0,revisar:0,nc:0},plan:{src:'manual',unit:'m',lib:'',name:'',paths:[],holes:[],notes:[],strokes:[],img:null,page:1,pages:1},fotos:{},carga:{prod:'Emulsión PDBG',prodOtro:'',acc:[],accOtro:'',deton:'',detonLibro:'',boosters:[{tipo:'',otro:'',donde:'todos',cant:''}],taco:'',tacoTipo:'',tacoDiam:'',tacoCant:'',tacoDonde:[]},vou:{ubt:'',pozos:'',kg:'',kgR:'',kgA:'',kgZ:'',kgM:''},mue:{tomada:'',dens:'',resp:'',pozo:''},sob:{exp:'',expKg:'',expDet:'',expOtro:'',fame:'',fameCant:'',destino:''},chk:{perforacion:'',carguio:'',diagrama:''},eq:{modelo:'',nav:'',pos:''},seq:{rainura:'',aux:'',cajas:'',corona:'',zap2:'',zap:''},bur:{rai:'',aux:''},ant:{sobre:'',sube:'',des:''},res:{sobre:'',sube:'',des:''},fc:{dis:'',real:''},adj:{blaster:[],topoAnt:[],topoRes:[]},geo:{ugt:'',lito:'',est:[],estDet:'',agua:''},insp:{limpia:'',malla:'',cuadra:'',topo:'',fort:'',vent:''},obs:'',conf:{by:'',at:'',h:''},hid:'',pid:'',sent:{key:'',at:'',h:''}};}
+function blank(t){return{v:2,tipo:t==='carg'?'carg':'perf',d:{frente:'',nivel:'',fecha:today(),turno:'',jefe:'',jefeNivel:'',operador:'',jumbo:'',ancho:'4',alto:'4',avance:'',diam:'',dz:''},c:{corona:0,cajas:0,aux:0,zap:0,zap2:0,rainura:0,vacio:0,roto:0,revisar:0,nc:0},plan:{src:'manual',unit:'m',lib:'',name:'',paths:[],holes:[],notes:[],strokes:[],img:null,page:1,pages:1},fotos:{},carga:{prod:'Emulsión PDBG',prodOtro:'',acc:[],accOtro:'',deton:'',detonLibro:'',boosters:[{tipo:'',otro:'',donde:'todos',cant:''}],taco:'',tacoTipo:'',tacoDiam:'',tacoCant:'',tacoDonde:[]},vou:{ubt:'',pozos:'',kg:'',kgR:'',kgA:'',kgZ:'',kgM:''},mue:{tomada:'',dens:'',resp:'',pozo:''},sob:{exp:'',expKg:'',expDet:'',expOtro:'',fame:'',fameCant:'',destino:''},chk:{perforacion:'',carguio:'',diagrama:''},eq:{modelo:'',nav:'',pos:''},seq:{rainura:'',aux:'',cajas:'',corona:'',zap2:'',zap:''},bur:{rai:'',aux:''},ant:{dtm:'',sobre:'',sube:'',des:''},res:{dtm:'',sobre:'',sube:'',des:''},fc:{dis:'',real:''},adj:{blaster:[],topoAnt:[],topoRes:[]},geo:{ugt:'',lito:'',est:[],estDet:'',agua:''},insp:{limpia:'',malla:'',cuadra:'',topo:'',fort:'',vent:''},obs:'',conf:{by:'',at:'',h:''},hid:'',pid:'',sent:{key:'',at:'',h:''}};}
 
 function normalize(o){
   const b=blank(); if(!o||typeof o!=='object') return b;
@@ -1038,7 +1077,7 @@ function alerts(st){
     if(LC&&D.tot&&LC.unm) add(st.obs.trim()?'info':'warn','plano',`${LC.unm} ${pl(LC.unm,'pozo quedó','pozos quedaron')} sin marcar carga en el plano (explosivo y booster, o NC si no se cargó).`);
     if(LC){}
     else if(!D.tot) add('err','plano',K.des?'No hay tiros contados: toca en el plano los tiros que encontraste en la frente, o usa "Marcar todos como contados".':'No hay tiros contados: carga el plano de diseño y marca los tiros que encontraste.');
-    else if(!LC&&K.unm) add(st.obs.trim()?'info':'warn','plano',`${K.unm} ${pl(K.unm,'tiro del diseño quedó','tiros del diseño quedaron')} sin marcar en terreno. Si no se perforaron, explícalo en observaciones.`);
+    else if(!LC&&K.unm) add(st.obs.trim()?'info':'warn','plano',`${K.unm} ${pl(K.unm,'tiro del diseño quedó','tiros del diseño quedaron')} sin marcar en terreno. Si no se perforaron, explícalo en comentarios.`);
     const rev=st.plan.holes.filter(h=>h.t==='revisar').length;
     if(rev) add('warn','plano',`${rev} ${pl(rev,'tiro del plano no tiene','tiros del plano no tienen')} tipo asignado: corrígelo en Herramienta → "Editar diseño del plano".`);
   } else {
@@ -1049,15 +1088,15 @@ function alerts(st){
     const fe=[]; if(!st.d.jumbo.trim()) fe.push('código del jumbo'); if(!st.eq.modelo.trim()) fe.push('modelo');
     if(fe.length) add('warn','equipo','Faltan datos del equipo: '+fe.join(', ')+'.');
     const sr=SIS.filter(([k])=>!st.eq[k]).map(x=>x[1]); if(sr.length) add('warn','equipo','Responde si funciona el sistema de '+sr.join(' y el de ')+'.');
-    const sn=SIS.filter(([k])=>st.eq[k]==='no').map(x=>x[1]); if(sn.length&&!st.obs.trim()) add('warn','obs','No funciona el sistema de '+sn.join(' ni el de ')+': explica en observaciones.');
+    const sn=SIS.filter(([k])=>st.eq[k]==='no').map(x=>x[1]); if(sn.length&&!st.obs.trim()) add('warn','obs','No funciona el sistema de '+sn.join(' ni el de ')+': explica en comentarios.');
     const ir=INSP.filter(([k])=>!st.insp[k]).map(x=>x[1].toLowerCase()); if(ir.length) add('warn','insp','Inspección sin responder: '+ir.join(', ')+'.');
-    const ino=INSP.filter(([k])=>st.insp[k]==='no').map(x=>x[1].toLowerCase()); if(ino.length&&!st.obs.trim()) add('warn','obs','Inspección con "No" en: '+ino.join(', ')+'. Explica en observaciones.');
+    const ino=INSP.filter(([k])=>st.insp[k]==='no').map(x=>x[1].toLowerCase()); if(ino.length&&!st.obs.trim()) add('warn','obs','Inspección con "No" en: '+ino.join(', ')+'. Explica en comentarios.');
   }
   if(!PF&&st.v>=2&&!D.tot) add('err','plano','No hay pozos marcados: elige explosivo y booster en el plano y toca los pozos cargados.');
   if(!PF&&st.v>=2){const SQ=seqStats(st), fm=SQ.rows.filter(r=>r.n&&r.ms==null).map(r=>r.l.toLowerCase()); if(fm.length) add('warn','secuencia','Falta el retardo de: '+fm.join(', ')+'.');
     if(SQ.dif.length) add('warn','secuencia','Secuencia de detonación distinta al diseño: '+SQ.dif.map(r=>`${r.l.toLowerCase()} ${r.ms!=null&&r.ms!==r.d?fmt(r.ms,0)+' ms':''}${r.exc&&r.exc.length?(r.ms!=null&&r.ms!==r.d?', ':'')+excTxt(r):''} (diseño ${r.d} ms)`).join('; ')+(SQ.tot!=null&&SQ.dd!=null?`. Duración ≈ ${fmt(SQ.tot,0)} ms (diseño ${SQ.dd} ms).`:'.'));}
   if(!PF){
-  if(st.c.nc&&!st.obs.trim()) add('warn','obs','Hay tiros no cargados (NC): explica el motivo en observaciones.');
+  if(st.c.nc&&!st.obs.trim()) add('warn','obs','Hay tiros no cargados (NC): explica el motivo en comentarios.');
   const det=num(st.carga.deton);
   const dl=num(st.carga.detonLibro); if(det!=null&&dl!=null&&det!==dl) add('warn','carga',`Detonadores según logger (${det}) y según libro de tronaduras (${dl}) no coinciden.`);
   if(det!=null&&D.tot&&det!==D.carg) add('warn','carga',`Detonadores según logger (${det}) no coincide con tiros cargables (${D.carg}). Si quedaron tiros sin cargar, márcalos como NC.`);
@@ -1076,7 +1115,7 @@ function alerts(st){
   const sinR=checksOf(st).filter(([k])=>!st.chk[k]).map(x=>x[1].toLowerCase());
   if(sinR.length) add('warn','chequeo','Sin responder: '+sinR.join(', ')+'.');
   const nos=checksOf(st).filter(([k])=>st.chk[k]==='no');
-  if(nos.length&&!st.obs.trim()) add('warn','obs','Respondiste "No" en '+nos.map(x=>x[1].toLowerCase()).join(', ')+': explica en observaciones.');
+  if(nos.length&&!st.obs.trim()) add('warn','obs','Respondiste "No" en '+nos.map(x=>x[1].toLowerCase()).join(', ')+': explica en comentarios.');
   const carP=st.plan.holes.filter(h=>h.t!=='marca'&&h.t!=='vacio'&&!h.nc), conR=carP.filter(h=>h.ret.trim());
   if(!PF&&st.plan.src!=='imagen'&&conR.length&&conR.length<carP.length) add('info','plano',`Retardos informados en ${conR.length} de ${carP.length} tiros cargados del plano.`);
   return A;
@@ -1362,7 +1401,7 @@ const REPORT_CSS=`.rep{-webkit-print-color-adjust:exact;print-color-adjust:exact
 .rep .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;border:1px solid #222;vertical-align:-1px}
 .rep .d.hollow{background:#fff!important;border:2px solid #222}
 .rep .two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:start}
-.rep .plan svg{width:100%;height:auto;display:block;border:1px solid #e2ded5;border-radius:6px;max-height:125mm}.rep .plan svg.lgi{width:1.1em;height:1.1em;max-height:none;display:inline-block;border:0;border-radius:0;vertical-align:-.2em}
+.rep .plan svg{width:100%;height:auto;display:block;border:1px solid #e2ded5;border-radius:6px;max-height:125mm}.rep .cmpt{width:100%;border-collapse:collapse;margin:0 0 6px}.rep .cmpt th{width:auto;font-size:11px;color:#6b7280;text-align:left}.rep .cmpt td,.rep .cmpt th{padding:4px 6px;border-bottom:1px solid #e5e7eb}.rep .plan svg.lgi{width:1.1em;height:1.1em;max-height:none;display:inline-block;border:0;border-radius:0;vertical-align:-.2em}
 .rep .lg{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11px;margin-top:6px}
 .rep .lg span{white-space:nowrap}
 .rep .nt{font-size:10px;color:#666;margin:4px 0 0}
@@ -1401,12 +1440,12 @@ function reportBody(st,stamp){
 <p class="k">DMC · Checklist de ${PF?'perforación':'carguío'} · Registro de inspección</p>
 <h1>${v(st.d.frente)}${st.conf.at?' <span class="badge ok">✓ Confirmado</span>':' <span class="badge">Sin confirmar</span>'}</h1>
 <div class="meta">${st.d.nivel?`<span><b>Nivel:</b> ${esc(nivelTxt(st))}</span>`:''}<span><b>Fecha:</b> ${fd(st.d.fecha)}</span><span><b>Turno:</b> ${v(st.d.turno)}</span><span><b>Jefe de turno:</b> ${v(st.d.jefe)}</span><span><b>Jefe de nivel:</b> ${v(st.d.jefeNivel)}</span>${PF?`<span><b>Operador de jumbo:</b> ${v(st.d.operador)}</span>`:''}${PF?`<span><b>Jumbo:</b> ${v(st.d.jumbo)}${st.eq.modelo.trim()?' · '+esc(st.eq.modelo.trim()):''}</span>`:''}<span><b>Sección:</b> ${n(st.d.ancho)} × ${n(st.d.alto)} m</span><span><b>Largo avance:</b> ${n(st.d.avance,2,' m')}</span><span><b>Diámetro:</b> ${n(st.d.diam,0,' mm')}</span>${D.g?`<span><b>${D.g.of?'Área de diseño':'Área teórica'}:</b> ${fmt(D.g.area)} m²</span>`:''}</div>
-<div class="stats">${PF?`<span><b>${fieldTot(st)}</b> tiros perforados${designCounts(st).tot?` <span class="mut">de ${designCounts(st).tot} del diseño</span>`:''}</span><span><b>${st.c.roto}</b> ${pl(st.c.roto,'roto','rotos')}</span>${perfFactor(st)?`<span><b>${fmt(perfFactor(st).f,2)} m/m³</b> factor de perforación</span>`:''}${MS.n?`<span><b>${fmt(MS.avg,2)} m</b> largo medio (${MS.n} medidos)</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> puntos a revisar</span></div>`:st.v>=2&&loadStats(st).tot.n?`<span><b>${loadStats(st).tot.load}</b> pozos cargados <span class="mut">de ${loadStats(st).tot.n}</span></span><span><b>${loadStats(st).tot.nc}</b> no cargados (NC)</span><span><b>${v(st.carga.deton)}</b> detonadores</span>${D.kgTot!=null?`<span><b>${fmt(D.kgTot,1)}</b> kg de explosivo</span>`:''}${seqStats(st).tot!=null?`<span><b>${fmt(seqStats(st).tot,0)} ms</b> duración</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> puntos a revisar</span></div>`:`<span><b>${D.tot}</b> tiros en terreno${st.v>=2&&designCounts(st).tot?` <span class="mut">de ${designCounts(st).tot} del diseño</span>`:''}</span><span><b>${D.carg}</b> cargables</span><span><b>${st.c.nc}</b> no cargados (NC)</span><span><b>${v(st.carga.deton)}</b> detonadores</span>${D.kgTot!=null?`<span><b>${fmt(D.kgTot,1)}</b> kg de explosivo</span>`:''}${seqStats(st).tot!=null?`<span><b>${fmt(seqStats(st).tot,0)} ms</b> duración</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> puntos a revisar</span></div>`}
+<div class="stats">${PF?`<span><b>${fieldTot(st)}</b> tiros perforados${designCounts(st).tot?` <span class="mut">de ${designCounts(st).tot} del diseño</span>`:''}</span><span><b>${st.c.roto}</b> ${pl(st.c.roto,'roto','rotos')}</span>${perfFactor(st)?`<span><b>${fmt(perfFactor(st).f,2)} m/m³</b> factor de perforación</span>`:''}${MS.n?`<span><b>${fmt(MS.avg,2)} m</b> largo medio (${MS.n} medidos)</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> ${pl(A.length,'observación','observaciones')}</span></div>`:st.v>=2&&loadStats(st).tot.n?`<span><b>${loadStats(st).tot.load}</b> pozos cargados <span class="mut">de ${loadStats(st).tot.n}</span></span><span><b>${loadStats(st).tot.nc}</b> no cargados (NC)</span><span><b>${v(st.carga.deton)}</b> detonadores</span>${D.kgTot!=null?`<span><b>${fmt(D.kgTot,1)}</b> kg de explosivo</span>`:''}${seqStats(st).tot!=null?`<span><b>${fmt(seqStats(st).tot,0)} ms</b> duración</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> ${pl(A.length,'observación','observaciones')}</span></div>`:`<span><b>${D.tot}</b> tiros en terreno${st.v>=2&&designCounts(st).tot?` <span class="mut">de ${designCounts(st).tot} del diseño</span>`:''}</span><span><b>${D.carg}</b> cargables</span><span><b>${st.c.nc}</b> no cargados (NC)</span><span><b>${v(st.carga.deton)}</b> detonadores</span>${D.kgTot!=null?`<span><b>${fmt(D.kgTot,1)}</b> kg de explosivo</span>`:''}${seqStats(st).tot!=null?`<span><b>${fmt(seqStats(st).tot,0)} ms</b> duración</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> ${pl(A.length,'observación','observaciones')}</span></div>`}
 <div class="flow">
 <div class="two">
 <section class="plan"><h2>Plano 2D · registro de tiros</h2>${P.svg}<div class="lg">${legendHTML(st,true)||'<span>Sin tiros dibujados en el plano.</span>'}</div><p class="nt">${st.plan.lib?`${esc(st.plan.name||libTitle(st.plan.lib))}. `:st.plan.src==='imagen'?`Plano de diseño (${esc(st.plan.name||'imagen')}${st.plan.pages>1?`, página ${st.plan.page} de ${st.plan.pages}`:''}). `:st.plan.src==='dxf'?'Plano importado del diseño DXF'+(st.plan.name?' ('+esc(st.plan.name)+')':'')+'. ':st.plan.src==='importado'?'Plano tomado de un informe anterior. ':'Contorno dibujado con la sección informada; cuadrícula cada 0,5 m. '}${medStats(st).n?'Número celeste bajo un tiro = largo medido (m). ':''}${st.v>=2&&!PF?'Relleno naranjo = Emulsión PDBG; morado = Encartuchado. Círculo = booster APD 150 g; cuadrado = APD 40 g; triángulo = sin booster. Solo borde = sin marcar; ✕ = no cargado (NC); R = roto; + = tiro extra; T con círculo punteado = pozo con taco.':st.v>=2?`Tiro con relleno = ${PF?'perforado':'contado en terreno'}; solo borde = tiro del diseño no marcado;${PF?'':' ✕ = no cargado (NC);'} R = roto; + = tiro extra (fuera del diseño).`:'NC = tiro no cargado.'}${anyRet?' El número naranjo junto a un tiro es el retardo informado.':''}</p></section>
 <div><section><h2>${st.v>=2&&!PF?'Carga por tipo de pozo':'Conteo de tiros'+(st.v>=2&&designCounts(st).tot?' · diseño vs terreno':'')}</h2>${countTableHTML(st,true)||'<p>Sin tiros contados.</p>'+medHTML(st,true)}</section>
-<section><h2>Observaciones de la frente</h2>${st.obs.trim()?`<p class="obs">${esc(st.obs.trim())}</p>`:(A.length?'':'<p>Sin observaciones.</p>')}${A.length?`<div class="al"><strong>Puntos a revisar al generar el informe</strong><ul>${A.map(a=>`<li>${esc(a.msg)}</li>`).join('')}</ul></div>`:''}</section></div>
+<section><h2>Comentarios</h2>${st.obs.trim()?`<p class="obs">${esc(st.obs.trim())}</p>`:'<p>Sin comentarios.</p>'}${A.length?`<div class="al"><strong>Observaciones</strong><ul>${A.map(a=>`<li>${esc(a.msg)}</li>`).join('')}</ul></div>`:''}</section></div>
 </div>
 ${PF?`<div class="two">
 <div><section><h2>Equipo de perforación</h2><table>${row('Equipo / Código',v(st.d.jumbo))}${row('Modelo jumbo',v(st.eq.modelo))}${row('Sistema de navegación',sis(st.eq.nav))}${row('Sistema de posicionamiento',sis(st.eq.pos))}</table></section>
@@ -1419,7 +1458,7 @@ ${PF?`<div class="two">
 <section><h2>Explosivo sobrante</h2><table>${row('¿Sobró explosivo?',yn(st.sob.exp))}${st.sob.exp==='si'?row('Emulsión',n(st.sob.expKg,1,' kg'))+row('Detonadores',v(st.sob.expDet))+row('Otro',v(st.sob.expOtro))+row('Destino',v(st.sob.destino)):''}${row('¿Sobró Famecorte?',yn(st.sob.fame))}${st.sob.fame==='si'?row('Famecorte',v(st.sob.fameCant,' unid.')):''}</table></section>
 <section><h2>Control de muestra</h2><table>${row('Muestra tomada',yn(st.mue.tomada))}${st.mue.tomada==='no'?'':row('Densidad medida',n(st.mue.dens,2,' g/cm³'))+row('Responsable',v(st.mue.resp))+row('Pozo de la muestra',v(st.mue.pozo))}</table></section></div>
 </div>`}
-<div class="two"><section><h2>Disparo anterior</h2><table>${row('SOBRE',n(st.ant.sobre,1,' %'))}${row('SUBE',n(st.ant.sube,1,' %'))}${row('Desarrollo horizontal',n(st.ant.des,2,' m'))}${st.adj.topoAnt.length?row('Informe de topografía',adjTxt(st,'topoAnt')):''}</table></section>${PF?'':`<section><h2>Resultados del disparo (topografía)</h2><table>${row('SOBRE',n(st.res.sobre,1,' %'))}${row('SUBE',n(st.res.sube,1,' %'))}${row('Desarrollo horizontal',n(st.res.des,2,' m'))}${resAv(st)?row('Avance efectivo',esc(resAv(st))):''}${st.adj.topoRes.length?row('Informe de topografía',adjTxt(st,'topoRes')):''}</table></section>`}
+<div class="two"><section><h2>Disparo anterior</h2><table>${st.ant.dtm.trim()?row('DTM',esc(st.ant.dtm.trim())):''}${row('SOBRE',n(st.ant.sobre,1,' %'))}${row('SUBE',n(st.ant.sube,1,' %'))}${row('Desarrollo horizontal',n(st.ant.des,2,' m'))}${st.adj.topoAnt.length?row('Informe de topografía',adjTxt(st,'topoAnt')):''}</table></section>${PF?'':`<section><h2>Resultados del disparo (topografía)</h2>${st.res.dtm.trim()?`<table>${row('DTM',esc(st.res.dtm.trim()))}</table>`:''}${cmpHTML(st,true)}<table>${resAv(st)?row('Avance efectivo',esc(resAv(st))):''}${st.adj.topoRes.length?row('Informe de topografía',adjTxt(st,'topoRes')):''}</table></section>`}
 <section><h2>Información geológica</h2><table>${row('Unidad geotécnica',v(st.geo.ugt))}${row('Litología',v(st.geo.lito))}${row('Estructuras',st.geo.est.length?esc(st.geo.est.join(', ')):'—')}${st.geo.estDet.trim()?row('Detalle',v(st.geo.estDet)):''}${row('Presencia de agua',yn(st.geo.agua))}</table></section></div>
 </div>
 ${FOT}
@@ -1518,18 +1557,86 @@ function renderDerived(){
   setH($('#dCarga'),`<span>Kg total <b>${D.kgTot==null?'—':fmt(D.kgTot,1)}</b></span><span>Kg en pozos <b>${D.kg==null?'—':fmt(D.kg,1)}</b></span><span>${S.tipo==='carg'&&hasLoad(S)?'Pozos con Emulsión PDBG según plano':'Pozos con emulsión en terreno (rainura + aux. + zap., sin NC)'} <b>${D.emu}</b></span><span>Kg por pozo <b>${D.kgPozo==null?'—':fmt(D.kgPozo)}</b></span>`);
 }
 /* visor de fotos: abre ajustada (las fotos muy altas, como el voucher, al ancho de la pantalla) y se acerca tocando o pellizcando */
-const LB={z:1,base:0,pinch:null,pinchEnd:0};
-function lbBase(){const st=$('#lbStage'),im=$('#lbImg'),W=st.clientWidth,H=st.clientHeight,nw=im.naturalWidth||1,nh=im.naturalHeight||1;const c=Math.min(W,H*nw/nh), b=c<W*0.6?Math.min(W,Math.max(c,nw)):Math.min(c,2*nw);return Math.max(1,b);}
-function lbApply(z,ax,ay,cx,cy){const st=$('#lbStage'),im=$('#lbImg');LB.z=Math.min(6,Math.max(1,z));const w=LB.base*LB.z;im.style.width=w+'px';st.classList.toggle('big',LB.z>1.01);
-  if(ax!=null){st.scrollLeft=im.offsetLeft+ax*w-cx;st.scrollTop=im.offsetTop+ay*im.offsetHeight-cy;}}
+const LB={z:1,base:0,pinch:null,pinchEnd:0,kind:'img',cur:null,url:null};
+const lbEl=()=>LB.kind==='img'?$('#lbImg'):$('#lbDoc');
+function lbBase(){if(LB.kind==='table') return 13; if(LB.kind==='pages') return Math.max(1,Math.min($('#lbStage').clientWidth,1000)); const st=$('#lbStage'),im=$('#lbImg'),W=st.clientWidth,H=st.clientHeight,nw=im.naturalWidth||1,nh=im.naturalHeight||1;const c=Math.min(W,H*nw/nh), b=c<W*0.6?Math.min(W,Math.max(c,nw)):Math.min(c,2*nw);return Math.max(1,b);}
+function lbApply(z,ax,ay,cx,cy){const st=$('#lbStage'),im=lbEl();LB.z=Math.min(6,Math.max(1,z));if(LB.kind==='table') im.style.fontSize=(LB.base*LB.z)+'px'; else im.style.width=(LB.base*LB.z)+'px';st.classList.toggle('big',LB.z>1.01);
+  if(ax!=null){st.scrollLeft=im.offsetLeft+ax*im.offsetWidth-cx;st.scrollTop=im.offsetTop+ay*im.offsetHeight-cy;}}
 function lbOpen(){const im=$('#lbImg'),go=()=>{LB.base=lbBase();lbApply(1);const st=$('#lbStage');st.scrollTop=0;st.scrollLeft=0;};if(im.complete&&im.naturalWidth) go(); else im.onload=go;}
-function lbRel(x,y){const im=$('#lbImg'),r=im.getBoundingClientRect(),s=$('#lbStage').getBoundingClientRect();return [(x-r.left)/r.width,(y-r.top)/r.height,x-s.left,y-s.top];}
+function lbRel(x,y){const im=lbEl(),r=im.getBoundingClientRect(),s=$('#lbStage').getBoundingClientRect();return [(x-r.left)/r.width,(y-r.top)/r.height,x-s.left,y-s.top];}
 function lbTap(e){const [ax,ay,cx,cy]=lbRel(e.clientX,e.clientY);if(LB.z>1.01) lbApply(1,ax,ay,cx,cy); else lbApply(2.5,Math.min(1,Math.max(0,ax)),Math.min(1,Math.max(0,ay)),cx,cy);}
 {const st=$('#lbStage'),dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),mid=t=>[(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2];
   st.addEventListener('touchstart',e=>{if(e.touches.length===2){const [mx,my]=mid(e.touches);LB.pinch={d:dist(e.touches),z:LB.z,rel:lbRel(mx,my)};e.preventDefault();}},{passive:false});
   st.addEventListener('touchmove',e=>{if(LB.pinch&&e.touches.length===2){e.preventDefault();const P=LB.pinch,[mx,my]=mid(e.touches),s=st.getBoundingClientRect();lbApply(P.z*dist(e.touches)/P.d,P.rel[0],P.rel[1],mx-s.left,my-s.top);}},{passive:false});
   st.addEventListener('touchend',e=>{if(LB.pinch&&e.touches.length<2){LB.pinch=null;LB.pinchEnd=Date.now();}});
-  window.addEventListener('resize',()=>{if(!$('#lightbox').hidden&&$('#lbImg').naturalWidth){LB.base=lbBase();lbApply(LB.z);}});}
+  window.addEventListener('resize',()=>{if(!$('#lightbox').hidden&&(LB.kind!=='img'||$('#lbImg').naturalWidth)){LB.base=lbBase();lbApply(LB.z);}});}
+function lbMode(kind){
+  LB.kind=kind; const d=$('#lbDoc'), im=$('#lbImg');
+  d.querySelectorAll('img').forEach(x=>{if(x.src.startsWith('blob:')) URL.revokeObjectURL(x.src);}); d.innerHTML=''; d.removeAttribute('style'); d.className='lbdoc'+(kind==='table'?' tbl':'');
+  d.hidden=kind==='img'; im.hidden=kind!=='img'; if(kind!=='img') im.removeAttribute('src');
+  if(LB.url){URL.revokeObjectURL(LB.url);LB.url=null;}
+  $('#lbDown').hidden=kind==='img'&&!LB.cur;
+  $('#lbHint').textContent=kind==='img'?'Toca la imagen para acercar o alejar, o pellizca con dos dedos.':'Desliza para recorrer el documento. Toca para acercar o alejar, o pellizca con dos dedos.';
+}
+function lbOpenDoc(){LB.base=lbBase();lbApply(1);const st=$('#lbStage');st.scrollTop=0;st.scrollLeft=0;}
+/* lector mínimo de .xlsx (zip + XML) para ver el Blaster Report sin salir de la app */
+async function unzipBuf(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf),td=new TextDecoder(); let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-65557);i--) if(dv.getUint32(i,true)===0x06054b50){e=i;break;}
+  if(e<0) throw Error('zip'); const n=dv.getUint16(e+10,true), F={}; let q=dv.getUint32(e+16,true);
+  for(let k=0;k<n&&dv.getUint32(q,true)===0x02014b50;k++){const m=dv.getUint16(q+10,true),cs=dv.getUint32(q+20,true),fl=dv.getUint16(q+28,true),xl=dv.getUint16(q+30,true),cl=dv.getUint16(q+32,true),lo=dv.getUint32(q+42,true);F[td.decode(u8.subarray(q+46,q+46+fl))]={m,cs,lo};q+=46+fl+xl+cl;}
+  return async name=>{const f=F[name]; if(!f) return null; const st=f.lo+30+dv.getUint16(f.lo+26,true)+dv.getUint16(f.lo+28,true), data=u8.subarray(st,st+f.cs);
+    if(f.m===0) return td.decode(data); if(f.m!==8) throw Error('zip-method');
+    return new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();};
+}
+const colIdx=ref=>{const m=/^([A-Z]+)/.exec(ref||'');if(!m) return -1;let n=0;for(const ch of m[1]) n=n*26+ch.charCodeAt(0)-64;return n-1;};
+const cellNum=v=>{const x=+v; return v!==''&&isFinite(x)&&/\.\d{5,}/.test(v)?String(Math.round(x*10000)/10000).replace('.',','):String(v).replace(/^(-?\d+)\.(\d+)$/,'$1,$2');};
+async function readXlsx(b){
+  if(typeof DecompressionStream!=='function') throw Error('nods');
+  const get=await unzipBuf(await b.arrayBuffer()), P=new DOMParser(), X=async n=>{const t=await get(n);return t?P.parseFromString(t,'application/xml'):null;};
+  const ss=[], sx=await X('xl/sharedStrings.xml'); if(sx) for(const si of sx.getElementsByTagName('si')) ss.push([...si.getElementsByTagName('t')].map(t=>t.textContent).join(''));
+  const wb=await X('xl/workbook.xml'), rel=await X('xl/_rels/workbook.xml.rels'), R={}; if(rel) for(const r of rel.getElementsByTagName('Relationship')) R[r.getAttribute('Id')]=r.getAttribute('Target');
+  const out=[];
+  for(const sh of (wb?[...wb.getElementsByTagName('sheet')]:[]).slice(0,12)){
+    const tg=(R[sh.getAttribute('r:id')]||'').replace(/^\/?(xl\/)?/,''), doc=await X('xl/'+tg); if(!doc) continue; const rows=[];
+    for(const row of [...doc.getElementsByTagName('row')].slice(0,3000)){const r=(+row.getAttribute('r')||rows.length+1)-1, cells=[];
+      for(const c of row.getElementsByTagName('c')){const col=colIdx(c.getAttribute('r')), t=c.getAttribute('t'), v=c.getElementsByTagName('v')[0]; let val='';
+        if(t==='s') val=v?(ss[+v.textContent]||''):''; else if(t==='inlineStr') val=[...c.getElementsByTagName('t')].map(x=>x.textContent).join(''); else if(t==='b') val=v&&v.textContent==='1'?'VERDADERO':'FALSO'; else if(t==='str'||t==='e') val=v?v.textContent:''; else val=v?cellNum(v.textContent):'';
+        if(col>=0&&col<80) cells[col]=val;}
+      if(r<3000) rows[r]=cells;}
+    out.push({name:sh.getAttribute('name')||'Hoja',rows});
+  }
+  return out;
+}
+function parseCSV(t){const d=(t.split('\n')[0].match(/;/g)||[]).length>(t.split('\n')[0].match(/,/g)||[]).length?';':',',rows=[];let r=[],f='',q=false;
+  for(let i=0;i<t.length&&rows.length<3000;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}else if(c==='"') q=true; else if(c===d){r.push(f);f='';} else if(c==='\n'){r.push(f.replace(/\r$/,''));rows.push(r);r=[];f='';} else f+=c;}
+  if(f||r.length){r.push(f);rows.push(r);} return rows;}
+function sheetHTML(rows){let last=0,maxc=0;rows.forEach((r,i)=>{if(r&&r.some(v=>v!==undefined&&v!=='')){last=i+1;maxc=Math.max(maxc,r.length);}});
+  if(!last) return '<p class="lbload">Hoja vacía.</p>';
+  let h='<table class="xt"><tbody>'; for(let i=0;i<last;i++){const r=rows[i]||[];h+=`<tr><th>${i+1}</th>`;for(let j=0;j<maxc;j++) h+=`<td>${r[j]==null?'':esc(r[j])}</td>`;h+='</tr>';} return h+'</tbody></table>';}
+async function viewAdj(a){
+  let b=null; try{b=await adjBlob(a);}catch(_){}
+  if(!b){toast('El archivo no está en este teléfono. Se adjuntó en otro equipo: pídelo o usa el respaldo (.json).');return;}
+  const nm=a.name, ext=(nm.split('.').pop()||'').toLowerCase(), ty=a.type||b.type||'';
+  const show=kind=>{LB.cur={a,b};lbMode(kind);$('#lbTitle').textContent=nm;$('#lightbox').hidden=false;document.body.classList.add('lock');};
+  if(/^image\//.test(ty)||/^(jpe?g|png|gif|webp|bmp)$/.test(ext)){show('img');LB.url=URL.createObjectURL(b);$('#lbImg').src=LB.url;$('#lbImg').alt=nm;lbOpen();return;}
+  if(ext==='pdf'||ty==='application/pdf'){
+    show('pages'); const d=$('#lbDoc'); d.innerHTML='<p class="lbload">Abriendo el PDF…</p>'; lbOpenDoc();
+    try{const lib=await getPdfjs(), doc=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer()),isEvalSupported:false}).promise, N=Math.min(doc.numPages,40); d.innerHTML='';
+      for(let i=1;i<=N;i++){if($('#lightbox').hidden||!LB.cur||LB.cur.a!==a) return;
+        const pg=await doc.getPage(i), v0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(2.5,1500/v0.width)}), c=document.createElement('canvas'); c.width=Math.round(vp.width); c.height=Math.round(vp.height);
+        const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height); await pg.render({canvasContext:ctx,viewport:vp}).promise;
+        const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',0.86)); c.width=c.height=0; const im=new Image(); im.alt='Página '+i; im.src=URL.createObjectURL(bl); d.appendChild(im);}
+      if(doc.numPages>N) d.insertAdjacentHTML('beforeend',`<p class="lbload">Se muestran ${N} de ${doc.numPages} páginas. Descarga el archivo para verlo completo.</p>`);
+    }catch(e){d.innerHTML='<p class="lbload">No se pudo leer el PDF. Usa “Descargar”.</p>';}
+    return;}
+  if(/^(xlsx|xlsm|csv|txt)$/.test(ext)){
+    show('table'); const d=$('#lbDoc'); d.innerHTML='<p class="lbload">Abriendo…</p>';
+    try{const sh=ext==='xlsx'||ext==='xlsm'?await readXlsx(b):[{name:nm,rows:parseCSV(await b.text())}]; d.innerHTML=sh.map(x=>(sh.length>1?`<h4>${esc(x.name)}</h4>`:'')+sheetHTML(x.rows)).join('')||'<p class="lbload">El archivo no tiene datos.</p>';}
+    catch(e){d.innerHTML='<p class="lbload">No se pudo leer este archivo aquí. Usa “Descargar” para abrirlo con Excel.</p>';}
+    lbOpenDoc(); return;}
+  toast('Este tipo de archivo no se puede ver dentro de la app: se descargará para abrirlo con otra aplicación.'); saveFile(nm,b,ty||'application/octet-stream');
+}
 function renderPhotos(){
   for(const [k,l,req] of PHOTOS){
     const src=S.fotos[k], pv=$('#pv-'+k);
@@ -1552,7 +1659,7 @@ function renderSummary(AL){
 }
 function renderAlerts(AL){
   const W=AL.filter(a=>a.lvl!=='info'), ao=$('#autoObs');
-  if(ao){ao.hidden=!W.length;setH(ao,W.length?`<b>Se agregarán a las observaciones del informe como puntos a revisar:</b><ul>${W.map(a=>`<li>${esc(a.msg)}</li>`).join('')}</ul>`:'');}
+  if(ao){ao.hidden=!W.length;setH(ao,W.length?`<b>Se agregarán al informe como observaciones:</b><ul>${W.map(a=>`<li>${esc(a.msg)}</li>`).join('')}</ul>`:'');}
   setH($('#alerts'),AL.length?AL.map(a=>`<li class="${a.lvl}"><i></i><span>${esc(a.msg)} <a href="#s-${a.sec}">Ir a ${SECS[a.sec]}</a></span></li>`).join(''):'<li class="allok" style="display:block">Todo en orden: el informe está completo.</li>');
 }
 function hashState(st){
@@ -1575,7 +1682,7 @@ function cfCheck(){const b=$('#cfBtn');if(b) b.disabled=!!cfErrs||!($('#cf-ok')&
 function refresh(){
   if(S.v>=2) S.c=fieldCounts(S);
   renderLib();
-  if(S.conf.at&&S.conf.h!==hashState(S)){S.conf.at='';S.conf.h='';toast('Cambiaste datos después de confirmar: el checklist quedó pendiente de confirmar otra vez.');}
+  if(S.conf.at&&S.conf.h!==hashState(S)){S.conf.at='';S.conf.h='';toast('Editaste un checklist terminado: queda en curso hasta que lo vuelvas a confirmar.');}
   const AL=alerts(S);bPlaceholders();renderSeq();renderCargaPlan();renderTacoInfo();renderStageInfo();renderExtra();renderAdj();{const z2=S.plan.holes.some(h=>h.t==='zap2');$$('option[data-z2]').forEach(o=>{o.hidden=!z2;o.disabled=!z2;});}renderDerived();renderVis();renderAlerts(AL);renderSummary(AL);renderConfirm(AL);renderSendState();persist();
 }
 function renderAll(){renderBoosters();fillInputs();renderPhotos();renderPlan();renderLegend();renderEd();renderModes();refresh();}
@@ -1823,7 +1930,7 @@ function renderHistory(){
   renderStageInfo();
   if(!hRecs.length){el.innerHTML='<p class="hint">Todavía no hay checklists guardados. Se guardan solos mientras los llenas.</p>';return;}
   if(!list.length){el.innerHTML=`<p class="hint">No hay checklists que coincidan con "${esc($('#hq').value)}".</p>`;return;}
-  el.innerHTML=`<p class="hint" style="margin:0">${list.length} de ${hRecs.length} ${pl(hRecs.length,'checklist','checklists')}</p>`+list.slice(0,60).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[hTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Confirmado</span>':'<span class="pill">Borrador</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} tiros${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-hopen="${esc(r.id)}">Abrir</button><select data-hmore="${esc(r.id)}" aria-label="Más acciones"><option value="">Más ▾</option><option value="rep">Descargar informe</option>${AC.db?'<option value="send">Enviar al Archivo central</option>':''}<option value="del">Borrar del teléfono</option></select></div></div>`).join('');
+  el.innerHTML=`<p class="hint" style="margin:0">${list.length} de ${hRecs.length} ${pl(hRecs.length,'checklist','checklists')}</p>`+list.slice(0,60).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[hTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Terminado</span>':'<span class="pill">En curso</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} tiros${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-hopen="${esc(r.id)}">Abrir</button><select data-hmore="${esc(r.id)}" aria-label="Más acciones"><option value="">Más ▾</option><option value="rep">Descargar informe</option>${AC.db?'<option value="send">Enviar al Archivo central</option>':''}<option value="del">Borrar del teléfono</option></select></div></div>`).join('');
 }
 const hTipo=r=>r.tipo||(r.state&&r.state.tipo)||'carg';
 const acTipo=r=>r._t||(r._t=(()=>{try{return JSON.parse(r.estado).tipo||'carg';}catch(e){return 'carg';}})());
@@ -1832,7 +1939,7 @@ const ADJN={blaster:'Blaster Report',topoAnt:'Informe de topografía (disparo an
 const kb=n=>n>=1048576?fmt(n/1048576,1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 function fileReq(mode,fn){return idb().then(d=>new Promise((res,rej)=>{const q=fn(d.transaction('files',mode).objectStore('files'));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}));}
 const blobUrl=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(b);});
-function renderAdj(){for(const k in ADJN){const el=$('#adjl-'+k); if(!el) continue; setH(el,(S.adj[k]||[]).map(a=>`<div class="adjr"><span>📎 ${esc(a.name)} <small>· ${kb(a.size)}</small></span><button class="btn" type="button" data-adjopen="${k}:${esc(a.id)}">Abrir</button><button class="btn danger" type="button" data-adjdel="${k}:${esc(a.id)}">Quitar</button></div>`).join(''));}}
+function renderAdj(){for(const k in ADJN){const el=$('#adjl-'+k); if(!el) continue; setH(el,(S.adj[k]||[]).map(a=>`<div class="adjr"><span>📎 ${esc(a.name)} <small>· ${kb(a.size)}</small></span><button class="btn" type="button" data-adjopen="${k}:${esc(a.id)}">Ver</button><button class="btn danger" type="button" data-adjdel="${k}:${esc(a.id)}">Quitar</button></div>`).join(''));}}
 async function addAdj(k,f){
   if(f.size>25*1048576){toast('El archivo pesa más de 25 MB.');return;}
   const a={id:uid(),name:f.name.slice(0,120),type:f.type||'',size:f.size};
@@ -1847,7 +1954,7 @@ document.addEventListener('change',e=>{const el=e.target; if(!el.dataset||!el.da
 document.addEventListener('click',e=>{
   const o=e.target.closest('[data-adjopen]'), d=e.target.closest('[data-adjdel]'); if(!o&&!d) return;
   const [k,id]=(o||d).dataset[o?'adjopen':'adjdel'].split(':'), a=(S.adj[k]||[]).find(x=>x.id===id); if(!a) return;
-  if(o){openAdj(a);return;}
+  if(o){viewAdj(a);return;}
   const prev=JSON.stringify(S.adj[k]); S.adj[k]=S.adj[k].filter(x=>x.id!==id); renderAdj(); refresh();
   toast('Adjunto quitado.',{label:'Deshacer',fn:()=>{S.adj[k]=JSON.parse(prev);renderAdj();refresh();}});
 });
@@ -1905,19 +2012,19 @@ function renderStageInfo(){
 }
 function when(iso){if(!iso) return '—';const d=new Date(iso),n=new Date(),hm=`${pad(d.getHours())}:${pad(d.getMinutes())}`,day=x=>x.toDateString(),y=new Date(n);y.setDate(n.getDate()-1);return day(d)===day(n)?'hoy a las '+hm:day(d)===day(y)?'ayer a las '+hm:fdt(iso);}
 function curRows(G,cls){
-  const chip=(r,l,o)=>r?`<button class="btn stg${r.conf?' ok':''}${r.id===S.hid?' cur':''}" type="button" data-hopen="${esc(r.id)}">${l}<small>${r.id===S.hid?'abierto ahora':r.conf?'✓ confirmado':'en curso'}</small></button>`:o?`<button class="btn stg none" type="button" data-hstart="${esc(o.id)}:${l==='Carguío'?'carg':'perf'}">${l}<small>+ iniciar</small></button>`:`<span class="stg none">${l}<small>sin iniciar</small></span>`;
+  const chip=(r,l,o)=>r?`<button class="btn stg${r.conf?' ok':''}${r.id===S.hid?' cur':''}" type="button" data-hopen="${esc(r.id)}">${l}<small>${r.id===S.hid?(r.conf?'✓ terminado · abierto':'abierto ahora'):r.conf?'✓ terminado':'en curso'}</small></button>`:o?`<button class="btn stg none" type="button" data-hstart="${esc(o.id)}:${l==='Carguío'?'carg':'perf'}">${l}<small>+ iniciar</small></button>`:`<span class="stg none">${l}<small>sin iniciar</small></span>`;
   return G.map(g=>{const r0=g[0],pf=g.find(r=>hTipo(r)==='perf'),cg=g.find(r=>hTipo(r)==='carg');return `<div class="hrow ${cls||'hcur'}"><div><b>${esc(r0.frente||'Sin nombre')}</b><small>${r0.fecha?fd(r0.fecha):''}${r0.turno?' · Turno '+esc(r0.turno):''} · guardado ${when(r0.savedAt)}</small></div><div class="hbtns">${chip(pf,'Perforación',cg)}${chip(cg,'Carguío',pf)}</div></div>`;}).join('');
 }
 /* menú de inicio: elegir qué postura continuar */
 function doneGroups(){
   if(!hRecs) return [];
   const G=new Map(); for(const r of hRecs){const k=recPid(r)||r.id; if(!G.has(k)) G.set(k,[]); G.get(k).push(r);}
-  return [...G.values()].filter(g=>g.every(r=>r.conf)).map(g=>g.sort(byNew)).sort((a,b)=>byNew(a[0],b[0])).slice(0,4);
+  return [...G.values()].filter(g=>g.every(r=>r.conf)).map(g=>g.sort(byNew)).sort((a,b)=>byNew(a[0],b[0])).slice(0,8);
 }
 function renderHome(){
   const G=openGroups(), D=doneGroups();
   setH($('#homeList'),G.length?curRows(G):'<p class="hint">No hay posturas en curso. Empieza un checklist nuevo.</p>');
-  setH($('#homeDone'),D.length?'<h3 class="hh">Confirmados recientes</h3><div class="hlist">'+curRows(D,'hdone')+'</div>':'');
+  setH($('#homeDone'),D.length?'<h3 class="hh">Terminados</h3><p class="hint" style="margin:0 0 6px">Toca uno para revisarlo o editarlo.</p><div class="hlist">'+curRows(D,'hdone')+'</div>':'');
   const cur=hasData(S); $('#homeClose').hidden=!cur; if(cur) $('#homeClose').textContent='Volver a '+(S.d.frente.trim()||'el checklist abierto');
 }
 function openHome(){
@@ -1963,7 +2070,7 @@ document.addEventListener('click',async e=>{
   const o=e.target.closest('[data-hopen]'), r=e.target.closest('[data-hrep]'), d=e.target.closest('[data-hdel]');
   if(!o&&!r&&!d) return;
   const id=(o||r||d).dataset.hopen||(o||r||d).dataset.hrep||(o||r||d).dataset.hdel, rec=hRecs&&hRecs.find(x=>x.id===id); if(!rec) return;
-  if(o){const fh=!!o.closest('#home'); if(rec.id===S.hid){if(fh) closeHome(); else{window.scrollTo({top:0});toast('Ese checklist ya está abierto.');} return;} await autoHist(true); const st=normalize(rec.state); if(!st.hid) st.hid=rec.id; openState(st,`Abierto: ${TNAME[st.tipo]} de ${rec.frente||'checklist sin nombre'}.`); if(fh) closeHome();}
+  if(o){const fh=!!o.closest('#home'); if(rec.id===S.hid){if(fh) closeHome(); else{window.scrollTo({top:0});toast('Ese checklist ya está abierto.');} return;} await autoHist(true); const st=normalize(rec.state); if(!st.hid) st.hid=rec.id; openState(st,`Abierto: ${TNAME[st.tipo]} de ${rec.frente||'checklist sin nombre'}.${st.conf.at?' Está terminado: puedes revisarlo o editarlo.':''}`); if(fh) closeHome();}
   else if(r){const st=normalize(rec.state);saveFile(repName(st),reportHTML(st),'text/html');}
   else confirmTap(d,async()=>{try{await idbReq('readwrite',x=>x.delete(id));await loadHistory();toast('Checklist borrado del teléfono.');}catch(_){toast('No se pudo borrar.');}});
 });
@@ -2069,7 +2176,7 @@ function renderCentral(){
   if(!AC.rows.length){el.innerHTML='<p class="hint">Todavía no hay checklists en el Archivo central. Llegan solos al confirmar desde Claude, o súbelos con "Subir informes".</p>';$('#acCount').textContent='';return;}
   const L=acFiltered(); $('#acCount').textContent=`${L.length} de ${AC.rows.length} ${pl(AC.rows.length,'checklist','checklists')} · ${(n=>n+' '+pl(n,'postura','posturas'))(new Set(AC.rows.map(r=>r.fkey)).size)}`;
   if(!L.length){el.innerHTML=`<p class="hint">No hay checklists que coincidan con "${esc($('#acq').value)}".</p>`;return;}
-  el.innerHTML=L.slice(0,200).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[acTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Confirmado</span>':'<span class="pill">Borrador</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} tiros${r.nc?' · '+r.nc+' NC':''}${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-aview="${esc(r.id)}">Ver</button></div></div>`).join('');
+  el.innerHTML=L.slice(0,200).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[acTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Terminado</span>':'<span class="pill">En curso</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} tiros${r.nc?' · '+r.nc+' NC':''}${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-aview="${esc(r.id)}">Ver</button></div></div>`).join('');
 }
 async function acView(id){
   const r=AC.rows.find(x=>x.id===id); if(!r) return; const st=acState(r); if(!st){toast('No se pudo leer este checklist.');return;}
@@ -2302,7 +2409,7 @@ function replaceState(st,msg){
   toast(msg,{label:'Deshacer',fn:()=>{S=normalize(JSON.parse(prevS));undo=[];sel=null;renderAll();toast('Se recuperó el borrador anterior.');}});
 }
 function csvCell(x){if(x==null) return ''; if(typeof x==='number') return isFinite(x)?String(Math.round(x*100)/100).replace('.',','):''; const s=String(x); return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
-const CSV_COLS=[['Tipo',s=>TIPOS[s.tipo]],['Frente',s=>s.d.frente],['Nivel',s=>s.d.nivel],['Doble zapatera',s=>ynTxt(s.d.dz)],['Fecha',s=>s.d.fecha],['Turno',s=>s.d.turno],['Jefe de turno',s=>s.d.jefe],['Jefe de nivel',s=>s.d.jefeNivel],['Operador jumbo',s=>s.d.operador],['Código jumbo',s=>s.d.jumbo],['Modelo jumbo',s=>s.eq.modelo],['Sistema navegación',s=>sisTxt(s.eq.nav)],['Sistema posicionamiento',s=>sisTxt(s.eq.pos)],...INSP.map(([k,l])=>[l,s=>ynTxt(s.insp[k])]),['Ancho (m)',s=>num(s.d.ancho)],['Alto (m)',s=>num(s.d.alto)],['Largo avance (m)',s=>num(s.d.avance)],['Factor perforación (m/m3)',s=>s.tipo==='perf'&&perfFactor(s)?perfFactor(s).f:''],['SOBRE anterior (%)',s=>num(s.ant.sobre)],['SUBE anterior (%)',s=>num(s.ant.sube)],['Desarrollo horizontal anterior (m)',s=>num(s.ant.des)],['SOBRE resultado (%)',s=>num(s.res.sobre)],['SUBE resultado (%)',s=>num(s.res.sube)],['Desarrollo horizontal resultado (m)',s=>num(s.res.des)],['Unidad geotécnica',s=>s.geo.ugt],['Litología',s=>s.geo.lito],['Estructuras',s=>s.geo.est.join(', ')],['Detalle estructuras',s=>s.geo.estDet],['Presencia de agua',s=>ynTxt(s.geo.agua)],['Área (m2)',s=>derived(s).g?.area],['Tiros diseño',s=>s.v>=2?designCounts(s).tot||'':''],['Total tiros',s=>derived(s).tot],...TYPES.map(t=>[t[1],s=>s.c[t[0]]]),['NC',s=>s.c.nc],['Cargables',s=>derived(s).carg],['Pozos Emulsión PDBG',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.pdbg:''],['Pozos Encartuchado',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.enc:''],['Booster APD 150 g (pozos)',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.b150:''],['Booster APD 40 g (pozos)',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.b40:''],...SEQ.map(([k,l])=>['Retardo '+l.toLowerCase()+' (ms)',s=>num(s.seq[k])]),['Duración disparo (ms)',s=>seqStats(s).tot],['Duración diseño (ms)',s=>seqStats(s).dd],['Secuencia igual al diseño',s=>seqStats(s).dd==null?'':seqStats(s).dif.length?'No':'Sí'],['Pozos medidos',s=>medStats(s).n],['Largo medido promedio (m)',s=>medStats(s).avg],['Largo medido mín (m)',s=>medStats(s).min],['Largo medido máx (m)',s=>medStats(s).max],['Explosivo',s=>prodName(s)],['Detonadores logger',s=>num(s.carga.deton)],['FC real (kg/m3)',s=>fcInfo(s).real],['FC diseño (kg/m3)',s=>fcInfo(s).dis],['FC real vs diseño (%)',s=>fcInfo(s).dev],['Pozo muestra',s=>s.mue.pozo],['Blaster Report',s=>s.adj.blaster.map(a=>a.name).join(' | ')],['Topografía disparo anterior',s=>s.adj.topoAnt.map(a=>a.name).join(' | ')],['Topografía resultado',s=>s.adj.topoRes.map(a=>a.name).join(' | ')],['Detonadores libro',s=>num(s.carga.detonLibro)],['Boosters',s=>usedB(s).map(bTxt).join(' | ')],['Boosters (unid.)',s=>{const q=usedB(s).map(b=>num(b.cant)).filter(x=>x!=null);return q.length?q.reduce((a,b)=>a+b,0):null;}],['Taco',s=>ynTxt(s.carga.taco)],['Taco tipo',s=>s.carga.tacoTipo],['Taco diámetro (m)',s=>num(s.carga.tacoDiam)],['Taco cantidad',s=>num(s.carga.tacoCant)],['Pozos con taco',s=>tacoStats(s).n||''],['Tacos en',s=>tacoStats(s).txt||s.carga.tacoDonde.map(x=>TN[x]||x).join(', ')],['Burden alivio rainura (ms/m)',s=>burVal(s,'rai','rainura').v],['Burden alivio auxiliares (ms/m)',s=>burVal(s,'aux','aux').v],['Burden rainura mediana (m)',s=>{const B=burdenStats(s);return B&&B.rainura?B.rainura.bmed:'';}],['Burden auxiliares mediana (m)',s=>{const B=burdenStats(s);return B&&B.aux?B.aux.bmed:'';}],['UBT',s=>s.vou.ubt],['Pozos voucher',s=>num(s.vou.pozos)],...KG_TYPES.map(([c,ck,l])=>['Kg '+l.toLowerCase(),s=>derived(s).kt[c]]),['Kg suma por tipo',s=>derived(s).kgSum],['Kg total voucher',s=>derived(s).kgTot],['Kg en pozos',s=>derived(s).kg],['Kg por pozo',s=>derived(s).kgPozo],['Factor carga (kg/m3)',s=>derived(s).fc],['Muestra',s=>ynTxt(s.mue.tomada)],['Densidad (g/cm3)',s=>num(s.mue.dens)],['Responsable muestra',s=>s.mue.resp],...CHECKS.map(([k,l])=>[l,s=>ynTxt(s.chk[k])]),['Sobró explosivo',s=>ynTxt(s.sob.exp)],['Sobró Famecorte',s=>ynTxt(s.sob.fame)],['Fotos',s=>`${photoCount(s)} de ${reqN(s)}`],['Avisos',s=>alerts(s).filter(a=>a.lvl!=='info').length],['Detalle avisos',s=>alerts(s).filter(a=>a.lvl!=='info').map(a=>a.msg).join(' | ')],['Observaciones',s=>s.obs.trim()],['Confirmado por',s=>s.conf.at?s.conf.by:''],['Confirmado el',s=>s.conf.at?fdt(s.conf.at):'']];
+const CSV_COLS=[['Tipo',s=>TIPOS[s.tipo]],['Frente',s=>s.d.frente],['Nivel',s=>s.d.nivel],['Doble zapatera',s=>ynTxt(s.d.dz)],['Fecha',s=>s.d.fecha],['Turno',s=>s.d.turno],['Jefe de turno',s=>s.d.jefe],['Jefe de nivel',s=>s.d.jefeNivel],['Operador jumbo',s=>s.d.operador],['Código jumbo',s=>s.d.jumbo],['Modelo jumbo',s=>s.eq.modelo],['Sistema navegación',s=>sisTxt(s.eq.nav)],['Sistema posicionamiento',s=>sisTxt(s.eq.pos)],...INSP.map(([k,l])=>[l,s=>ynTxt(s.insp[k])]),['Ancho (m)',s=>num(s.d.ancho)],['Alto (m)',s=>num(s.d.alto)],['Largo avance (m)',s=>num(s.d.avance)],['Factor perforación (m/m3)',s=>s.tipo==='perf'&&perfFactor(s)?perfFactor(s).f:''],['SOBRE anterior (%)',s=>num(s.ant.sobre)],['SUBE anterior (%)',s=>num(s.ant.sube)],['Desarrollo horizontal anterior (m)',s=>num(s.ant.des)],['SOBRE resultado (%)',s=>num(s.res.sobre)],['SUBE resultado (%)',s=>num(s.res.sube)],['Desarrollo horizontal resultado (m)',s=>num(s.res.des)],['Unidad geotécnica',s=>s.geo.ugt],['Litología',s=>s.geo.lito],['Estructuras',s=>s.geo.est.join(', ')],['Detalle estructuras',s=>s.geo.estDet],['Presencia de agua',s=>ynTxt(s.geo.agua)],['Área (m2)',s=>derived(s).g?.area],['Tiros diseño',s=>s.v>=2?designCounts(s).tot||'':''],['Total tiros',s=>derived(s).tot],...TYPES.map(t=>[t[1],s=>s.c[t[0]]]),['NC',s=>s.c.nc],['Cargables',s=>derived(s).carg],['Pozos Emulsión PDBG',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.pdbg:''],['Pozos Encartuchado',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.enc:''],['Booster APD 150 g (pozos)',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.b150:''],['Booster APD 40 g (pozos)',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.b40:''],...SEQ.map(([k,l])=>['Retardo '+l.toLowerCase()+' (ms)',s=>num(s.seq[k])]),['Duración disparo (ms)',s=>seqStats(s).tot],['Duración diseño (ms)',s=>seqStats(s).dd],['Secuencia igual al diseño',s=>seqStats(s).dd==null?'':seqStats(s).dif.length?'No':'Sí'],['Pozos medidos',s=>medStats(s).n],['Largo medido promedio (m)',s=>medStats(s).avg],['Largo medido mín (m)',s=>medStats(s).min],['Largo medido máx (m)',s=>medStats(s).max],['Explosivo',s=>prodName(s)],['Detonadores logger',s=>num(s.carga.deton)],['FC real (kg/m3)',s=>fcInfo(s).real],['FC diseño (kg/m3)',s=>fcInfo(s).dis],['FC real vs diseño (%)',s=>fcInfo(s).dev],['Pozo muestra',s=>s.mue.pozo],['Blaster Report',s=>s.adj.blaster.map(a=>a.name).join(' | ')],['Topografía disparo anterior',s=>s.adj.topoAnt.map(a=>a.name).join(' | ')],['Topografía resultado',s=>s.adj.topoRes.map(a=>a.name).join(' | ')],['DTM disparo anterior',s=>s.ant.dtm.trim()],['DTM resultado',s=>s.res.dtm.trim()],['Detonadores libro',s=>num(s.carga.detonLibro)],['Boosters',s=>usedB(s).map(bTxt).join(' | ')],['Boosters (unid.)',s=>{const q=usedB(s).map(b=>num(b.cant)).filter(x=>x!=null);return q.length?q.reduce((a,b)=>a+b,0):null;}],['Taco',s=>ynTxt(s.carga.taco)],['Taco tipo',s=>s.carga.tacoTipo],['Taco diámetro (m)',s=>num(s.carga.tacoDiam)],['Taco cantidad',s=>num(s.carga.tacoCant)],['Pozos con taco',s=>tacoStats(s).n||''],['Tacos en',s=>tacoStats(s).txt||s.carga.tacoDonde.map(x=>TN[x]||x).join(', ')],['Burden alivio rainura (ms/m)',s=>burVal(s,'rai','rainura').v],['Burden alivio auxiliares (ms/m)',s=>burVal(s,'aux','aux').v],['Burden rainura mediana (m)',s=>{const B=burdenStats(s);return B&&B.rainura?B.rainura.bmed:'';}],['Burden auxiliares mediana (m)',s=>{const B=burdenStats(s);return B&&B.aux?B.aux.bmed:'';}],['UBT',s=>s.vou.ubt],['Pozos voucher',s=>num(s.vou.pozos)],...KG_TYPES.map(([c,ck,l])=>['Kg '+l.toLowerCase(),s=>derived(s).kt[c]]),['Kg suma por tipo',s=>derived(s).kgSum],['Kg total voucher',s=>derived(s).kgTot],['Kg en pozos',s=>derived(s).kg],['Kg por pozo',s=>derived(s).kgPozo],['Factor carga (kg/m3)',s=>derived(s).fc],['Muestra',s=>ynTxt(s.mue.tomada)],['Densidad (g/cm3)',s=>num(s.mue.dens)],['Responsable muestra',s=>s.mue.resp],...CHECKS.map(([k,l])=>[l,s=>ynTxt(s.chk[k])]),['Sobró explosivo',s=>ynTxt(s.sob.exp)],['Sobró Famecorte',s=>ynTxt(s.sob.fame)],['Fotos',s=>`${photoCount(s)} de ${reqN(s)}`],['Avisos',s=>alerts(s).filter(a=>a.lvl!=='info').length],['Detalle avisos',s=>alerts(s).filter(a=>a.lvl!=='info').map(a=>a.msg).join(' | ')],['Observaciones',s=>s.obs.trim()],['Confirmado por',s=>s.conf.at?s.conf.by:''],['Confirmado el',s=>s.conf.at?fdt(s.conf.at):'']];
 function buildCSV(states){return '﻿'+[CSV_COLS.map(c=>csvCell(c[0])).join(';'),...states.map(s=>CSV_COLS.map(c=>csvCell(c[1](s))).join(';'))].join('\r\n');}
 
 const DEMO={d:{frente:'Cx 32 fw c29',fecha:'2026-11-20',turno:'B',jefe:'Hernán Flores',operador:'Jorge Mendoza',ancho:'4',alto:'4',avance:'1.5',diam:'52'},c:{corona:9,cajas:8,aux:15,zap:7,rainura:16,vacio:2,revisar:0,nc:0},carga:{prod:'Emulsión PDBG',acc:[],deton:''},vou:{pozos:'44',kg:'106.7'},mue:{tomada:'si',dens:'1.15',resp:'Juan Castro'},sob:{exp:'no',fame:'no'},chk:{carguio:'si',perforacion:'si',apoyo:'si',diagrama:'si'},obs:'Perforación de rotura largo promedio 1.5 metros'};
@@ -2347,8 +2454,9 @@ document.addEventListener('click',e=>{
   if(t.closest('#hMedDel')&&h){h.m='';sel=null;planChanged();return;}
   if(t.closest('#hRetDel')&&h){h.ret='';sel=null;planChanged();return;}
   const zm=t.closest('.pv[data-zoom]');
-  if(zm){const k=zm.dataset.zoom,src=S.fotos[k];if(src){$('#lbImg').src=src;$('#lbImg').alt=(PHOTOS.find(x=>x[0]===k)||['',''])[1];$('#lbTitle').textContent=$('#lbImg').alt;$('#lightbox').hidden=false;document.body.classList.add('lock');lbOpen();}return;}
-  if(t.closest('#lbClose')){$('#lightbox').hidden=true;$('#lbImg').removeAttribute('src');document.body.classList.toggle('lock',!$('#viewer').hidden||$('#s-plano').classList.contains('full'));return;}
+  if(zm){const k=zm.dataset.zoom,src=S.fotos[k];if(src){LB.cur=null;lbMode('img');$('#lbImg').src=src;$('#lbImg').alt=(PHOTOS.find(x=>x[0]===k)||['',''])[1];$('#lbTitle').textContent=$('#lbImg').alt;$('#lightbox').hidden=false;document.body.classList.add('lock');lbOpen();}return;}
+  if(t.closest('#lbDown')){if(LB.cur) saveFile(LB.cur.a.name,LB.cur.b,LB.cur.a.type||LB.cur.b.type||'application/octet-stream');return;}
+  if(t.closest('#lbClose')){$('#lightbox').hidden=true;LB.cur=null;lbMode('img');$('#lbImg').removeAttribute('src');document.body.classList.toggle('lock',!$('#viewer').hidden||$('#s-plano').classList.contains('full'));return;}
   if(t.closest('#lbStage')){if(Date.now()-LB.pinchEnd>450) lbTap(e);return;}
   const rm=t.closest('[data-rmphoto]');
   if(rm){confirmTap(rm,()=>{delete S.fotos[rm.dataset.rmphoto];renderPhotos();refresh();});return;}
@@ -2427,6 +2535,7 @@ document.addEventListener('click',async e=>{
   const a=e.target.closest('[data-act]'); if(!a) return;
   if(a.dataset.act==='down') down(); else if(a.dataset.act==='share') share(); else if(a.dataset.act==='send') sendCurrent(false);
   else if(a.dataset.act==='done'){$('#done').hidden=true;$('#viewer').hidden=true;document.body.classList.remove('lock');}
+  else if(a.dataset.act==='menu'){$('#done').hidden=true;$('#viewer').hidden=true;document.body.classList.remove('lock');openHome();}
 });
 $('#vClose').onclick=()=>{$('#viewer').hidden=true;document.body.classList.remove('lock');};
 const down=()=>saveFile(repName(S),reportHTML(S),'text/html'), share=()=>shareFile(repName(S),reportHTML(S),'text/html');
