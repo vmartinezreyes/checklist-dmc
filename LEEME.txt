@@ -1,0 +1,40 @@
+Checklist de frente DMC - versión web para GitHub Pages
+
+Estos archivos son el checklist listo para publicar como página web gratuita en GitHub.
+Quien use el checklist NO necesita cuenta: solo abre el enlace.
+Solo quien lo publica necesita una cuenta gratis de GitHub.
+
+PUBLICARLO (una sola vez, desde un computador)
+1. Crea una cuenta gratis en https://github.com/signup
+2. Arriba a la derecha toca "+" > "New repository".
+   - Repository name: checklist-dmc
+   - Marca "Public" (con la cuenta gratis, la página solo se publica desde repositorios públicos).
+   - Toca "Create repository".
+3. En el repositorio nuevo, toca "uploading an existing file" (o "Add file" > "Upload files").
+4. Arrastra los 5 archivos de esta carpeta (index.html, sw.js, manifest.webmanifest,
+   icon-192.png, icon-512.png). Arrastra los archivos, no la carpeta.
+   Abajo toca "Commit changes".
+5. Ve a "Settings" > "Pages" (en la barra izquierda).
+   En "Build and deployment" > "Source" elige "Deploy from a branch".
+   En "Branch" elige "main" y la carpeta "/ (root)". Toca "Save".
+6. Espera 1 o 2 minutos y recarga esa página: arriba aparece el enlace,
+   del tipo https://TU-USUARIO.github.io/checklist-dmc/
+   Ese es el enlace que mandas por WhatsApp.
+
+ACTUALIZARLO CUANDO HAYA UNA VERSIÓN NUEVA
+- En el repositorio: "Add file" > "Upload files", arrastra los archivos nuevos
+  (reemplazan a los que tienen el mismo nombre) y toca "Commit changes".
+- En 1 o 2 minutos la página se actualiza. Los teléfonos toman la versión nueva
+  la próxima vez que abran el checklist con internet (a veces hay que cerrarlo y abrirlo dos veces).
+
+PARA CADA PERSONA DEL EQUIPO (sin cuenta)
+- Android: abre el enlace en Chrome y toca "Instalar" (aparece arriba),
+  o menú ⋮ > "Agregar a pantalla principal".
+- iPhone: abre el enlace en Safari, toca Compartir > "Agregar a inicio".
+- Abrirlo una vez con internet. Desde ahí funciona sin señal desde el ícono.
+- Los checklists quedan en "Mis checklists" de ese teléfono.
+  Para entregarlos: botón Compartir del informe > WhatsApp.
+
+IMPORTANTE
+- El repositorio es público: cualquiera puede ver el código del checklist,
+  pero NO hay datos de checklists en él (esos quedan en cada teléfono).
