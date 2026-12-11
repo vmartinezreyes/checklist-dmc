@@ -16,8 +16,8 @@
 <style>
 /* VOICE   herramienta de terreno: directa, legible con guantes y con poca luz
    IDEA    la hoja de control de tronadura en la tablilla, con la cinta reflectante del chaleco
-   PICTURE el plano de la frente: cada tiro coloreado por tipo, editable con el dedo
-   COLOUR  roca grafito o blanco, naranja de seguridad como acento, un color fijo por tipo de tiro
+   PICTURE el plano de la frente: cada pozo coloreado por tipo, editable con el dedo
+   COLOUR  roca grafito o blanco, naranja de seguridad como acento, un color fijo por tipo de pozo
    TYPE    fuente del sistema (funciona sin internet), cifras tabulares
    LAYOUT  teléfono: una columna con accesos rápidos; pantalla ancha: formulario a la izquierda, plano fijo a la derecha */
 :root{--bg:#e8e6df;--panel:#ffffff;--field:#f7f6f2;--line:#cdc9bf;--ink:#16181a;--muted:#555a5f;--acc:#d9480f;--acc-ink:#ffffff;--ok:#1d7f46;--warn:#9a6200;--err:#c4262e;--chip:#efede6;color-scheme:light}
@@ -40,6 +40,45 @@ h1{font-size:clamp(26px,6vw,36px);line-height:1.05;letter-spacing:-.02em;margin:
 .sum small{font-size:13px;color:var(--muted)}
 .sum a.warn b{color:var(--warn)}
 .sum a.err b{color:var(--err)}
+.steps{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);padding:8px 12px 0}
+.steps:empty{display:none}
+.stprow{display:flex;gap:6px}
+.stp{flex:1 1 0;min-width:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;padding:5px 4px;border:1.5px solid var(--line);border-radius:12px;background:var(--chip);color:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.stp .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--panel);border:1.5px solid var(--line);font-size:13px;flex:none}
+.stp .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;font-size:14px;line-height:1.1}
+.stp i{position:absolute;top:6px;right:7px;width:9px;height:9px;border-radius:50%}
+.stp.on{border-color:var(--acc);background:var(--panel);box-shadow:inset 0 0 0 1px var(--acc)}
+.stp.on .n{background:var(--acc);border-color:var(--acc);color:#fff}
+.stp.past .n{background:var(--ink);border-color:var(--ink);color:var(--panel)}
+.stpbar{height:4px;background:var(--line);border-radius:4px;margin:8px 0 0;overflow:hidden}
+.stpbar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .25s}
+.offstep{display:none!important}
+.stepfoot{display:flex;justify-content:space-between;gap:10px;margin:4px 0 18px}
+.stepfoot:empty{display:none}
+.stepfoot .btn{flex:1 1 0;min-height:54px;font-size:16px}
+body[data-step="admin"] .stepfoot{display:none}
+.admhead h2{margin-top:14px}
+body.terreno [data-lvl="ana"]{display:none!important}
+.vistab{margin:2px 0 0 4px;padding:2px 10px;min-height:28px;vertical-align:1px;border-radius:999px;border:1.5px solid var(--line);background:var(--chip);color:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--panel)}
+.homeset{margin:18px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.homeset .q{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;font-size:15px}
+.chk input{width:24px;height:24px}
+.formtag{margin:14px 0 0;text-align:center;font-size:12.5px;color:var(--muted);font-weight:600}
+main .card.hashelp > p.lead{display:none}
+main .card.hashelp.help > p.lead{display:block}
+.qbtn{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:6px;border-radius:50%;border:1.5px solid var(--line);background:var(--chip);color:var(--muted);font-size:15px;font-weight:800;vertical-align:3px;cursor:pointer;padding:0}
+.qbtn.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+body.mina{font-size:18px}
+body.mina .card h2{font-size:24px}
+body.mina .f span,body.mina .q>span{font-size:17px}
+body.mina .f input,body.mina .f select,body.mina textarea,body.mina .crow select{font-size:20px;min-height:58px}
+body.mina .btn,body.mina .seg button,body.mina .tchip{min-height:56px;font-size:17px}
+body.mina .stp{min-height:64px}
+body.mina .stp .l{font-size:16px}
+body.mina{--line:#8f8a7f;--muted:#2f3337}
+@media (prefers-color-scheme:dark){body.mina{--line:#7d828a;--muted:#d6d9de}}
 .nav{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);display:flex;gap:6px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
 .nav a{flex:none;display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:999px;background:var(--chip);color:inherit;text-decoration:none;font-size:14px;font-weight:600;min-height:40px}
 .nav i{width:9px;height:9px;border-radius:50%;background:var(--line)}
@@ -376,14 +415,15 @@ body.lock{overflow:hidden}
   <div class="hd">
     <div>
       <h1 id="hTitle">Checklist de frente</h1>
-      <p class="sub"><span id="subFrente">Perforación y tronadura</span> · <span id="saved">Sin cambios</span><span id="cfSub"></span></p>
+      <p class="sub"><span id="subFrente">Perforación y tronadura</span> · <span id="saved">Sin cambios</span><span id="cfSub"></span> <button type="button" class="vistab" id="vistaBtn">Vista terreno</button></p>
     </div>
     <div class="sum" id="sum"></div>
   </div>
 </header>
 <div class="instbar" id="instBar" hidden><div><span id="instTxt">Instala el checklist en tu teléfono para usarlo sin internet.</span><span style="display:flex;gap:8px"><button class="btn pri" type="button" id="bInstall" hidden>Instalar</button><button class="btn" type="button" id="bInstNo">Ahora no</button></span></div></div>
 
-<nav class="nav" id="nav" aria-label="Secciones">
+<nav class="steps" id="steps" aria-label="Pasos del checklist"></nav>
+<nav class="nav" id="nav" aria-label="Secciones" hidden>
   <a href="#s-datos"><i data-sec="datos"></i>Datos</a>
   <a href="#s-geo"><i data-sec="geo"></i>Geología</a>
   <a href="#s-equipo" data-tipo="perf"><i data-sec="equipo"></i>Equipo</a>
@@ -424,6 +464,7 @@ body.lock{overflow:hidden}
     <label class="f"><span>Diámetro (mm)</span><input type="text" inputmode="decimal" id="f-diam" data-k="d.diam" placeholder="Ej: 52"></label>
   </div>
   <div class="derived" id="dGeo"></div>
+  <div data-lvl="ana">
   <h3>Disparo anterior</h3>
   <div class="grid g4 dgrid">
     <label class="f wide"><span>DTM (código de la tronadura)</span><input type="text" id="f-dtm" data-k="ant.dtm" placeholder="N° DTM" maxlength="30" autocomplete="off"></label>
@@ -432,9 +473,10 @@ body.lock{overflow:hidden}
     <label class="f w2"><span>Desarrollo horizontal (m)</span><input type="text" inputmode="decimal" id="f-desh" data-k="ant.des" placeholder="Ej: 2,4"></label>
   </div>
   <div class="adj" data-adj="topoAnt"><span class="adjt">Informe de topografía del disparo anterior</span><div class="adjl" id="adjl-topoAnt"></div><label class="btn sm">Adjuntar archivo<input type="file" class="vh" data-adjin="topoAnt" accept=".pdf,image/*,.xlsx,.xls,.csv,.dwg,.dxf"></label></div>
+  </div>
 </section>
 
-<section class="card" id="s-geo">
+<section class="card" id="s-geo" data-lvl="ana">
   <h2>Información geológica</h2>
   <p class="lead">Condición geológica de la postura.</p>
   <div class="grid g4 dgrid">
@@ -548,12 +590,14 @@ body.lock{overflow:hidden}
     <label class="kgr"><span class="kgl">Total del voucher</span><input type="text" inputmode="decimal" id="v-kg" data-k="vou.kg" placeholder="kg"><span class="kgi" id="kgChk"></span></label>
   </div>
   <div class="derived" id="dCarga"></div>
+  <div data-lvl="ana">
   <h3>Factor de carga</h3>
   <div class="grid g4 dgrid">
     <label class="f w2"><span>FC de diseño (kg/m³)</span><input type="text" inputmode="decimal" id="fc-dis" data-k="fc.dis" placeholder="kg/m³"></label>
     <label class="f w2"><span>FC real (kg/m³)</span><input type="text" inputmode="decimal" id="fc-real" data-k="fc.real" placeholder="kg/m³"></label>
   </div>
   <div class="derived" id="dFc"></div>
+  </div>
 </section>
 
 <section class="card" id="s-carga" data-tipo="carg">
@@ -594,7 +638,7 @@ body.lock{overflow:hidden}
   <div class="btns" style="margin-top:10px"><button class="btn sm" type="button" id="bRetPlan">Marcar un pozo con retardo distinto</button></div>
 </section>
 
-<section class="card" id="s-burden" data-tipo="carg">
+<section class="card" id="s-burden" data-lvl="ana" data-tipo="carg">
   <h2>Burden de alivio</h2>
   <p class="lead">Tiempo de alivio por metro de burden. Se calcula solo con las distancias del plano y el retardo de Secuencia; si quieres, escribe otro valor.</p>
   <div class="derived" id="dBur" style="margin:0 0 10px"></div>
@@ -604,7 +648,7 @@ body.lock{overflow:hidden}
   </div>
 </section>
 
-<section class="card" id="s-res" data-tipo="carg">
+<section class="card" id="s-res" data-lvl="ana" data-tipo="carg">
   <h2>Resultados del disparo</h2>
   <p class="lead">Datos de topografía después de la tronadura. Puedes completarlos después: el checklist queda guardado.</p>
   <div class="grid g4 dgrid">
@@ -651,8 +695,8 @@ body.lock{overflow:hidden}
 
 <section class="card" id="s-obs">
   <h2>Comentarios</h2>
-  <p class="lead">Lo que no cabe en los campos: forma de carguío, tiros sin cargar, problemas de perforación.</p>
-  <textarea id="f-obs" data-k="obs" placeholder="Ej: se marca la frente tiro a tiro; en corona se carga tiro por medio; total detonadores 50."></textarea>
+  <p class="lead">Lo que no cabe en los campos: forma de carguío, pozos sin cargar, problemas de perforación.</p>
+  <textarea id="f-obs" data-k="obs" placeholder="Ej: se marca la frente pozo a pozo; en corona se carga pozo por medio; total detonadores 50."></textarea>
   <div class="autoobs" id="autoObs" hidden></div>
 </section>
 
@@ -670,6 +714,11 @@ body.lock{overflow:hidden}
   </div>
 </section>
 
+<section class="card admhead" id="s-admhead">
+  <button class="btn" type="button" id="admBack">← Volver al checklist</button>
+  <h2>Mis checklists y archivo</h2>
+  <p class="hint" id="formInfo"></p>
+</section>
 <section class="card" id="s-historial">
   <h2>Mis checklists</h2>
   <p class="lead">Cada checklist se guarda solo en este teléfono mientras lo llenas, con fotos y plano. Puedes dejarlo a medias, empezar otro y retomarlo después. Perforación y carguío de una misma postura quedan juntos.</p>
@@ -719,6 +768,7 @@ body.lock{overflow:hidden}
   <p class="hint">Se pueden abrir los informes de esta app y los de la versión anterior (DMC). La planilla usa punto y coma y coma decimal, para abrirla directo en Excel. Para juntar los checklists de todo el equipo usa el <a href="#s-central" style="color:var(--acc);font-weight:700">Archivo central</a>.</p>
   </details>
 </section>
+<div class="stepfoot" id="stepFoot"></div>
 </main>
 <p class="foot">Funciona sin internet. Los datos quedan en este teléfono hasta que descargues o compartas el informe.</p>
 
@@ -732,7 +782,14 @@ body.lock{overflow:hidden}
     <h3 class="hh">Posturas en curso</h3>
     <div class="hlist" id="homeList"></div>
     <div id="homeDone"></div>
-    <div class="btns" style="margin-top:16px"><button class="btn ghost" type="button" id="homeAll">Ver todos mis checklists</button></div>
+    <div class="homeset">
+      <h3 class="hh">Ajustes</h3>
+      <div class="q"><span>Vista del checklist</span><div class="seg"><button type="button" data-vista="terreno">Terreno</button><button type="button" data-vista="completa">Completa</button></div></div>
+      <p class="hint" style="margin:4px 0 10px">Terreno: solo lo que se llena en la frente. Completa: agrega disparo anterior, geología, factor de carga, burden y resultados.</p>
+      <label class="chk"><input type="checkbox" id="minaChk"> <span>Modo mina: letra grande y más contraste</span></label>
+    </div>
+    <p class="formtag" id="homeForm"></p>
+    <div class="btns" style="margin-top:16px"><button class="btn ghost" type="button" id="homeAll">Mis checklists y archivo</button></div>
   </div>
 </div>
 
@@ -794,7 +851,7 @@ const TYPES=[['corona','Corona','#e02424'],['cajas','Cajas','#991b1b'],['aux','A
 const TN=Object.fromEntries(TYPES.map(t=>[t[0],t[1]])), TC=Object.fromEntries(TYPES.map(t=>[t[0],t[2]]));
 const COUNT_KEYS=['corona','cajas','aux','zap','zap2','rainura','vacio','roto','revisar','nc'];
 const CL=Object.assign({nc:'No cargados (NC)'},TN);
-const PHOTOS=[['perforacion','Perforación de frente',1,'perf'],['marcacion','Marcación de frente',1,'perf'],['medicion','Medición de tiros',1,'carg'],['voucher','Voucher Enaex',1,'carg'],['amarre','Amarre de frente',1,'carg'],['planner','Planner con tiros loggeados',1,'carg'],['libro','Libro de tronaduras',1,'carg'],['otra','Otra evidencia (opcional)',0,'both']];
+const PHOTOS=[['perforacion','Perforación de frente',1,'perf'],['marcacion','Marcación de frente',1,'perf'],['medicion','Medición de pozos',1,'carg'],['voucher','Voucher Enaex',1,'carg'],['amarre','Amarre de frente',1,'carg'],['planner','Planner con pozos loggeados',1,'carg'],['libro','Libro de tronaduras',1,'carg'],['otra','Otra evidencia (opcional)',0,'both']];
 const tOk=(t,st)=>!t||t==='both'||t===st.tipo;
 const photosOf=st=>PHOTOS.filter(p=>tOk(p[3],st));
 const reqN=st=>photosOf(st).filter(p=>p[2]).length;
@@ -807,8 +864,8 @@ const checksOf=st=>CHECKS.filter(c=>tOk(c[2],st));
 const SECS={res:'Resultados',geo:'Geología',burden:'Burden',secuencia:'Secuencia',datos:'Datos',equipo:'Equipo',insp:'Inspección',plano:'Plano',fotos:'Fotos',carga:'Carguío',voucher:'Voucher',sobrante:'Sobrante',chequeo:'Chequeo',obs:'Comentarios'};
 const KG_TYPES=[['R','rainura','Rainura'],['A','aux','Auxiliares'],['Z','zap','Zapateras'],['M','','Muestra']];
 const KEY='chk-frente-dmc-v1', NKEY='chk-frente-dmc-nombres';
-const MODE_HINT={taco:'Toca cada pozo que lleva taco (queda con una T). Tócalo de nuevo para quitarlo. También puedes marcar un grupo completo y después ajustar pozo por pozo.',carga:'Elige explosivo y booster, y toca cada pozo cargado. Tócalo de nuevo para quitar la marca. También puedes aplicarlo a un grupo completo.',med:'Toca un tiro y escribe su largo medido en metros. Después toca el siguiente tiro para seguir midiendo.',cont:'Toca cada tiro que encuentres en la frente para contarlo (queda con relleno). Tócalo de nuevo para quitarlo.',nc:'Toca un tiro para marcarlo como no cargado (✕). Tócalo de nuevo para quitar la marca.',roto:'Toca un tiro para marcarlo como roto (R). Queda contado, pero no se carga.',extra:'Elige el tipo y toca donde se perforó un tiro que no está en el diseño.',tiro:'Elige el tipo y toca un tiro para cambiárselo, o toca un espacio vacío para agregar un tiro al diseño.',ret:'Toca un pozo que lleve un retardo distinto al de su tipo y escribe sus ms. Se ve en naranjo sobre el plano y se toma en cuenta en la secuencia.',texto:'Toca donde quieras dejar una nota escrita.',lapiz:'Dibuja con el dedo sobre el plano. Para desplazar el plano, vuelve a "Contar tiros".',borrar:'Toca un tiro extra o una marca para borrarla. En un tiro del diseño, borra sus marcas de terreno.'};
-const TOOLS=[['carga','Marcar carga (explosivo y booster)'],['taco','Marcar taco'],['cont','Contar tiros'],['med','Medir largo de pozos'],['nc','Marcar no cargado (NC)'],['roto','Marcar tiro roto'],['extra','Agregar tiro extra'],['ret','Retardo distinto en un pozo'],['borrar','Borrar marca'],['tiro','Editar diseño del plano']];
+const MODE_HINT={taco:'Toca cada pozo que lleva taco (queda con una T). Tócalo de nuevo para quitarlo. También puedes marcar un grupo completo y después ajustar pozo por pozo.',carga:'Elige explosivo y booster, y toca cada pozo cargado. Tócalo de nuevo para quitar la marca. También puedes aplicarlo a un grupo completo.',med:'Toca un pozo y escribe su largo medido en metros. Después toca el siguiente pozo para seguir midiendo.',cont:'Toca cada pozo que encuentres en la frente para contarlo (queda con relleno). Tócalo de nuevo para quitarlo.',nc:'Toca un pozo para marcarlo como no cargado (✕). Tócalo de nuevo para quitar la marca.',roto:'Toca un pozo para marcarlo como roto (R). Queda contado, pero no se carga.',extra:'Elige el tipo y toca donde se perforó un pozo que no está en el diseño.',tiro:'Elige el tipo y toca un pozo para cambiárselo, o toca un espacio vacío para agregar un pozo al diseño.',ret:'Toca un pozo que lleve un retardo distinto al de su tipo y escribe sus ms. Se ve en naranjo sobre el plano y se toma en cuenta en la secuencia.',texto:'Toca donde quieras dejar una nota escrita.',lapiz:'Dibuja con el dedo sobre el plano. Para desplazar el plano, vuelve a "Contar pozos".',borrar:'Toca un pozo extra o una marca para borrarla. En un pozo del diseño, borra sus marcas de terreno.'};
+const TOOLS=[['carga','Marcar carga (explosivo y booster)'],['taco','Marcar taco'],['cont','Contar pozos'],['med','Medir largo de pozos'],['nc','Marcar no cargado (NC)'],['roto','Marcar pozo roto'],['extra','Agregar pozo extra'],['ret','Retardo distinto en un pozo'],['borrar','Borrar marca'],['tiro','Editar diseño del plano']];
 const MEDC='#0891b2';
 const EXPS=[['pdbg','Emulsión PDBG','#f97316'],['enc','Encartuchado','#a855f7']];
 const EXPN=Object.fromEntries(EXPS.map(e=>[e[0],e[1]])), EXPC=Object.fromEntries(EXPS.map(e=>[e[0],e[2]]));
@@ -869,7 +926,7 @@ function seqStats(st){
 function loadSummaryTxt(st){const T=loadStats(st).tot;return {exp:EXPS.filter(e=>T[e[0]]).map(e=>`${e[1]}: ${T[e[0]]} ${pl(T[e[0]],'pozo','pozos')}`).join(' · '),bst:[['150','APD 150 g'],['40','APD 40 g'],['none','sin booster']].filter(b=>T['b'+b[0]]).map(b=>`${b[1]}: ${T['b'+b[0]]}`).join(' · ')};}
 const setH=(el,h)=>{if(el&&el.__h!==h){el.innerHTML=h;el.__h=h;}};
 const BTIPOS=['APD 40 g','APD 150 g','APD 225 g','APD 450 g'];
-const BDONDE=[['todos','Todos los tiros'],['contorno','Contorno (corona y cajas)'],['corona','Corona'],['cajas','Cajas'],['aux','Auxiliares'],['zap','Zapateras'],['zap2','Doble zapatera'],['rainura','Rainura']];
+const BDONDE=[['todos','Todos los pozos'],['contorno','Contorno (corona y cajas)'],['corona','Corona'],['cajas','Cajas'],['aux','Auxiliares'],['zap','Zapateras'],['zap2','Doble zapatera'],['rainura','Rainura']];
 const BGRP={zap2:['zap2'],todos:['corona','cajas','aux','zap','zap2','rainura','revisar'],contorno:['corona','cajas'],corona:['corona'],cajas:['cajas'],aux:['aux'],zap:['zap'],rainura:['rainura']};
 function normBoosters(c){
   const str=(x,n)=>String(x??'').slice(0,n);
@@ -1080,13 +1137,13 @@ function alerts(st){
     const LC=st.tipo==='carg'?loadStats(st).tot:null;
     if(LC&&D.tot&&LC.unm) add(st.obs.trim()?'info':'warn','plano',`${LC.unm} ${pl(LC.unm,'pozo quedó','pozos quedaron')} sin marcar carga en el plano (explosivo y booster, o NC si no se cargó).`);
     if(LC){}
-    else if(!D.tot) add('err','plano',K.des?'No hay tiros contados: toca en el plano los tiros que encontraste en la frente, o usa "Marcar todos como contados".':'No hay tiros contados: carga el plano de diseño y marca los tiros que encontraste.');
-    else if(!LC&&K.unm) add(st.obs.trim()?'info':'warn','plano',`${K.unm} ${pl(K.unm,'tiro del diseño quedó','tiros del diseño quedaron')} sin marcar en terreno. Si no se perforaron, explícalo en comentarios.`);
+    else if(!D.tot) add('err','plano',K.des?'No hay pozos contados: toca en el plano los pozos que encontraste en la frente, o usa "Marcar todos como contados".':'No hay pozos contados: carga el plano de diseño y marca los pozos que encontraste.');
+    else if(!LC&&K.unm) add(st.obs.trim()?'info':'warn','plano',`${K.unm} ${pl(K.unm,'pozo del diseño quedó','pozos del diseño quedaron')} sin marcar en terreno. Si no se perforaron, explícalo en comentarios.`);
     const rev=st.plan.holes.filter(h=>h.t==='revisar').length;
-    if(rev) add('warn','plano',`${rev} ${pl(rev,'tiro del plano no tiene','tiros del plano no tienen')} tipo asignado: corrígelo en Herramienta → "Editar diseño del plano".`);
+    if(rev) add('warn','plano',`${rev} ${pl(rev,'pozo del plano no tiene','pozos del plano no tienen')} tipo asignado: corrígelo en Herramienta → "Editar diseño del plano".`);
   } else {
-    if(!D.tot) add('err','plano','No hay tiros contados.');
-    if(st.c.revisar) add('warn','plano',`${st.c.revisar} ${pl(st.c.revisar,'tiro queda','tiros quedan')} "por revisar": clasifícalos antes de cerrar.`);
+    if(!D.tot) add('err','plano','No hay pozos contados.');
+    if(st.c.revisar) add('warn','plano',`${st.c.revisar} ${pl(st.c.revisar,'pozo queda','pozos quedan')} "por revisar": clasifícalos antes de cerrar.`);
   }
   if(PF){
     const fe=[]; if(!st.d.jumbo.trim()) fe.push('código del jumbo'); if(!st.eq.modelo.trim()) fe.push('modelo');
@@ -1100,10 +1157,10 @@ function alerts(st){
   if(!PF&&st.v>=2){const SQ=seqStats(st), fm=SQ.rows.filter(r=>r.n&&r.ms==null).map(r=>r.l.toLowerCase()); if(fm.length) add('warn','secuencia','Falta el retardo de: '+fm.join(', ')+'.');
     if(SQ.dif.length) add('warn','secuencia','Secuencia de detonación distinta al diseño: '+SQ.dif.map(r=>`${r.l.toLowerCase()} ${r.ms!=null&&r.ms!==r.d?fmt(r.ms,0)+' ms':''}${r.exc&&r.exc.length?(r.ms!=null&&r.ms!==r.d?', ':'')+excTxt(r):''} (diseño ${r.d} ms)`).join('; ')+(SQ.tot!=null&&SQ.dd!=null?`. Duración ≈ ${fmt(SQ.tot,0)} ms (diseño ${SQ.dd} ms).`:'.'));}
   if(!PF){
-  if(st.c.nc&&!st.obs.trim()) add('warn','obs','Hay tiros no cargados (NC): explica el motivo en comentarios.');
+  if(st.c.nc&&!st.obs.trim()) add('warn','obs','Hay pozos no cargados (NC): explica el motivo en comentarios.');
   const det=num(st.carga.deton);
   const dl=num(st.carga.detonLibro); if(det!=null&&dl!=null&&det!==dl) add('warn','carga',`Detonadores según logger (${det}) y según libro de tronaduras (${dl}) no coinciden.`);
-  if(det!=null&&D.tot&&det!==D.carg) add('warn','carga',`Detonadores según logger (${det}) no coincide con tiros cargables (${D.carg}). Si quedaron tiros sin cargar, márcalos como NC.`);
+  if(det!=null&&D.tot&&det!==D.carg) add('warn','carga',`Detonadores según logger (${det}) no coincide con pozos cargables (${D.carg}). Si quedaron pozos sin cargar, márcalos como NC.`);
   {const F=fcInfo(st); if(st.tipo==='carg'&&F.dev!=null&&Math.abs(F.dev)>10) add('warn','voucher',`El factor de carga real (${fmt(F.real,2)} kg/m³) difiere ${F.dev>0?'+':''}${fmt(F.dev,0)} % del diseño (${fmt(F.dis,2)} kg/m³).`);}
   if(st.carga.taco==='si'&&!(st.carga.tacoTipo.trim()&&st.carga.tacoCant.trim()&&(tacoStats(st).n||st.carga.tacoDonde.length))) add('warn','carga','Usaste taco: indica el tipo, la cantidad y marca en el plano los pozos con taco.');
   if(D.kgSum!=null&&D.kgT!=null&&Math.abs(D.kgSum-D.kgT)>0.05) add('warn','voucher',`La suma de kilos por tipo (${fmt(D.kgSum,1)} kg) no coincide con el total del voucher (${fmt(D.kgT,1)} kg).`);
@@ -1121,7 +1178,7 @@ function alerts(st){
   const nos=checksOf(st).filter(([k])=>st.chk[k]==='no');
   if(nos.length&&!st.obs.trim()) add('warn','obs','Respondiste "No" en '+nos.map(x=>x[1].toLowerCase()).join(', ')+': explica en comentarios.');
   const carP=st.plan.holes.filter(h=>h.t!=='marca'&&h.t!=='vacio'&&!h.nc), conR=carP.filter(h=>h.ret.trim());
-  if(!PF&&st.plan.src!=='imagen'&&conR.length&&conR.length<carP.length) add('info','plano',`Retardos informados en ${conR.length} de ${carP.length} tiros cargados del plano.`);
+  if(!PF&&st.plan.src!=='imagen'&&conR.length&&conR.length<carP.length) add('info','plano',`Retardos informados en ${conR.length} de ${carP.length} pozos cargados del plano.`);
   return A;
 }
 
@@ -1244,12 +1301,12 @@ function countTableHTML(st,rep){
   if(st.v>=2&&st.tipo==='carg') return cargaTableHTML(st,rep);
   if(st.v<2){
     const ks=COUNT_KEYS.filter(k=>st.c[k]||['corona','cajas','aux','zap','rainura'].includes(k)), D=derived(st);
-    return `<table${rep?' class="ct"':''}><thead><tr><th>Tipo</th><th>Terreno</th></tr></thead><tbody>${ks.map(k=>`<tr><td>${k==='nc'?'':`<i class="${rep?'d':'dot'}${k==='vacio'?' hollow':''}" style="background:${TC[k]}"></i>`}${esc(CL[k])}</td><td><b>${st.c[k]}</b></td></tr>`).join('')}<tr class="tt"><td>Total</td><td><b>${D.tot}</b></td></tr></tbody></table><div class="${rep?'mut':'cfoot'}">Checklist del formato anterior: conteo ingresado a mano. Cargables <b>${D.carg}</b>. Si marcas tiros en el plano, el conteo pasa a salir del plano.</div>${medHTML(st,rep)}`;
+    return `<table${rep?' class="ct"':''}><thead><tr><th>Tipo</th><th>Terreno</th></tr></thead><tbody>${ks.map(k=>`<tr><td>${k==='nc'?'':`<i class="${rep?'d':'dot'}${k==='vacio'?' hollow':''}" style="background:${TC[k]}"></i>`}${esc(CL[k])}</td><td><b>${st.c[k]}</b></td></tr>`).join('')}<tr class="tt"><td>Total</td><td><b>${D.tot}</b></td></tr></tbody></table><div class="${rep?'mut':'cfoot'}">Checklist del formato anterior: conteo ingresado a mano. Cargables <b>${D.carg}</b>. Si marcas pozos en el plano, el conteo pasa a salir del plano.</div>${medHTML(st,rep)}`;
   }
   const {K,D,rows}=countRows(st), hd=K.des>0;
   if(!rows.length) return '';
   const cl=r=>!hd||r.f===r.d?'':r.f<r.d?' class="lo"':' class="hi"';
-  return `<table${rep?' class="ct"':''}><thead><tr><th>Tipo de tiro</th>${hd?'<th>Diseño</th>':''}<th>Terreno</th></tr></thead><tbody>${rows.map(r=>`<tr><td><i class="${rep?'d':'dot'}${r.k==='vacio'?' hollow':''}" style="background:${TC[r.k]}"></i>${esc(r.l)}</td>${hd?`<td>${r.d}</td>`:''}<td${cl(r)}><b>${r.f}</b></td></tr>`).join('')}<tr class="tt"><td>Total</td>${hd?`<td>${K.des}</td>`:''}<td><b>${fieldTot(st)}</b></td></tr></tbody></table><div class="${rep?'mut':'cfoot'}">${st.tipo==='perf'?`<span>Perforados <b>${fieldTot(st)}</b></span>`:`<span>Cargables <b>${D.carg}</b></span><span${K.nc?' class="e"':''}>NC <b>${K.nc}</b></span>`}<span>Rotos <b>${K.roto}</b></span>${K.ex?`<span>Extra <b>${K.ex}</b></span>`:''}${hd?`<span${K.unm?' class="e"':''}>Sin marcar <b>${K.unm}</b></span>`:''}</div>${medHTML(st,rep)}`;
+  return `<table${rep?' class="ct"':''}><thead><tr><th>Tipo de pozo</th>${hd?'<th>Diseño</th>':''}<th>Terreno</th></tr></thead><tbody>${rows.map(r=>`<tr><td><i class="${rep?'d':'dot'}${r.k==='vacio'?' hollow':''}" style="background:${TC[r.k]}"></i>${esc(r.l)}</td>${hd?`<td>${r.d}</td>`:''}<td${cl(r)}><b>${r.f}</b></td></tr>`).join('')}<tr class="tt"><td>Total</td>${hd?`<td>${K.des}</td>`:''}<td><b>${fieldTot(st)}</b></td></tr></tbody></table><div class="${rep?'mut':'cfoot'}">${st.tipo==='perf'?`<span>Perforados <b>${fieldTot(st)}</b></span>`:`<span>Cargables <b>${D.carg}</b></span><span${K.nc?' class="e"':''}>NC <b>${K.nc}</b></span>`}<span>Rotos <b>${K.roto}</b></span>${K.ex?`<span>Extra <b>${K.ex}</b></span>`:''}${hd?`<span${K.unm?' class="e"':''}>Sin marcar <b>${K.unm}</b></span>`:''}</div>${medHTML(st,rep)}`;
 }
 function medHTML(st,rep){
   const M=medStats(st); if(!M.n) return '';
@@ -1316,7 +1373,7 @@ function parseDXF(txt){
   const rs=H.map(h=>h.r).filter(r=>r>0).sort((a,b)=>a-b), med=rs.length?rs[Math.floor(rs.length/2)]:0;
   if(med>0){H.filter(h=>h.r>med*6).forEach(h=>paths.push(arcPts(h.x,h.y,h.r,0,360)));H=H.filter(h=>!(h.r>med*6));}
   paths=paths.map(p=>p.filter(q=>isFinite(q[0])&&isFinite(q[1]))).filter(p=>p.length>1);
-  if(!H.length) throw new Error('El DXF no tiene tiros (círculos, puntos o bloques) en el dibujo.');
+  if(!H.length) throw new Error('El DXF no tiene pozos (círculos, puntos o bloques) en el dibujo.');
   let minx=Infinity,maxx=-Infinity,miny=Infinity,maxy=-Infinity;
   [...paths.flat(),...H.map(h=>[h.x,h.y])].forEach(([x,y])=>{minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y);});
   const span=Math.max(maxx-minx,maxy-miny);
@@ -1375,7 +1432,16 @@ function stateFromText(text){
 }
 
 /* ---------- informe ---------- */
-const REPORT_CSS=`.rep{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Arial,Helvetica,sans-serif;color:#1b1f23;background:#fff;max-width:1100px;margin:0 auto;padding:20px 24px;font-size:12px;line-height:1.45}
+const REPORT_CSS=`.rep .rhd{display:flex;align-items:center;gap:14px;border:1.5px solid #1b1f23;border-radius:6px;padding:8px 12px;margin:0 0 12px}
+.rep .rhd img{height:38px;width:auto;display:block}
+.rep .rhd .rtt{flex:1;min-width:0;text-align:center}
+.rep .rhd .rtt b{display:block;font-size:15px;color:#111}
+.rep .rhd .rtt span{display:block;font-size:11px;color:#6b7280}
+.rep .rhd .rcode{border-left:1.5px solid #1b1f23;padding-left:12px;text-align:center;white-space:nowrap}
+.rep .rhd .rcode b{display:block;font-size:12.5px;color:#111}
+.rep .rhd .rcode span{display:block;font-size:11px;color:#6b7280}
+@media (max-width:560px){.rep .rhd{flex-wrap:wrap}.rep .rhd .rtt{flex-basis:100%;order:3}.rep .rhd .rcode{margin-left:auto}}
+.rep{-webkit-print-color-adjust:exact;print-color-adjust:exact;font-family:Arial,Helvetica,sans-serif;color:#1b1f23;background:#fff;max-width:1100px;margin:0 auto;padding:20px 24px;font-size:12px;line-height:1.45}
 .rep *{box-sizing:border-box}
 .rep .k{font-size:11px;color:#9a3d0c;font-weight:700;margin:0 0 3px}
 .rep h1{font-size:24px;margin:0 0 6px;line-height:1.15;color:#111}
@@ -1442,14 +1508,16 @@ function reportBody(st,stamp){
   const anyRet=st.plan.holes.some(h=>h.ret.trim());
   const acc=st.carga.acc.map(a=>a==='Otro'&&st.carga.accOtro?st.carga.accOtro:a);
   return keepSmall(`<article class="rep">
-<p class="k">DMC · Checklist de ${PF?'perforación':'carguío'} · Registro de inspección</p>
+${(()=>{const LG=[...document.querySelectorAll('.logos img')].map(i=>i.getAttribute('src')),cs=x=>String(x).replace(/["\\]/g,'');
+  return `<style>@media print{@page{margin:13mm 9mm 12mm;@top-left{content:"${cs(formTag())} · Checklist de ${PF?'perforación':'carguío'} · ${cs(st.d.frente||'')}";font:8pt Arial,sans-serif;color:#6b7280}@bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt Arial,sans-serif;color:#6b7280}@bottom-left{content:"${cs(formTag())}";font:8pt Arial,sans-serif;color:#6b7280}}}</style>
+<div class="rhd">${LG[0]?`<img src="${LG[0]}" alt="DMC Mining Services" class="lg1">`:''}<div class="rtt"><b>Checklist de ${PF?'perforación':'carguío'} de frente</b><span>Registro de inspección · Perforación y tronadura</span></div><div class="rcode"><b>${FORM.code}</b><span>Rev. ${FORM.rev} · ${fd(FORM.fecha)}</span></div>${LG[1]?`<img src="${LG[1]}" alt="BlastMine" class="lg2">`:''}</div>`;})()}
 <h1>${v(st.d.frente)}${st.conf.at?' <span class="badge ok">✓ Confirmado</span>':' <span class="badge">Sin confirmar</span>'}</h1>
 <div class="meta">${st.d.nivel?`<span><b>Nivel:</b> ${esc(nivelTxt(st))}</span>`:''}<span><b>Fecha:</b> ${fd(st.d.fecha)}</span><span><b>Turno:</b> ${v(st.d.turno)}</span><span><b>Jefe de turno:</b> ${v(st.d.jefe)}</span><span><b>Jefe de nivel:</b> ${v(st.d.jefeNivel)}</span>${PF?`<span><b>Operador de jumbo:</b> ${v(st.d.operador)}</span>`:''}${PF?`<span><b>Jumbo:</b> ${v(st.d.jumbo)}${st.eq.modelo.trim()?' · '+esc(st.eq.modelo.trim()):''}</span>`:''}<span><b>Sección:</b> ${n(st.d.ancho)} × ${n(st.d.alto)} m</span><span><b>Largo avance:</b> ${n(st.d.avance,2,' m')}</span><span><b>Diámetro:</b> ${n(st.d.diam,0,' mm')}</span>${D.g?`<span><b>${D.g.of?'Área de diseño':'Área teórica'}:</b> ${fmt(D.g.area)} m²</span>`:''}</div>
-<div class="stats">${PF?`<span><b>${fieldTot(st)}</b> tiros perforados${designCounts(st).tot?` <span class="mut">de ${designCounts(st).tot} del diseño</span>`:''}</span><span><b>${st.c.roto}</b> ${pl(st.c.roto,'roto','rotos')}</span>${perfFactor(st)?`<span><b>${fmt(perfFactor(st).f,2)} m/m³</b> factor de perforación</span>`:''}${MS.n?`<span><b>${fmt(MS.avg,2)} m</b> largo medio (${MS.n} medidos)</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> ${pl(A.length,'observación','observaciones')}</span></div>`:st.v>=2&&loadStats(st).tot.n?`<span><b>${loadStats(st).tot.load}</b> pozos cargados <span class="mut">de ${loadStats(st).tot.n}</span></span><span><b>${loadStats(st).tot.nc}</b> no cargados (NC)</span><span><b>${v(st.carga.deton)}</b> detonadores</span>${D.kgTot!=null?`<span><b>${fmt(D.kgTot,1)}</b> kg de explosivo</span>`:''}${seqStats(st).tot!=null?`<span><b>${fmt(seqStats(st).tot,0)} ms</b> duración</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> ${pl(A.length,'observación','observaciones')}</span></div>`:`<span><b>${D.tot}</b> tiros en terreno${st.v>=2&&designCounts(st).tot?` <span class="mut">de ${designCounts(st).tot} del diseño</span>`:''}</span><span><b>${D.carg}</b> cargables</span><span><b>${st.c.nc}</b> no cargados (NC)</span><span><b>${v(st.carga.deton)}</b> detonadores</span>${D.kgTot!=null?`<span><b>${fmt(D.kgTot,1)}</b> kg de explosivo</span>`:''}${seqStats(st).tot!=null?`<span><b>${fmt(seqStats(st).tot,0)} ms</b> duración</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> ${pl(A.length,'observación','observaciones')}</span></div>`}
+<div class="stats">${PF?`<span><b>${fieldTot(st)}</b> pozos perforados${designCounts(st).tot?` <span class="mut">de ${designCounts(st).tot} del diseño</span>`:''}</span><span><b>${st.c.roto}</b> ${pl(st.c.roto,'roto','rotos')}</span>${perfFactor(st)?`<span><b>${fmt(perfFactor(st).f,2)} m/m³</b> factor de perforación</span>`:''}${MS.n?`<span><b>${fmt(MS.avg,2)} m</b> largo medio (${MS.n} medidos)</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> ${pl(A.length,'observación','observaciones')}</span></div>`:st.v>=2&&loadStats(st).tot.n?`<span><b>${loadStats(st).tot.load}</b> pozos cargados <span class="mut">de ${loadStats(st).tot.n}</span></span><span><b>${loadStats(st).tot.nc}</b> no cargados (NC)</span><span><b>${v(st.carga.deton)}</b> detonadores</span>${D.kgTot!=null?`<span><b>${fmt(D.kgTot,1)}</b> kg de explosivo</span>`:''}${seqStats(st).tot!=null?`<span><b>${fmt(seqStats(st).tot,0)} ms</b> duración</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> ${pl(A.length,'observación','observaciones')}</span></div>`:`<span><b>${D.tot}</b> pozos en terreno${st.v>=2&&designCounts(st).tot?` <span class="mut">de ${designCounts(st).tot} del diseño</span>`:''}</span><span><b>${D.carg}</b> cargables</span><span><b>${st.c.nc}</b> no cargados (NC)</span><span><b>${v(st.carga.deton)}</b> detonadores</span>${D.kgTot!=null?`<span><b>${fmt(D.kgTot,1)}</b> kg de explosivo</span>`:''}${seqStats(st).tot!=null?`<span><b>${fmt(seqStats(st).tot,0)} ms</b> duración</span>`:''}<span><b>${photoCount(st)}/${reqN(st)}</b> fotos</span><span><b>${A.length}</b> ${pl(A.length,'observación','observaciones')}</span></div>`}
 <div class="flow">
 <div class="two">
-<section class="plan"><h2>Plano 2D · registro de tiros</h2>${P.svg}<div class="lg">${legendHTML(st,true)||'<span>Sin tiros dibujados en el plano.</span>'}</div><p class="nt">${st.plan.lib?`${esc(st.plan.name||libTitle(st.plan.lib))}. `:st.plan.src==='imagen'?`Plano de diseño (${esc(st.plan.name||'imagen')}${st.plan.pages>1?`, página ${st.plan.page} de ${st.plan.pages}`:''}). `:st.plan.src==='dxf'?'Plano importado del diseño DXF'+(st.plan.name?' ('+esc(st.plan.name)+')':'')+'. ':st.plan.src==='importado'?'Plano tomado de un informe anterior. ':'Contorno dibujado con la sección informada; cuadrícula cada 0,5 m. '}${medStats(st).n?'Número celeste bajo un tiro = largo medido (m). ':''}${st.v>=2&&!PF?'Relleno naranjo = Emulsión PDBG; morado = Encartuchado. Círculo = booster APD 150 g; cuadrado = APD 40 g; triángulo = sin booster. Solo borde = sin marcar; ✕ = no cargado (NC); R = roto; + = tiro extra; T con círculo punteado = pozo con taco.':st.v>=2?`Tiro con relleno = ${PF?'perforado':'contado en terreno'}; solo borde = tiro del diseño no marcado;${PF?'':' ✕ = no cargado (NC);'} R = roto; + = tiro extra (fuera del diseño).`:'NC = tiro no cargado.'}${anyRet?' El número naranjo junto a un tiro es el retardo informado.':''}</p></section>
-<div><section><h2>${st.v>=2&&!PF?'Carga por tipo de pozo':'Conteo de tiros'+(st.v>=2&&designCounts(st).tot?' · diseño vs terreno':'')}</h2>${countTableHTML(st,true)||'<p>Sin tiros contados.</p>'+medHTML(st,true)}</section>
+<section class="plan"><h2>Plano 2D · registro de pozos</h2>${P.svg}<div class="lg">${legendHTML(st,true)||'<span>Sin pozos dibujados en el plano.</span>'}</div><p class="nt">${st.plan.lib?`${esc(st.plan.name||libTitle(st.plan.lib))}. `:st.plan.src==='imagen'?`Plano de diseño (${esc(st.plan.name||'imagen')}${st.plan.pages>1?`, página ${st.plan.page} de ${st.plan.pages}`:''}). `:st.plan.src==='dxf'?'Plano importado del diseño DXF'+(st.plan.name?' ('+esc(st.plan.name)+')':'')+'. ':st.plan.src==='importado'?'Plano tomado de un informe anterior. ':'Contorno dibujado con la sección informada; cuadrícula cada 0,5 m. '}${medStats(st).n?'Número celeste bajo un pozo = largo medido (m). ':''}${st.v>=2&&!PF?'Relleno naranjo = Emulsión PDBG; morado = Encartuchado. Círculo = booster APD 150 g; cuadrado = APD 40 g; triángulo = sin booster. Solo borde = sin marcar; ✕ = no cargado (NC); R = roto; + = pozo extra; T con círculo punteado = pozo con taco.':st.v>=2?`Pozo con relleno = ${PF?'perforado':'contado en terreno'}; solo borde = pozo del diseño no marcado;${PF?'':' ✕ = no cargado (NC);'} R = roto; + = pozo extra (fuera del diseño).`:'NC = pozo no cargado.'}${anyRet?' El número naranjo junto a un pozo es el retardo informado.':''}</p></section>
+<div><section><h2>${st.v>=2&&!PF?'Carga por tipo de pozo':'Conteo de pozos'+(st.v>=2&&designCounts(st).tot?' · diseño vs terreno':'')}</h2>${countTableHTML(st,true)||'<p>Sin pozos contados.</p>'+medHTML(st,true)}</section>
 <section><h2>Comentarios</h2>${st.obs.trim()?`<p class="obs">${esc(st.obs.trim())}</p>`:'<p>Sin comentarios.</p>'}${A.length?`<div class="al"><strong>Observaciones</strong><ul>${A.map(a=>`<li>${esc(a.msg)}</li>`).join('')}</ul></div>`:''}</section></div>
 </div>
 ${PF?`<div class="two">
@@ -1457,7 +1525,7 @@ ${PF?`<div class="two">
 <section><h2>Chequeo final</h2><table>${checksOf(st).map(([k,l])=>row(l,yn(st.chk[k]))).join('')}</table></section></div>
 <div><section><h2>Inspección de frente</h2><table>${INSP.map(([k,l])=>row(esc(l),yn(st.insp[k]))).join('')}</table></section></div>
 </div>`:`<div class="two">
-<div><section><h2>Voucher Enaex</h2><table>${row('UBT (camión)',v(st.vou.ubt))}${row('Pozos cargados (voucher)',v(st.vou.pozos))}${KG_TYPES.map(([c,ck,l])=>{if(c==='M'&&st.mue.tomada==='no') return '';const q=D.kt[c];if(q==null) return row('Kg '+l.toLowerCase(),'—');const info=ck?[D.kg?fmt(q/D.kg*100,0)+' %':'',st.c[ck]?'≈ '+fmt(q/st.c[ck],2)+' kg/tiro':''].filter(Boolean).join(' · '):'no va a los pozos';return row('Kg '+l.toLowerCase(),`${fmt(q,1)} kg${info?` <span class="mut">(${info})</span>`:''}`);}).join('')}${row('Kg total del voucher',D.kgTot==null?'—':`<b>${fmt(D.kgTot,1)} kg</b>`+(D.kgT==null?' <span class="mut">(suma por tipo)</span>':D.kgSum!=null&&Math.abs(D.kgSum-D.kgT)>0.05?` <span class="no">(suma por tipo: ${fmt(D.kgSum,1)} kg)</span>`:''))}${row('Kg en pozos',D.kg==null?'—':fmt(D.kg,1)+' kg')}${row('Kg por pozo',D.kgPozo==null?'—':fmt(D.kgPozo,2)+' kg')}${row('Factor de carga real',fcInfo(st).real==null?'—':fmt(fcInfo(st).real,2)+' kg/m³'+(fcInfo(st).manual?' (ingresado)':' (calculado con el voucher)'))}${row('Factor de carga de diseño',fcInfo(st).dis==null?'—':fmt(fcInfo(st).dis,2)+' kg/m³')}${fcInfo(st).dev!=null?row('Real vs diseño',(fcInfo(st).dev>0?'+':'')+fmt(fcInfo(st).dev,1)+' %'):''}</table></section>
+<div><section><h2>Voucher Enaex</h2><table>${row('UBT (camión)',v(st.vou.ubt))}${row('Pozos cargados (voucher)',v(st.vou.pozos))}${KG_TYPES.map(([c,ck,l])=>{if(c==='M'&&st.mue.tomada==='no') return '';const q=D.kt[c];if(q==null) return row('Kg '+l.toLowerCase(),'—');const info=ck?[D.kg?fmt(q/D.kg*100,0)+' %':'',st.c[ck]?'≈ '+fmt(q/st.c[ck],2)+' kg/pozo':''].filter(Boolean).join(' · '):'no va a los pozos';return row('Kg '+l.toLowerCase(),`${fmt(q,1)} kg${info?` <span class="mut">(${info})</span>`:''}`);}).join('')}${row('Kg total del voucher',D.kgTot==null?'—':`<b>${fmt(D.kgTot,1)} kg</b>`+(D.kgT==null?' <span class="mut">(suma por tipo)</span>':D.kgSum!=null&&Math.abs(D.kgSum-D.kgT)>0.05?` <span class="no">(suma por tipo: ${fmt(D.kgSum,1)} kg)</span>`:''))}${row('Kg en pozos',D.kg==null?'—':fmt(D.kg,1)+' kg')}${row('Kg por pozo',D.kgPozo==null?'—':fmt(D.kgPozo,2)+' kg')}${row('Factor de carga real',fcInfo(st).real==null?'—':fmt(fcInfo(st).real,2)+' kg/m³'+(fcInfo(st).manual?' (ingresado)':' (calculado con el voucher)'))}${row('Factor de carga de diseño',fcInfo(st).dis==null?'—':fmt(fcInfo(st).dis,2)+' kg/m³')}${fcInfo(st).dev!=null?row('Real vs diseño',(fcInfo(st).dev>0?'+':'')+fmt(fcInfo(st).dev,1)+' %'):''}</table></section>
 <section><h2>Carguío</h2><table>${st.adj.blaster.length?row('Blaster Report',adjTxt(st,'blaster')):''}${hasLoad(st)?row('Explosivo',esc(loadSummaryTxt(st).exp))+row('Booster',esc(loadSummaryTxt(st).bst)||'—'):row('Explosivo principal',v(prodName(st)))}${row('Accesorios',acc.length?esc(acc.join(', ')):'—')}${row('Detonadores según logger',v(st.carga.deton))+row('Detonadores según libro de tronaduras',v(st.carga.detonLibro))}${hasLoad(st)?'':row(usedB(st).length>1?'Boosters':'Booster',usedB(st).length?usedB(st).map(b=>esc(bTxt(b))).join('<br>'):'—')}${row('¿Se usó taco?',yn(st.carga.taco))}${st.carga.taco==='si'?row('Tipo de taco',v(st.carga.tacoTipo))+row('Tacos en',tacoStats(st).n?`${tacoStats(st).n} ${pl(tacoStats(st).n,'pozo','pozos')}: ${esc(tacoStats(st).txt)}`:st.carga.tacoDonde.length?esc(st.carga.tacoDonde.map(x=>TN[x]||x).join(', ')):'—')+row('Diámetro del taco',n(st.carga.tacoDiam,3,' m'))+row('Cantidad de tacos',v(st.carga.tacoCant,' unid.')):''}</table></section></div>
 <div><section><h2>Secuencia de detonación</h2>${(()=>{const Q=seqStats(st), D=Q.dd!=null;return `<table class="ct"><thead><tr><th>Retardo entre pozos</th>${D?'<th>Diseño</th>':''}<th>Terreno</th></tr></thead><tbody>${Q.rows.map(r=>`<tr><td>${esc(r.l)}</td>${D?`<td>${r.d==null?'—':r.d+' ms'}</td>`:''}<td${r.dif?' class="lo"':''}>${r.ms==null?'—':`<b>${fmt(r.ms,0)} ms</b>`}${r.dif?' ≠':''}${r.exc&&r.exc.length?`<br><small>${esc(excTxt(r))}</small>`:''}</td></tr>`).join('')}<tr class="tt"><td>Duración del disparo</td>${D?`<td>${Q.dd} ms</td>`:''}<td${D&&Q.tot!=null&&Q.tot!==Q.dd?' class="lo"':''}>${Q.tot==null?'—':(D?'≈ ':'')+fmt(Q.tot,0)+' ms'}</td></tr></tbody></table>${D?'':'<p class="nt">Sin secuencia de diseño: duración = retardo × pozos cargados de cada tipo.</p>'}</section><section><h2>Burden de alivio</h2><table>${BUR.map(([k,t,l])=>{const V=burVal(st,k,t);return row(l,V.v==null?'—':`<b>${fmt(V.v,V.manual?1:0)} ms/m</b> ${V.manual?'(ingresado)':'(calculado del plano)'}${V.b?`<br><small>${esc(burTxt(V.b))}</small>`:''}`);}).join('')}</table>`;})()}</section><section><h2>Chequeo final</h2><table>${checksOf(st).map(([k,l])=>row(l,yn(st.chk[k]))).join('')}</table></section>
 <section><h2>Explosivo sobrante</h2><table>${row('¿Sobró explosivo?',yn(st.sob.exp))}${st.sob.exp==='si'?row('Emulsión',n(st.sob.expKg,1,' kg'))+row('Detonadores',v(st.sob.expDet))+row('Otro',v(st.sob.expOtro))+row('Destino',v(st.sob.destino)):''}${row('¿Sobró Famecorte?',yn(st.sob.fame))}${st.sob.fame==='si'?row('Famecorte',v(st.sob.fameCant,' unid.')):''}</table></section>
@@ -1468,7 +1536,7 @@ ${PF?`<div class="two">
 </div>
 ${FOT}
 ${st.conf.at?`<section class="cf ok"><b>✓ Checklist confirmado</b> por ${esc(st.conf.by)} el ${fdt(st.conf.at)}.</section>`:'<section class="cf">Informe sin confirmar (borrador).</section>'}
-<p class="foot">Registro documental para revisión. ${esc(stamp||'')} Verificar información en terreno.</p>
+<p class="foot">${formTag()} · Registro documental para revisión. ${esc(stamp||'')} Verificar información en terreno.</p>
 </article>`);
 }
 /* al imprimir: las secciones cortas no se parten entre columnas/páginas; las largas sí (por filas) */
@@ -1564,7 +1632,7 @@ function renderDerived(){
   const PFc=S.tipo==='perf'?perfFactor(S):null;
   setH($('#dGeo'),D.g?`${STD_AREA[S.d.nivel]?`<span>Sección <b>${D.g.W.toFixed(1).replace('.',',')} × ${D.g.H.toFixed(1).replace('.',',')} m</b></span>`:''}<span>${D.g.of?`Área de diseño ${D.g.of}`:'Área teórica'} <b>${fmt(D.g.area)} m²</b></span><span>Volumen por disparo <b>${D.vol==null?'—':fmt(D.vol,1)+' m³'}</b></span>${S.tipo==='perf'?`<span>Factor de perforación <b>${PFc?fmt(PFc.f,2)+' m/m³':'—'}</b></span>${PFc?`<span class="hint" style="margin:0;flex-basis:100%">${fmt(PFc.m,1)} m perforados en ${PFc.n} pozos${PFc.est?` (${PFc.est} con ${PFc.base})`:''} ÷ ${fmt(D.vol,1)} m³</span>`:`<span class="hint" style="margin:0;flex-basis:100%">Se calcula con los pozos perforados en el plano y el largo de avance (o el largo medido).</span>`}`:''}`:'<span>Ingresa ancho y alto para calcular el área.</span>');
   for(const [c,ck] of KG_TYPES){const v=D.kt[c], n=ck?S.c[ck]:0, el=$('#kgi-'+c);
-    el.textContent=v==null?'':ck?[D.kg?fmt(v/D.kg*100,0)+' % en pozos':'', n?'≈ '+fmt(v/n,2)+' kg/tiro':''].filter(Boolean).join(' · '):'No va a los pozos';}
+    el.textContent=v==null?'':ck?[D.kg?fmt(v/D.kg*100,0)+' % en pozos':'', n?'≈ '+fmt(v/n,2)+' kg/pozo':''].filter(Boolean).join(' · '):'No va a los pozos';}
   $('#kgSum').textContent=D.kgSum==null?'—':fmt(D.kgSum,1)+' kg';
   $('#kgSumI').textContent=D.kgSum==null?'Se suma sola':'';
   const ck=$('#kgChk');
@@ -1663,15 +1731,45 @@ function renderPhotos(){
     $(`#ph-${k} h3`).innerHTML=esc(l)+(req&&!src?' <em>· falta</em>':'');
   }
 }
+const STEPMAP={'s-datos':'datos','s-geo':'datos','s-equipo':'datos','s-insp':'datos','s-plano':'plano','s-voucher':'carga','s-carga':'carga','s-secuencia':'carga','s-burden':'carga','s-res':'cierre','s-fotos':'cierre','s-sobrante':'cierre','s-chequeo':'cierre','s-obs':'cierre','s-revision':'cierre','s-admhead':'admin','s-historial':'admin','s-central':'admin','s-archivo':'admin'};
+const STEPS=t=>t==='perf'?[['datos','Datos'],['plano','Plano'],['cierre','Cierre']]:[['datos','Datos'],['plano','Plano'],['carga','Carga'],['cierre','Cierre']];
+let STEP='datos', SECW={};
+function renderFormInfo(){const el=$('#formInfo'); if(el) el.innerHTML=`Formulario <b>${esc(formTag())}</b> · vigente desde ${fd(FORM.fecha)}.<br>`+FORM.log.map(([r,f,t])=>`Rev. ${r} (${fd(f)}): ${esc(t)}`).join('<br>');}
+function applyStep(){
+  const L=STEPS(S.tipo); if(STEP!=='admin'&&!L.some(x=>x[0]===STEP)) STEP='datos';
+  $$('main section.card').forEach(sec=>{sec.dataset.step=STEPMAP[sec.id]||'datos'; sec.classList.toggle('offstep',sec.dataset.step!==STEP);});
+  document.body.dataset.step=STEP; renderSteps();
+}
+function setStep(id,o){STEP=id;applyStep();if(!(o&&o.keep)) window.scrollTo({top:0});}
+function renderSteps(){
+  const L=STEPS(S.tipo), idx=L.findIndex(x=>x[0]===STEP), st=k=>{let w='ok';for(const id in STEPMAP){if(STEPMAP[id]!==k) continue;const v=SECW[id.slice(2)];if(v==='err') return 'err';if(v==='warn') w='warn';}return w;};
+  setH($('#steps'),STEP==='admin'?'':`<div class="stprow">${L.map(([k,l],i)=>`<button type="button" class="stp${k===STEP?' on':''}${i<idx?' past':''}" data-step="${k}"><span class="n">${i+1}</span><span class="l">${l}</span><i class="${st(k)==='err'?'err-d':st(k)==='warn'?'warn-d':'ok-d'}"></i></button>`).join('')}</div><div class="stpbar"><i style="width:${Math.round((idx+1)/L.length*100)}%"></i></div>`);
+  const prev=L[idx-1], next=L[idx+1];
+  setH($('#stepFoot'),STEP==='admin'?'':`${prev?`<button class="btn" type="button" data-step="${prev[0]}">← ${prev[1]}</button>`:'<span></span>'}${next?`<button class="btn pri" type="button" data-step="${next[0]}">Siguiente: ${next[1]} →</button>`:'<button class="btn pri" type="button" data-act="view">Ver informe y confirmar</button>'}`);
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-step]'); if(b&&(b.closest('#steps')||b.closest('#stepFoot'))){setStep(b.dataset.step);return;}
+  if(e.target.closest('#stepFoot [data-act="view"]')){$('#barView').click();return;}
+  if(e.target.closest('#admBack')){setStep('datos');return;}
+  const a=e.target.closest('a[href^="#s-"]'); if(!a) return; const el=document.getElementById(a.getAttribute('href').slice(1)); if(!el) return;
+  e.preventDefault(); if(!$('#home').hidden) closeHome(); el.scrollIntoView({behavior:'smooth',block:'start'});
+},true);
+/* cualquier salto a una sección de otro paso (avisos, botones "ir al plano", etc.) cambia primero de paso */
+{const _siv=Element.prototype.scrollIntoView;
+ Element.prototype.scrollIntoView=function(o){const sec=this.closest&&this.closest('main section.card');
+   if(sec&&STEPMAP[sec.id]&&STEPMAP[sec.id]!==STEP) setStep(STEPMAP[sec.id],{keep:true});
+   if(sec&&document.body.classList.contains('terreno')&&this.closest('[data-lvl="ana"]')) setVista('completa',true);
+   return _siv.call(this,o);};}
 function renderSummary(AL){
   const D=derived(S), nw=AL.filter(a=>a.lvl!=='info').length, ne=AL.filter(a=>a.lvl==='err').length;
-  setH($('#sum'),`<a href="#s-plano"><small>Tiros</small><b>${D.tot}</b></a>${S.tipo==='perf'?'':`<a href="#s-plano" class="${S.c.nc?'err':''}"><small>NC</small><b>${S.c.nc}</b></a>`}<a href="#s-fotos" class="${photoCount(S)<reqN(S)?'warn':''}"><small>Fotos</small><b>${photoCount(S)}/${reqN(S)}</b></a><a href="#s-revision" class="${ne?'err':nw?'warn':''}"><small>Avisos</small><b>${nw}</b></a>`);
+  setH($('#sum'),`<a href="#s-plano"><small>Pozos</small><b>${D.tot}</b></a>${S.tipo==='perf'?'':`<a href="#s-plano" class="${S.c.nc?'err':''}"><small>NC</small><b>${S.c.nc}</b></a>`}<a href="#s-fotos" class="${photoCount(S)<reqN(S)?'warn':''}"><small>Fotos</small><b>${photoCount(S)}/${reqN(S)}</b></a><a href="#s-revision" class="${ne?'err':nw?'warn':''}"><small>Obs.</small><b>${nw}</b></a>`);
   $('#subFrente').textContent=S.d.frente.trim()?`${S.d.frente} · ${fd(S.d.fecha)}`:(S.tipo==='perf'?'Perforación de frente':'Carguío y tronadura');
   document.body.dataset.t=S.tipo; $('#hTitle').textContent='Checklist de '+(S.tipo==='perf'?'perforación':'carguío');
   const worst={}; AL.forEach(a=>{if(a.lvl==='info') return; if(a.lvl==='err'||!worst[a.sec]) worst[a.sec]=a.lvl;});
   $$('#nav i[data-sec]').forEach(i=>{const w=worst[i.dataset.sec];i.className=w==='err'?'err-d':w==='warn'?'warn-d':'ok-d';});
+  SECW=worst; applyStep();
   $('#navRev').className=ne?'err-d':nw?'warn-d':'ok-d';
-  $('#barRev').textContent=nw?`Revisión · ${nw} ${pl(nw,'aviso','avisos')}`:'Revisión · todo en orden';
+  $('#barRev').textContent=nw?`Observaciones (${nw})`:'Revisión ✓';
 }
 function renderAlerts(AL){
   const W=AL.filter(a=>a.lvl!=='info'), ao=$('#autoObs');
@@ -1692,7 +1790,7 @@ function renderConfirm(AL){
   $('#cfSub').textContent=ok?' · Confirmado ✓':'';
   const share=canShareFiles()?'':' hidden';
   $('#confirmBox').innerHTML=ok?`<h2>✓ Checklist confirmado</h2><p class="lead">Confirmado por <b>${esc(c.by)}</b> el ${fdt(c.at)}. Si cambias algún dato, tendrás que confirmarlo de nuevo.</p><div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn noart" type="button" data-act="share"${share}>Compartir</button></div>`
-    :`<h2>Confirmar checklist</h2><p class="lead">Revisa el informe completo. Al confirmar queda registrado quién lo aprobó y cuándo.</p>${errs.length?`<ul class="alerts">${errs.map(a=>`<li class="err"><i></i><span>${esc(a.msg)}</span></li>`).join('')}</ul>`:nw?`<p class="hint">Quedan ${nw} ${pl(nw,'aviso','avisos')} sin resolver: quedarán anotados en el informe.</p>`:''}<label class="f"><span>Confirmado por</span><input type="text" id="cf-by" list="names" autocomplete="off" value="${esc(c.by||S.d.jefe)}"></label><label class="chk"><input type="checkbox" id="cf-ok">Confirmo que los datos de este informe son correctos.</label><button class="btn pri big" type="button" id="cfBtn" disabled>${errs.length?'Completa lo obligatorio para confirmar':'Aceptar y confirmar'}</button>`;
+    :`<h2>Confirmar checklist</h2><p class="lead">Revisa el informe completo. Al confirmar queda registrado quién lo aprobó y cuándo.</p>${errs.length?`<ul class="alerts">${errs.map(a=>`<li class="err"><i></i><span>${esc(a.msg)}</span></li>`).join('')}</ul>`:nw?`<p class="hint">Quedan ${nw} ${pl(nw,'observación','observaciones')} sin resolver: quedarán anotados en el informe.</p>`:''}<label class="f"><span>Confirmado por</span><input type="text" id="cf-by" list="names" autocomplete="off" value="${esc(c.by||S.d.jefe)}"></label><label class="chk"><input type="checkbox" id="cf-ok">Confirmo que los datos de este informe son correctos.</label><button class="btn pri big" type="button" id="cfBtn" disabled>${errs.length?'Completa lo obligatorio para confirmar':'Aceptar y confirmar'}</button>`;
 }
 function cfCheck(){const b=$('#cfBtn');if(b) b.disabled=!!cfErrs||!($('#cf-ok')&&$('#cf-ok').checked)||!($('#cf-by')&&$('#cf-by').value.trim());}
 function refresh(){
@@ -1728,7 +1826,7 @@ function syncLib(){
   const dm=LIB[k].dims, pd=P.lib&&LIB[P.lib]&&LIB[P.lib].dims, aw=num(S.d.ancho), ah=num(S.d.alto);
   let secTxt='';
   if(Array.isArray(dm)&&(aw==null||ah==null||(aw===4&&ah===4)||(pd&&aw===pd[0]&&ah===pd[1]))){S.d.ancho=String(dm[0]);S.d.alto=String(dm[1]);fillInputs();secTxt=` Sección ${fmt(dm[0],1)} × ${fmt(dm[1],1)} m.`;}
-  swapPlan(np,`${np.name} cargado: ${np.holes.length} tiros de diseño.${secTxt} Toca en el plano los que encuentres en la frente.`);
+  swapPlan(np,`${np.name} cargado: ${np.holes.length} pozos de diseño.${secTxt} Toca en el plano los que encuentres en la frente.`);
 }
 function renderPlan(){
   const box=$('#planBox'), dw=Math.max(200,(box.clientWidth||600)*zoom), k=Math.min(3,Math.max(0.35,700/dw)), P=S.plan, img=P.src==='imagen'&&P.img?P.img:null;
@@ -1739,16 +1837,16 @@ function renderPlan(){
   $('#planSvg').style.width=(zoom*100)+'%';
   box.classList.toggle('draw',mode==='lapiz');
   const nd=P.holes.filter(isDes).length;
-  $('#planInfo').textContent=S.v<2?'Checklist del formato anterior: el conteo se ingresó a mano.':P.lib?`${P.name||libTitle(P.lib)}: ${nd} tiros de diseño. Toca en el plano los tiros que encuentres en la frente para contarlos.`:P.src==='imagen'?(nd?`Plano de diseño: ${P.name||'imagen'}${P.pages>1?` · página ${P.page} de ${P.pages}`:''} · ${nd} tiros. Toca los que encuentres en la frente para contarlos.`:`Plano de diseño: ${P.name||'imagen'}. Toca "Detectar pozos" para reconocer los tiros por tipo, o agrégalos con Herramienta → "Editar diseño del plano".`):P.src==='dxf'?`Diseño DXF${P.name?' ('+P.name+')':''}: ${nd} ${pl(nd,'tiro','tiros')}. Toca los que encuentres en la frente para contarlos.`:P.src==='importado'?`Plano tomado de un informe anterior: ${nd} ${pl(nd,'tiro','tiros')}.`:'Sin plano de diseño: se dibuja el contorno de la sección (cuadrícula cada 0,5 m). Carga el plano o agrega los tiros encontrados con Herramienta → "Agregar tiro extra".';
+  $('#planInfo').textContent=S.v<2?'Checklist del formato anterior: el conteo se ingresó a mano.':P.lib?`${P.name||libTitle(P.lib)}: ${nd} pozos de diseño. Toca en el plano los pozos que encuentres en la frente para contarlos.`:P.src==='imagen'?(nd?`Plano de diseño: ${P.name||'imagen'}${P.pages>1?` · página ${P.page} de ${P.pages}`:''} · ${nd} pozos. Toca los que encuentres en la frente para contarlos.`:`Plano de diseño: ${P.name||'imagen'}. Toca "Detectar pozos" para reconocer los pozos por tipo, o agrégalos con Herramienta → "Editar diseño del plano".`):P.src==='dxf'?`Diseño DXF${P.name?' ('+P.name+')':''}: ${nd} ${pl(nd,'tiro','tiros')}. Toca los que encuentres en la frente para contarlos.`:P.src==='importado'?`Plano tomado de un informe anterior: ${nd} ${pl(nd,'tiro','tiros')}.`:'Sin plano de diseño: se dibuja el contorno de la sección (cuadrícula cada 0,5 m). Carga el plano o agrega los pozos encontrados con Herramienta → "Agregar pozo extra".';
   $('#imgTools').hidden=P.src!=='imagen'||!!P.lib;
 }
 function renderLegend(){
   if(S.v>=2) S.c=fieldCounts(S);
   $('#legend').innerHTML=legendHTML(S,false);
   const P=S.plan, K=cntStats(S), ft=fieldTot(S);
-  if(S.v<2){const n=P.holes.filter(h=>h.t!=='marca').length;$('#pCount').textContent=`${derived(S).tot} tiros (conteo a mano)${n?' · '+n+' en el plano':''}`;}
+  if(S.v<2){const n=P.holes.filter(h=>h.t!=='marca').length;$('#pCount').textContent=`${derived(S).tot} pozos (conteo a mano)${n?' · '+n+' en el plano':''}`;}
   else if(S.tipo==='carg'){const T=loadStats(S).tot;$('#pCount').textContent=T.n?`Cargados ${T.load} de ${T.n}${T.nc?' · '+T.nc+' NC':''}${T.roto?' · '+T.roto+' '+pl(T.roto,'roto','rotos'):''}${T.unm?' · '+T.unm+' sin marcar':''}`:'Sin pozos en el plano';}
-  else $('#pCount').textContent=K.des?`${S.tipo==='perf'?'Perforados':'Contados'} ${K.des-K.unm} de ${K.des}${K.ex?' · +'+K.ex+' extra':''}${K.nc?' · '+K.nc+' NC':''}${K.roto?' · '+K.roto+' '+pl(K.roto,'roto','rotos'):''}`:ft?`${ft} ${pl(ft,'tiro contado','tiros contados')}`:'Sin tiros contados';
+  else $('#pCount').textContent=K.des?`${S.tipo==='perf'?'Perforados':'Contados'} ${K.des-K.unm} de ${K.des}${K.ex?' · +'+K.ex+' extra':''}${K.nc?' · '+K.nc+' NC':''}${K.roto?' · '+K.roto+' '+pl(K.roto,'roto','rotos'):''}`:ft?`${ft} ${pl(ft,'pozo contado','pozos contados')}`:'Sin pozos contados';
   $('#cTab').innerHTML=countTableHTML(S,false); 
   $('#cTab').hidden=!$('#cTab').innerHTML;
   $('#allBtns').hidden=!(S.v>=2&&K.des&&mode==='cont');
@@ -1772,15 +1870,15 @@ function renderEd(){
   if(!(mode==='ret'||mode==='texto'||mode==='med')||(!h&&!n)){ed.hidden=true;return;}
   if(mode==='med'){ if(!h){ed.hidden=true;return;}
     const ds=S.plan.holes.filter(x=>x.t!=='marca'), idx=ds.indexOf(h)+1;
-    ed.hidden=false; ed.innerHTML=`<strong>Largo medido · ${esc(TN[h.t]||'Tiro')}</strong><div class="row"><label class="f"><span>Largo (m)</span><input type="text" inputmode="decimal" id="h-med" value="${esc(h.m||'')}" placeholder="Ej: 2,4" maxlength="6" autocomplete="off"></label><button type="button" class="btn pri" id="hClose">Listo</button>${h.m?'<button type="button" class="btn danger" id="hMedDel">Quitar medida</button>':''}</div><p class="hint" style="margin:8px 0 0">Toca otro tiro del plano para seguir midiendo.</p>`;
+    ed.hidden=false; ed.innerHTML=`<strong>Largo medido · ${esc(TN[h.t]||'Tiro')}</strong><div class="row"><label class="f"><span>Largo (m)</span><input type="text" inputmode="decimal" id="h-med" value="${esc(h.m||'')}" placeholder="Ej: 2,4" maxlength="6" autocomplete="off"></label><button type="button" class="btn pri" id="hClose">Listo</button>${h.m?'<button type="button" class="btn danger" id="hMedDel">Quitar medida</button>':''}</div><p class="hint" style="margin:8px 0 0">Toca otro pozo del plano para seguir midiendo.</p>`;
     return; }
   if(mode==='ret'&&h&&S.tipo==='carg'&&h.t!=='marca'){const tm=typeMs(S,h.t);
     ed.hidden=false; ed.innerHTML=`<strong>Retardo distinto · ${esc(TN[h.t]||'Pozo')}</strong><div class="row"><label class="f"><span>Retardo entre pozos (ms)</span><input type="text" inputmode="numeric" id="h-ret" value="${esc(h.ret)}" placeholder="${tm!=null?tm+' = su tipo':'ms'}" maxlength="6" autocomplete="off"></label><button type="button" class="btn pri" id="hClose">Listo</button>${h.ret.trim()?'<button type="button" class="btn danger" id="hRetDel">Quitar</button>':''}</div><p class="hint" style="margin:8px 0 0">Solo si este pozo lleva un retardo distinto al de ${esc((TN[h.t]||'su tipo').toLowerCase())} en Secuencia. Toca otro pozo para seguir.</p>`;
     return;}
   ed.hidden=false;
   const btns=`<div class="row"><button type="button" class="btn pri" id="hClose">Listo</button><button type="button" class="btn danger" id="hDel">Borrar</button></div>`;
-  if(h) ed.innerHTML=`<strong>${h.t==='marca'?'Marca en el plano':'Tiro: '+esc(TN[h.t])}</strong><div class="row"><label class="f"><span>Retardo</span><input type="text" inputmode="numeric" id="h-ret" value="${esc(h.ret)}" placeholder="Ej: 5" maxlength="8"></label><div class="seg"><button type="button" class="si" data-hnc="0" aria-pressed="${!h.nc}">Cargado</button><button type="button" class="no" data-hnc="1" aria-pressed="${h.nc}">No cargado</button></div></div>${S.plan.lib&&!h.ex?'':`<details><summary>Tipo de tiro</summary><div class="types">${TYPES.map(t=>`<button type="button" class="tchip" data-sett="${t[0]}" aria-pressed="${h.t===t[0]}"><i class="dot${t[0]==='vacio'?' hollow':''}" style="background:${t[2]}"></i>${t[1]}</button>`).join('')}</div></details>`}${btns}`;
-  else ed.innerHTML=`<strong>Nota en el plano</strong><div class="row"><label class="f" style="width:auto;flex:1 1 240px"><span>Texto</span><input type="text" id="n-txt" maxlength="80" value="${esc(n.text)}" placeholder="Ej: tiro quedado, re-perforar"></label></div>${btns}`;
+  if(h) ed.innerHTML=`<strong>${h.t==='marca'?'Marca en el plano':'Pozo: '+esc(TN[h.t])}</strong><div class="row"><label class="f"><span>Retardo</span><input type="text" inputmode="numeric" id="h-ret" value="${esc(h.ret)}" placeholder="Ej: 5" maxlength="8"></label><div class="seg"><button type="button" class="si" data-hnc="0" aria-pressed="${!h.nc}">Cargado</button><button type="button" class="no" data-hnc="1" aria-pressed="${h.nc}">No cargado</button></div></div>${S.plan.lib&&!h.ex?'':`<details><summary>Tipo de pozo</summary><div class="types">${TYPES.map(t=>`<button type="button" class="tchip" data-sett="${t[0]}" aria-pressed="${h.t===t[0]}"><i class="dot${t[0]==='vacio'?' hollow':''}" style="background:${t[2]}"></i>${t[1]}</button>`).join('')}</div></details>`}${btns}`;
+  else ed.innerHTML=`<strong>Nota en el plano</strong><div class="row"><label class="f" style="width:auto;flex:1 1 240px"><span>Texto</span><input type="text" id="n-txt" maxlength="80" value="${esc(n.text)}" placeholder="Ej: pozo quedado, re-perforar"></label></div>${btns}`;
 }
 function pushUndo(){undo.push(JSON.stringify({h:S.plan.holes,n:S.plan.notes,s:S.plan.strokes}));if(undo.length>40) undo.shift();}
 function prune(){const P=S.plan;P.holes=P.holes.filter(h=>h.t!=='marca'||h.nc||h.ret.trim()||h.id===sel);P.notes=P.notes.filter(n=>n.text.trim()||n.id===sel);}
@@ -1801,7 +1899,7 @@ function onPlanTap(e){
   const p=r.p, tol=24/r.m.a, H=hitTest(p,tol), P=S.plan, at=()=>{const [x,y]=V.inv(p.x,p.y);return {x:rp(x),y:rp(y)};};
   let focus=null; const hh=H.h&&H.h.t!=='marca'?H.h:null;
   if(S.v<2&&['cont','carga','nc','roto','extra','med'].includes(mode)){const prev=JSON.stringify(S);S.v=2;setTimeout(()=>toast('Desde ahora el conteo de este checklist sale de las marcas en el plano.',{label:'Deshacer',fn:()=>{S=normalize(JSON.parse(prev));renderAll();}}),60);}
-  const need=()=>toast('Toca un tiro del plano. Para un tiro fuera del diseño, elige "Agregar tiro extra" en Herramienta.');
+  const need=()=>toast('Toca un pozo del plano. Para un pozo fuera del diseño, elige "Agregar pozo extra" en Herramienta.');
   if(mode==='taco'){
     if(!hh) need();
     else if(hh.t==='vacio') toast('Los escareados no llevan taco.');
@@ -1813,9 +1911,9 @@ function onPlanTap(e){
     else{pushUndo(); if(hh.exp===curExp&&hh.bst===curBst&&!hh.nc&&!hh.roto){hh.exp='';hh.bst='';if(!hh.ex) hh.ok=false;} else Object.assign(hh,{exp:curExp,bst:curBst,ok:true,nc:false,roto:false});}
     sel=null;
   } else if(mode==='med'){
-    if(hh){sel=hh.id;focus='#h-med';} else toast('Toca un tiro para anotar su largo medido.');
+    if(hh){sel=hh.id;focus='#h-med';} else toast('Toca un pozo para anotar su largo medido.');
   } else if(mode==='cont'){
-    if(hh){pushUndo(); if(hh.ex) toast('Ese es un tiro extra: ya está contado. Para quitarlo elige "Borrar marca" en Herramienta.'); else if(hh.nc||hh.roto){hh.nc=false;hh.roto=false;hh.ok=true;} else hh.ok=!hh.ok;}
+    if(hh){pushUndo(); if(hh.ex) toast('Ese es un pozo extra: ya está contado. Para quitarlo elige "Borrar marca" en Herramienta.'); else if(hh.nc||hh.roto){hh.nc=false;hh.roto=false;hh.ok=true;} else hh.ok=!hh.ok;}
     else need();
     sel=null;
   } else if(mode==='nc'){
@@ -1827,11 +1925,11 @@ function onPlanTap(e){
     if(hh){pushUndo();hh.roto=!hh.roto;if(hh.roto){hh.ok=true;hh.nc=false;hh.exp='';hh.bst='';}} else need();
     sel=null;
   } else if(mode==='extra'){
-    if(hh&&H.hd<tol*0.6){ if(hh.ex){if(hh.t!==curT){pushUndo();hh.t=curT;}} else toast('Ese tiro es del diseño: para contarlo elige "Contar tiros" en Herramienta.'); }
+    if(hh&&H.hd<tol*0.6){ if(hh.ex){if(hh.t!==curT){pushUndo();hh.t=curT;}} else toast('Ese pozo es del diseño: para contarlo elige "Contar pozos" en Herramienta.'); }
     else{pushUndo();P.holes.push(Object.assign({id:uid()},at(),{t:curT,nc:false,ret:'',ok:true,roto:false,ex:true}));}
     sel=null;
   } else if(mode==='tiro'){
-    if(P.lib){toast('El plano tipo no se edita. Para tiros fuera del diseño elige "Agregar tiro extra".');}
+    if(P.lib){toast('El plano tipo no se edita. Para pozos fuera del diseño elige "Agregar pozo extra".');}
     else if(H.h&&H.hd<tol*0.6){if(H.h.t!==curT){pushUndo();H.h.t=curT;}sel=H.h.id;}
     else{pushUndo();const h=Object.assign({id:uid()},at(),{t:curT,nc:false,ret:'',ok:false,roto:false,ex:false});P.holes.push(h);sel=h.id;}
   } else if(mode==='ret'){
@@ -1906,7 +2004,7 @@ function setPlanImage(img,name,page,pages,silent){
   const P=S.plan, prev=JSON.stringify(P), keep=P.src==='imagen'&&!P.img, had=P.holes.length||P.notes.length||P.strokes.length||P.src!=='manual';
   S.plan={src:'imagen',unit:'px',lib:'',name,paths:[],holes:keep?P.holes:[],notes:keep?P.notes:[],strokes:keep?P.strokes:[],img,page,pages};
   sel=null; undo=[]; mode=defMode(); renderModes(); planChanged();
-  if(!silent) toast('Plano listo. Toca "Detectar pozos" para reconocer los tiros del diseño por tipo.',had?{label:'Deshacer',fn:()=>{S.plan=JSON.parse(prev);mode=defMode();renderModes();planChanged();}}:null);
+  if(!silent) toast('Plano listo. Toca "Detectar pozos" para reconocer los pozos del diseño por tipo.',had?{label:'Deshacer',fn:()=>{S.plan=JSON.parse(prev);mode=defMode();renderModes();planChanged();}}:null);
 }
 async function applyCrop(a,b){
   const P=S.plan, img=P.img; if(!img){renderPlan();return;}
@@ -1946,7 +2044,7 @@ function renderHistory(){
   renderStageInfo();
   if(!hRecs.length){el.innerHTML='<p class="hint">Todavía no hay checklists guardados. Se guardan solos mientras los llenas.</p>';return;}
   if(!list.length){el.innerHTML=`<p class="hint">No hay checklists que coincidan con "${esc($('#hq').value)}".</p>`;return;}
-  el.innerHTML=`<p class="hint" style="margin:0">${list.length} de ${hRecs.length} ${pl(hRecs.length,'checklist','checklists')}</p>`+list.slice(0,60).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[hTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Terminado</span>':'<span class="pill">En curso</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} tiros${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-hopen="${esc(r.id)}">Abrir</button><select data-hmore="${esc(r.id)}" aria-label="Más acciones"><option value="">Más ▾</option><option value="ck">Enviar checklist</option><option value="rep">Descargar informe</option>${AC.db?'<option value="send">Enviar al Archivo central</option>':''}<option value="del">Borrar del teléfono</option></select></div></div>`).join('');
+  el.innerHTML=`<p class="hint" style="margin:0">${list.length} de ${hRecs.length} ${pl(hRecs.length,'checklist','checklists')}</p>`+list.slice(0,60).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[hTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Terminado</span>':'<span class="pill">En curso</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} pozos${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-hopen="${esc(r.id)}">Abrir</button><select data-hmore="${esc(r.id)}" aria-label="Más acciones"><option value="">Más ▾</option><option value="ck">Enviar checklist</option><option value="rep">Descargar informe</option>${AC.db?'<option value="send">Enviar al Archivo central</option>':''}<option value="del">Borrar del teléfono</option></select></div></div>`).join('');
 }
 const hTipo=r=>r.tipo||(r.state&&r.state.tipo)||'carg';
 const acTipo=r=>r._t||(r._t=(()=>{try{return JSON.parse(r.estado).tipo||'carg';}catch(e){return 'carg';}})());
@@ -1980,6 +2078,9 @@ const hasData=st=>!!(st.d.frente.trim()||st.plan.holes.length||st.plan.img||Obje
 const recPid=r=>r.pid||(r.state&&r.state.pid)||'';
 const byNew=(a,b)=>(b.savedAt||'').localeCompare(a.savedAt||'');
 const TNAME={perf:'perforación',carg:'carguío'};
+/* código del formulario: la revisión sube en cada cambio publicado de la app */
+const FORM={code:'DET-CH-PYT-001',rev:0,fecha:'2026-12-10',log:[[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
+const formTag=()=>`${FORM.code} Rev. ${FORM.rev}`;
 let autoT=null;
 function autoHist(now){clearTimeout(autoT); if(hRecs===null||!hasData(S)||S.hid==='demo') return Promise.resolve(false); if(now) return saveHistory(true); autoT=setTimeout(()=>saveHistory(true),1500); return Promise.resolve(true);}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden') autoHist(true);});
@@ -2037,9 +2138,20 @@ function doneGroups(){
   const G=new Map(); for(const r of hRecs){const k=recPid(r)||r.id; if(!G.has(k)) G.set(k,[]); G.get(k).push(r);}
   return [...G.values()].filter(g=>g.every(r=>r.conf)).map(g=>g.sort(byNew)).sort((a,b)=>byNew(a[0],b[0])).slice(0,8);
 }
+const PREF_KEY='chk-dmc-prefs'; let PREF={vista:'terreno',mina:false}; try{Object.assign(PREF,JSON.parse(localStorage.getItem(PREF_KEY)||'{}'));}catch(_){}
+function savePref(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREF));}catch(_){}}
+function applyPref(){document.body.classList.toggle('terreno',PREF.vista!=='completa');document.body.classList.toggle('mina',!!PREF.mina);
+  $$('[data-vista]').forEach(b=>b.classList.toggle('on',b.dataset.vista===(PREF.vista==='completa'?'completa':'terreno')));
+  const v=$('#vistaBtn'); if(v) v.textContent=PREF.vista==='completa'?'Vista completa':'Vista terreno'; const c=$('#minaChk'); if(c) c.checked=!!PREF.mina;}
+function setVista(v,auto){PREF.vista=v;savePref();applyPref();if(auto) toast('Se activó la vista completa para mostrar esa sección.');}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vista]'); if(b){setVista(b.dataset.vista);return;} if(e.target.closest('#vistaBtn')){setVista(PREF.vista==='completa'?'terreno':'completa');toast(PREF.vista==='completa'?'Vista completa: se muestran también los datos de análisis.':'Vista terreno: solo lo que se llena en la frente.');}});
+document.addEventListener('change',e=>{if(e.target.id==='minaChk'){PREF.mina=e.target.checked;savePref();applyPref();}});
+function setupHelp(){$$('main section.card').forEach(sec=>{const h=sec.querySelector(':scope > h2'), ld=sec.querySelector(':scope > p.lead'); if(!h||!ld||h.querySelector('.qbtn')) return; sec.classList.add('hashelp'); h.insertAdjacentHTML('beforeend',' <button type="button" class="qbtn" aria-label="Ver ayuda de esta sección">?</button>');});}
+document.addEventListener('click',e=>{const q=e.target.closest('.qbtn'); if(q){const sec=q.closest('section.card'); sec.classList.toggle('help'); q.classList.toggle('on',sec.classList.contains('help'));}});
 function renderHome(){
   const G=openGroups(), D=doneGroups();
   setH($('#homeList'),G.length?curRows(G):'<p class="hint">No hay posturas en curso. Empieza un checklist nuevo.</p>');
+  $('#homeForm').textContent='Formulario '+formTag()+' · '+fd(FORM.fecha);
   setH($('#homeDone'),D.length?'<h3 class="hh">Terminados</h3><p class="hint" style="margin:0 0 6px">Toca uno para revisarlo o editarlo.</p><div class="hlist">'+curRows(D,'hdone')+'</div>':'');
   const cur=hasData(S); $('#homeClose').hidden=!cur; if(cur) $('#homeClose').textContent='Volver a '+(S.d.frente.trim()||'el checklist abierto');
 }
@@ -2080,7 +2192,7 @@ document.addEventListener('click',async e=>{
   const nw=e.target.closest('[data-homenew]');
   if(nw){const t=nw.dataset.homenew, had=hasData(S); await autoHist(true); openState(blank(t),'Nuevo checklist de '+TNAME[t]+'.'+(had?' El anterior quedó guardado en Mis checklists.':'')); closeHome(); return;}
   if(e.target.closest('#homeClose')){closeHome();return;}
-  if(e.target.closest('#homeAll')){closeHome();$('#s-historial').scrollIntoView({behavior:'smooth',block:'start'});return;}
+  if(e.target.closest('#homeAll')){closeHome();setStep('admin');return;}
   if(e.target.closest('#barHome')){openHome();return;}
   const hs=e.target.closest('[data-hsend]');
   if(hs){const rec=hRecs&&hRecs.find(x=>x.id===hs.dataset.hsend);if(!rec) return;hs.disabled=true;try{const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;const r=await putState(st,'Mis checklists');if(rec.id===S.hid){S.sent={key:r.key,at:new Date().toISOString(),h:stableHash(S)};persist();renderSendState();}toast(sendMsg(r));}catch(err){toast(sendErr(err));}finally{hs.disabled=false;}return;}
@@ -2193,7 +2305,7 @@ function renderCentral(){
   if(!AC.rows.length){el.innerHTML='<p class="hint">Todavía no hay checklists en el Archivo central. Llegan solos al confirmar desde Claude, o súbelos con "Subir informes".</p>';$('#acCount').textContent='';return;}
   const L=acFiltered(); $('#acCount').textContent=`${L.length} de ${AC.rows.length} ${pl(AC.rows.length,'checklist','checklists')} · ${(n=>n+' '+pl(n,'postura','posturas'))(new Set(AC.rows.map(r=>r.fkey)).size)}`;
   if(!L.length){el.innerHTML=`<p class="hint">No hay checklists que coincidan con "${esc($('#acq').value)}".</p>`;return;}
-  el.innerHTML=L.slice(0,200).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[acTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Terminado</span>':'<span class="pill">En curso</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} tiros${r.nc?' · '+r.nc+' NC':''}${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-aview="${esc(r.id)}">Ver</button></div></div>`).join('');
+  el.innerHTML=L.slice(0,200).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[acTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Terminado</span>':'<span class="pill">En curso</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} pozos${r.nc?' · '+r.nc+' NC':''}${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-aview="${esc(r.id)}">Ver</button></div></div>`).join('');
 }
 async function acView(id){
   const r=AC.rows.find(x=>x.id===id); if(!r) return; const st=acState(r); if(!st){toast('No se pudo leer este checklist.');return;}
@@ -2490,7 +2602,7 @@ document.addEventListener('change',async e=>{
   if(el.id==='dxfIn'){const f=el.files&&el.files[0];el.value='';if(!f) return;
     if(/\.dwg$/i.test(f.name)){toast('Ese es un DWG. Pide el diseño exportado como DXF.');return;}
     try{const r=parseDXF(await f.text());S.plan=Object.assign(blank().plan,{src:'dxf',unit:'m',name:f.name,paths:r.paths,holes:r.holes});undo=[];pdfDoc=null;sel=null;mode='cont';renderModes();
-      planChanged();toast(`DXF importado: ${r.holes.length} tiros de diseño, ancho ${fmt(r.width,1)} m${r.dups?`, ${r.dups} duplicados descartados`:''}. Toca los que encuentres en la frente para contarlos.`);}
+      planChanged();toast(`DXF importado: ${r.holes.length} pozos de diseño, ancho ${fmt(r.width,1)} m${r.dups?`, ${r.dups} duplicados descartados`:''}. Toca los que encuentres en la frente para contarlos.`);}
     catch(err){toast(err.message||'No se pudo leer el DXF.');}
     return;}
   if(el.id==='imgIn'||el.id==='imgCam'){const f=el.files&&el.files[0];el.value='';if(!f) return;importPlanFile(f,el.id==='imgCam'?'Foto del plano':'');return;}
@@ -2517,17 +2629,17 @@ $('#bDetect').onclick=async e=>{
   await new Promise(r=>setTimeout(r,40));
   try{
     const res=await detectHoles(S.plan.img);
-    if(!res.length){toast('No se reconocieron pozos. Recorta solo el diagrama y prueba de nuevo, o márcalos con la herramienta Tiro.');return;}
+    if(!res.length){toast('No se reconocieron pozos. Recorta solo el diagrama y prueba de nuevo, o márcalos con la herramienta Pozo.');return;}
     const prev=JSON.stringify(S.plan); pushUndo(); S.plan.holes=S.plan.holes.filter(h=>!h.auto).concat(res); mode='cont'; renderModes(); planChanged();
     const pc=designCounts(S);
-    toast(`Se reconocieron ${res.length} tiros de diseño (${TYPES.filter(t=>pc[t[0]]).map(t=>pc[t[0]]+' '+t[1].toLowerCase()).join(', ')}). Si algún tipo quedó mal, corrígelo en Herramienta → "Editar diseño del plano".`,{label:'Deshacer',fn:()=>{S.plan=JSON.parse(prev);planChanged();}});
+    toast(`Se reconocieron ${res.length} pozos de diseño (${TYPES.filter(t=>pc[t[0]]).map(t=>pc[t[0]]+' '+t[1].toLowerCase()).join(', ')}). Si algún tipo quedó mal, corrígelo en Herramienta → "Editar diseño del plano".`,{label:'Deshacer',fn:()=>{S.plan=JSON.parse(prev);planChanged();}});
   }catch(err){toast('No se pudo analizar la imagen.');}
   finally{btn.disabled=false;btn.textContent='Detectar pozos';}
 };
 $('#bAll').onclick=()=>{
   const ds=S.plan.holes.filter(isDes); if(!ds.length) return;
   pushUndo(); ds.forEach(h=>{if(!h.nc&&!h.roto) h.ok=true;}); renderModes(); planChanged();
-  toast(`${ds.length} tiros del diseño contados. Toca los que no se perforaron para quitarlos; los NC y rotos se marcan desde Herramienta.`);
+  toast(`${ds.length} pozos del diseño contados. Toca los que no se perforaron para quitarlos; los NC y rotos se marcan desde Herramienta.`);
 };
 $('#bNone').onclick=e=>confirmTap(e.currentTarget,()=>{pushUndo();S.plan.holes.filter(isDes).forEach(h=>Object.assign(h,{ok:false,nc:false,roto:false}));planChanged();toast('Se quitaron las marcas de conteo.',{label:'Deshacer',fn:()=>$('#bUndo').click()});});
 $('#zIn').onclick=()=>{zoom=Math.min(4,zoom*1.5);renderPlan();};
@@ -2565,14 +2677,14 @@ $('#bSendCk').onclick=()=>sendChecklist();
 $('#bBackup').onclick=async()=>{const F={}; for(const k in S.adj) for(const a of S.adj[k]){try{const b=await adjBlob(a); if(b) F[a.id]={name:a.name,data:await blobUrl(b)};}catch(_){}}
   saveFile(`respaldo_DMC_${slug(S.d.frente)}_${S.d.fecha||today()}.json`,JSON.stringify(Object.keys(F).length?Object.assign({},S,{_files:F}):S),'application/json');};
 $('#bNew').onclick=$('#bNew2').onclick=e=>{if(hRecs===null) confirmTap(e.currentTarget,newChecklist); else newChecklist();};
-$('#bDemo').onclick=()=>{autoHist(true);const st=normalize(DEMO),lp=libPlan('NP');st.hid='demo';if(lp){lp.holes.forEach((h,i)=>{h.ok=true;if(i===3)h.nc=true;});st.plan=lp;st.v=2;st.d.nivel='NP';st.d.dz='no';st.obs+='. Un tiro quedó sin cargar por agua.';st.c=fieldCounts(st);}replaceState(st,'Ejemplo cargado (sin fotos).');};
+$('#bDemo').onclick=()=>{autoHist(true);const st=normalize(DEMO),lp=libPlan('NP');st.hid='demo';if(lp){lp.holes.forEach((h,i)=>{h.ok=true;if(i===3)h.nc=true;});st.plan=lp;st.v=2;st.d.nivel='NP';st.d.dz='no';st.obs+='. Un pozo quedó sin cargar por agua.';st.c=fieldCounts(st);}replaceState(st,'Ejemplo cargado (sin fotos).');};
 let lastW=0;
 const planRO=new ResizeObserver(()=>{const w=$('#planBox').clientWidth;if(Math.abs(w-lastW)>4){lastW=w;renderPlan();}});
 planRO.observe($('#planBox'));
 document.head.insertAdjacentHTML('beforeend','<style>'+REPORT_CSS+'</style>');
 
 /* ---------- inicio ---------- */
-buildUI(); fillNames(); fillUbt(); fillJumbo(); fillMemo(); loadHistory().then(()=>{if(hRecs!==null&&!/[?&]nomenu/.test(location.search)) openHome();});
+buildUI(); setupHelp(); applyPref(); renderFormInfo(); fillNames(); fillUbt(); fillJumbo(); fillMemo(); loadHistory().then(()=>{if(hRecs!==null&&!/[?&]nomenu/.test(location.search)) openHome();});
 const start=hot=>{
   const st=(hot&&hot.d)?hot:loadLocal(); S=normalize(st); mode=defMode(); renderAll();
   try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot) window.claude.hot.snapshot(()=>S);}catch(e){}
