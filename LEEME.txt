@@ -24,8 +24,10 @@ PUBLICARLO (una sola vez, desde un computador)
 ACTUALIZARLO CUANDO HAYA UNA VERSIÓN NUEVA
 - En el repositorio: "Add file" > "Upload files", arrastra los archivos nuevos
   (reemplazan a los que tienen el mismo nombre) y toca "Commit changes".
-- En 1 o 2 minutos la página se actualiza. Los teléfonos toman la versión nueva
-  la próxima vez que abran el checklist con internet (a veces hay que cerrarlo y abrirlo dos veces).
+- Sube siempre juntos index.html y sw.js (el aviso de actualización depende de los dos).
+- En 1 o 2 minutos la página se actualiza. Cuando un teléfono abre el checklist con internet,
+  aparece arriba "Hay una actualización nueva" y luego "Actualización lista": se cierra y
+  se vuelve a abrir la app (o se toca "Aplicar ahora"). Los checklists guardados no se pierden.
 
 PARA CADA PERSONA DEL EQUIPO (sin cuenta)
 - Android: abre el enlace en Chrome y toca "Instalar" (aparece arriba),

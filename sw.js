@@ -1,14 +1,23 @@
-const C='chk-dmc-061d8a47';
-const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)));self.skipWaiting();});
+const C='chk-dmc-13a45628', REV='Rev. 4';
+const ASSETS=['./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+/* instala la versión nueva: index.html se baja sin caché y se verifica que sea la misma versión que este service worker */
+self.addEventListener('install',e=>{e.waitUntil((async()=>{
+  const c=await caches.open(C);
+  await c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'})));
+  let r=await fetch('./index.html',{cache:'reload'}), t=r.ok?await r.clone().text():'';
+  if(!t.includes(C)){r=await fetch('./index.html?v='+C,{cache:'reload'}); t=r.ok?await r.clone().text():'';}
+  if(!t.includes(C)) throw new Error('index.html todavía no es la versión '+C);
+  await c.put('./index.html',r.clone()); await c.put('./',r);
+})());self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('chk-dmc-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('message',e=>{if(e.data==='ver'&&e.ports&&e.ports[0]) e.ports[0].postMessage({ver:C,rev:REV}); else if(e.data==='skip') self.skipWaiting();});
 self.addEventListener('fetch',e=>{
   const r=e.request; if(r.method!=='GET') return;
   const u=new URL(r.url); if(u.origin!==location.origin) return;
+  const nav=r.mode==='navigate'||/\/(index\.html)?$/.test(u.pathname);
   e.respondWith(caches.open(C).then(async c=>{
-    const hit=await c.match(r,{ignoreSearch:true})||(r.mode==='navigate'?await c.match('./index.html'):null);
-    const net=fetch(r).then(res=>{if(res&&res.ok&&res.type==='basic') c.put(r,res.clone());return res;}).catch(()=>null);
-    if(hit){e.waitUntil(net);return hit;}
-    return (await net)||(r.mode==='navigate'?await c.match('./index.html'):Response.error());
+    const hit=nav?await c.match('./index.html'):await c.match(r,{ignoreSearch:true});
+    if(hit){if(!nav) e.waitUntil(fetch(r).then(res=>{if(res&&res.ok&&res.type==='basic') return c.put(r,res);}).catch(()=>{})); return hit;}
+    try{return await fetch(r);}catch(err){return Response.error();}
   }));
 });

@@ -306,6 +306,17 @@ body[data-t="perf"] [data-tipo="carg"],body[data-t="carg"] [data-tipo="perf"]{di
 .homeopen{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:56px;margin:0 0 8px;font-size:15px;font-weight:700;line-height:1.2}
 .homeopen small{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
 .hrow.hdone{opacity:.92}
+.updbar{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:120;max-width:560px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:12px 14px;background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.updbar[hidden]{display:none}
+.updbar.ok{border-color:var(--ok)}
+.updic{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.updic .spin{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:updspin .9s linear infinite}
+@keyframes updspin{to{transform:rotate(360deg)}}
+.updtx{flex:1 1 200px;min-width:0}
+.updtx b{display:block;font-size:16px}
+.updtx small{display:block;font-size:14px;color:var(--muted);margin-top:2px;line-height:1.35}
+.updbtns{display:flex;gap:8px;margin-left:auto}
+.updbtns .btn{min-height:44px;padding:8px 14px;font-size:15px}
 .hrow.hm{position:relative;padding-right:58px}
 .hrow.hm.mopen{z-index:30;opacity:1}
 .hmbtn{position:absolute;top:8px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;padding:0}
@@ -855,6 +866,7 @@ body.lock{overflow:hidden}
 <datalist id="boosterList"><option value="APD 150 g"><option value="APD 225 g"><option value="APD 450 g"></datalist>
 <datalist id="tacoList"><option value="Arcilla"><option value="Plástico"><option value="Papel"><option value="Inflable"></datalist>
 <div id="printRoot"></div>
+<div class="updbar" id="updBar" hidden role="status" aria-live="polite"><span class="updic"></span><div class="updtx"><b></b><small></small></div><div class="updbtns"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- Lector de PDF incluido para que funcione sin internet: PDF.js 3.11.174, (c) Mozilla Foundation, licencia Apache 2.0. Comprimido (gzip + base64), se activa solo al cargar un PDF. -->
@@ -2183,7 +2195,7 @@ const recPid=r=>r.pid||(r.state&&r.state.pid)||'';
 const byNew=(a,b)=>(b.savedAt||'').localeCompare(a.savedAt||'');
 const TNAME={perf:'perforación',carg:'carguío'};
 /* código del formulario: la revisión sube en cada cambio publicado de la app */
-const FORM={code:'DET-CH-PYT-001',rev:3,fecha:'2026-12-12',log:[[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
+const FORM={code:'DET-CH-PYT-001',rev:4,fecha:'2026-12-12',log:[[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
 const formTag=()=>`${FORM.code} Rev. ${FORM.rev}`;
 let autoT=null;
 function autoHist(now){clearTimeout(autoT); if(hRecs===null||!hasData(S)||S.hid==='demo') return Promise.resolve(false); if(now) return saveHistory(true); autoT=setTimeout(()=>saveHistory(true),1500); return Promise.resolve(true);}
@@ -2821,6 +2833,26 @@ planRO.observe($('#planBox'));
 document.head.insertAdjacentHTML('beforeend','<style>'+REPORT_CSS+'</style>');
 
 /* ---------- inicio ---------- */
+/* aviso de actualización: 'down' (descargando), 'ready' (lista: cerrar y abrir), 'done' (ya aplicada). La versión web (service worker) llama a window.chkUpd */
+function chkUpd(st,o){
+  o=o||{}; const el=$('#updBar'); if(!el) return;
+  if(st==='hide'){el.hidden=true;return;}
+  const B=(id,l,pri)=>`<button class="btn${pri?' pri':''}" type="button" data-upd="${id}">${l}</button>`;
+  const M={down:['<i class="spin"></i>','Hay una actualización nueva','Se está descargando. Puedes seguir trabajando: te aviso cuando esté lista.',B('hide','Ocultar')],
+    ready:['✅','Actualización lista'+(o.rev?' ('+esc(o.rev)+')':''),'Cierra y vuelve a abrir la app para aplicarla, o toca "Aplicar ahora". Tus checklists quedan guardados.',B('hide','Después')+B('apply','Aplicar ahora',1)],
+    done:['✅','Checklist actualizado a la Rev. '+FORM.rev,FORM.log.filter(l=>l[0]>(o.from||0)).map(l=>esc(l[2])).join(' ')||'Ya estás usando la versión nueva.',B('hide','Entendido',1)]}[st];
+  if(!M) return;
+  el.className='updbar'+(st==='down'?'':' ok'); el.dataset.st=st;
+  el.querySelector('.updic').innerHTML=M[0]; el.querySelector('.updtx b').innerHTML=M[1]; el.querySelector('.updtx small').innerHTML=M[2]; el.querySelector('.updbtns').innerHTML=M[3];
+  el.hidden=false;
+}
+window.chkUpd=chkUpd;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-upd]'); if(!b) return;
+  if(b.dataset.upd==='hide'){$('#updBar').hidden=true;return;}
+  b.disabled=true; b.textContent='Aplicando…'; let go=false; const rl=()=>{if(go) return; go=true; location.reload();};
+  setTimeout(rl,2500); autoHist(true).catch(()=>{}).then(rl);});
+{let lr=0; try{lr=+localStorage.getItem('chk-dmc-rev')||(localStorage.getItem(KEY)?FORM.rev-1:0); localStorage.setItem('chk-dmc-rev',String(FORM.rev));}catch(_){}
+ if(lr&&lr<FORM.rev) setTimeout(()=>chkUpd('done',{from:lr}),700);}
 buildUI(); setupHelp(); applyPref(); renderFormInfo(); fillNames(); fillUbt(); fillJumbo(); fillMemo(); loadHistory().then(()=>{if(hRecs!==null&&!/[?&]nomenu/.test(location.search)) openHome();});
 const start=hot=>{
   const st=(hot&&hot.d)?hot:loadLocal(); S=normalize(st); mode=defMode(); renderAll();
@@ -2831,7 +2863,21 @@ if(window.claude&&window.claude.hot&&window.claude.hot.ready) window.claude.hot.
 </script>
 <script>
 {
-  if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)) addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  const BUILD='chk-dmc-13a45628';
+  /* actualizaciones: el service worker baja la versión nueva en segundo plano; se avisa "descargando" y luego "lista" */
+  if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)) addEventListener('load',async()=>{
+    const sw=navigator.serviceWorker, had=!!sw.controller, U=(s,o)=>{try{window.chkUpd&&window.chkUpd(s,o);}catch(e){}}; let shown=false, down=false;
+    const ask=w=>new Promise(res=>{if(!w) return res(null); const ch=new MessageChannel(), t=setTimeout(()=>res(null),3000); ch.port1.onmessage=e=>{clearTimeout(t);res(e.data);}; try{w.postMessage('ver',[ch.port2]);}catch(e){clearTimeout(t);res(null);}});
+    const ready=async w=>{const v=await ask(w); if(!v||v.ver===BUILD||shown) return; shown=true; U('ready',{rev:v.rev});};
+    const track=w=>{if(!w||!had) return; down=true; U('down'); w.addEventListener('statechange',()=>{if(w.state==='activated') ready(w); else if(w.state==='redundant'&&!shown){down=false;U('hide');}});};
+    let reg; try{reg=await sw.register('sw.js');}catch(e){return;}
+    reg.addEventListener('updatefound',()=>track(reg.installing));
+    if(reg.installing) track(reg.installing); else if(reg.waiting){track(reg.waiting); reg.waiting.postMessage('skip');} else if(had&&reg.active) ready(reg.active);
+    if(had&&!reg.installing&&!reg.waiting) setTimeout(()=>reg.update().catch(()=>{}),1500);
+    let last=Date.now(); const chk=f=>{if(!f&&Date.now()-last<5*60e3) return; last=Date.now(); reg.update().catch(()=>{});};
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible') chk();});
+    addEventListener('online',()=>chk(1)); setInterval(()=>chk(1),30*60e3);
+  });
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
   const bar=document.getElementById('instBar'), standalone=(navigator.standalone===true)||matchMedia('(display-mode: standalone)').matches;
   let dismissed=false; try{dismissed=localStorage.getItem('chk-inst-no')==='1';}catch(e){}
