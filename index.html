@@ -306,6 +306,20 @@ body[data-t="perf"] [data-tipo="carg"],body[data-t="carg"] [data-tipo="perf"]{di
 .homeopen{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:56px;margin:0 0 8px;font-size:15px;font-weight:700;line-height:1.2}
 .homeopen small{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px}
 .hrow.hdone{opacity:.92}
+.hrow.hm{position:relative;padding-right:58px}
+.hrow.hm.mopen{z-index:30;opacity:1}
+.hmbtn{position:absolute;top:8px;right:8px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;padding:0}
+.hmbtn svg{width:20px;height:20px;transition:transform .15s}
+.hrow.mopen .hmbtn{border-color:var(--acc);color:var(--acc)}
+.hrow.mopen .hmbtn svg{transform:rotate(180deg)}
+.hdrop{position:absolute;top:56px;right:8px;min-width:250px;max-width:calc(100% - 16px);background:var(--panel);border:1.5px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.22);padding:6px;display:none;z-index:31}
+.hrow.mopen .hdrop{display:block}
+.hdrop .hdh{margin:0;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.03em;text-transform:uppercase;padding:8px 10px 4px}
+.hdrop .hdh:not(:first-child){border-top:1px solid var(--line);margin-top:4px;padding-top:10px}
+.hdrop button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:15px;font-weight:600;text-align:left;cursor:pointer}
+.hdrop button:active,.hdrop button:hover{background:var(--field)}
+.hdrop button.dng{color:var(--err)}
+.hdrop button i{font-style:normal;width:22px;text-align:center;flex:none}
 .viewer{position:fixed;inset:0;z-index:90;background:#55595d;overflow:auto}
 .vbar{position:sticky;top:0;z-index:2;background:var(--panel);display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);align-items:center}
 .vbar h2{font-size:18px;margin:0 auto 0 0}
@@ -360,6 +374,9 @@ body.lock{overflow:hidden}
 .cmpt .bad{color:#ef4444;font-weight:700}
 .cmpt .inr{color:var(--ok);font-weight:700}
 .cmph{margin:4px 0 0;font-size:12.5px}
+.topord{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.topov{display:flex;flex-direction:column;gap:2px;font-size:14px}
+.topov small{color:var(--muted)}
 .cmpt td:last-child{white-space:normal;min-width:96px}
 .adj{margin:12px 0 0;padding:10px 12px;border:1.5px dashed var(--line);border-radius:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .adjt{flex:1 1 100%;font-size:14px;font-weight:700;color:var(--muted)}
@@ -472,6 +489,7 @@ body.lock{overflow:hidden}
     <label class="f"><span>SUBE (%)</span><input type="text" inputmode="decimal" id="f-sube" data-k="ant.sube" placeholder="Subexcav."></label>
     <label class="f w2"><span>Desarrollo horizontal (m)</span><input type="text" inputmode="decimal" id="f-desh" data-k="ant.des" placeholder="Ej: 2,4"></label>
   </div>
+  <div class="derived" id="antPrev"></div>
   <div class="adj" data-adj="topoAnt"><span class="adjt">Informe de topografía del disparo anterior</span><div class="adjl" id="adjl-topoAnt"></div><label class="btn sm">Adjuntar archivo<input type="file" class="vh" data-adjin="topoAnt" accept=".pdf,image/*,.xlsx,.xls,.csv,.dwg,.dxf"></label></div>
   </div>
 </section>
@@ -971,6 +989,17 @@ function cmpHTML(st,rep){const R=cmpRes(st), C={good:'#15803d',inr:'#15803d',bad
   return `<table class="cmpt"><thead><tr><th></th><th>Disparo anterior</th><th>Este disparo</th><th>Cambio</th></tr></thead><tbody>${R.map(x=>`<tr><td>${x.l}</td><td>${x.a}${mk(x.ai)}</td><td><b>${x.r}</b>${mk(x.ri)}</td><td${col(x.cls)}>${x.ar||'—'}</td></tr>`).join('')}</tbody></table><p class="${rep?'nt':'hint cmph'}">SOBRE ideal: ${SOBRE_RANGO[0]}–${SOBRE_RANGO[1]} % (${rep?'<span style="color:#15803d">●</span>':'<span class="inr">●</span>'} = dentro del rango). Verde: mejora (SOBRE más cerca del rango, SUBE baja, desarrollo sube). Rojo: empeora.</p>`;}
 function resAv(st){const r=num(st.res.des),a=num(st.d.avance);return r!=null&&a?`${fmt(r,2)} de ${fmt(a,2)} m de diseño (${fmt(r/a*100,0)} %)`:'';}
 function fcInfo(st){const D=derived(st),m=num(st.fc.real),real=m!=null?m:D.fc,dis=num(st.fc.dis);return {real,calc:D.fc,dis,manual:m!=null,dev:real!=null&&dis?(real-dis)/dis*100:null};}
+function prevBlast(st){
+  if(!hRecs) return null; const f=normName(st.d.frente); if(!f) return null;
+  const has=r=>{const x=r.state; return x&&x.res&&(x.res.sobre||x.res.sube||x.res.des||x.res.dtm||(x.adj&&x.adj.topoRes&&x.adj.topoRes.length));};
+  return hRecs.filter(r=>r.id!==st.hid&&(!st.pid||recPid(r)!==st.pid)&&normName(r.frente||'')===f&&has(r)&&(!st.d.fecha||!r.fecha||r.fecha<=st.d.fecha)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||byNew(a,b))[0]||null;
+}
+function renderPrev(){
+  const el=$('#antPrev'); if(!el) return; const r=prevBlast(S);
+  if(!r){setH(el,'');return;}
+  const x=r.state, used=S.ant.dtm&&x.res.dtm&&S.ant.dtm===x.res.dtm;
+  setH(el,used?`<span>Usando los resultados del disparo del ${fd(r.fecha)} en esta frente.</span>`:`<span>Esta frente tiene un disparo registrado el <b>${fd(r.fecha)}</b> con resultados de topografía${x.res.dtm?' (DTM '+esc(x.res.dtm)+')':''}.</span><span><button class="btn sm" type="button" id="bUsePrev" data-rec="${esc(r.id)}">Usar esos resultados como disparo anterior</button></span>`);
+}
 function renderExtra(){
   const F=fcInfo(S), q=$('#fc-real'); if(q) q.placeholder=F.calc!=null?fmt(F.calc,2)+' calculado':'kg/m³';
   setH($('#dFc'),`<span>FC real <b>${F.real==null?'—':fmt(F.real,2)+' kg/m³'}</b>${F.real!=null?(F.manual?' (ingresado)':' (calculado: kg del voucher ÷ volumen)'):''}</span><span>FC de diseño <b>${F.dis==null?'—':fmt(F.dis,2)+' kg/m³'}</b></span>${F.dev!=null?`<span class="${Math.abs(F.dev)>10?'dif':''}">Diferencia <b>${F.dev>0?'+':''}${fmt(F.dev,1)} %</b></span>`:''}`);
@@ -1234,7 +1263,8 @@ function planSVG(st,o){
     if(h.roto&&!leg) ov+=`<text x="${cx}" y="${f(+cy+hr+fs*1.05)}" text-anchor="middle" font-size="${f(fs*0.95)}" font-weight="700" fill="${TC.roto}" stroke="${halo}" stroke-width="${f(3*k)}" paint-order="stroke">R</text>`;
     if(h.tc&&CG){const R2=(img?R0:hr)*1.2+3.2*k; ov+=`<circle cx="${cx}" cy="${cy}" r="${f(R2)}" fill="none" stroke="${img?'#111111':o.ink}" stroke-width="${f(1.6*k)}" stroke-dasharray="${f(2.5*k)} ${f(2*k)}"/><text x="${f(Math.max(fs*0.1,cx-R2*0.75-fs*0.62))}" y="${f(Math.max(fs*0.95,cy-R2*0.6))}" font-size="${f(fs*0.95)}" font-weight="800" fill="${img?'#111111':o.ink}" stroke="${halo}" stroke-width="${f(3*k)}" paint-order="stroke">T</text>`;}
     if(h.ex&&!leg) ov+=`<text x="${f(+cx-hr-2*k)}" y="${f(cy-hr+2*k)}" text-anchor="end" font-size="${f(fs*1.15)}" font-weight="800" fill="${o.acc}" stroke="${halo}" stroke-width="${f(3*k)}" paint-order="stroke">+</text>`;
-    if(num(h.m)!=null) ov+=`<text x="${f(+cx+hr+2*k)}" y="${f(+cy+hr+fs*0.95)}" font-size="${f(fs*1.05)}" font-weight="800" fill="${MEDC}" stroke="${halo}" stroke-width="${f(3.5*k)}" paint-order="stroke">${esc(fmt(num(h.m),2))}</text>`;
+    if(num(h.m)!=null){const tx=fmt(num(h.m),2), fz=fs*1.15, bw=tx.length*fz*0.6+fz*0.7, bh=fz*1.3, bx=Math.min(+cx+hr*0.6,W-bw-1), by=Math.min(+cy+hr*0.6,H-bh-1);
+      ov+=`<rect x="${f(bx)}" y="${f(by)}" width="${f(bw)}" height="${f(bh)}" rx="${f(bh*0.28)}" fill="#ffffff" fill-opacity="0.96" stroke="#0369a1" stroke-width="${f(1.3*k)}"/><text x="${f(bx+bw/2)}" y="${f(by+bh*0.76)}" font-size="${f(fz)}" font-weight="800" text-anchor="middle" fill="#0c4a6e">${esc(tx)}</text>`;}
     if(h.ret.trim()) ov+=`<text x="${f(+cx+hr+2*k)}" y="${f(cy-hr-1*k)}" font-size="${f(fs*1.1)}" font-weight="700" fill="${o.acc}" stroke="${halo}" stroke-width="${f(3.5*k)}" paint-order="stroke">${esc(h.ret.trim())}</text>`;
     if(o.sel===h.id) ov+=`<circle cx="${cx}" cy="${cy}" r="${f(hr+6*k)}" fill="none" stroke="${o.acc}" stroke-width="${f(2.6*k)}" stroke-dasharray="${f(4*k)} ${f(3*k)}"/>`;
   }
@@ -1698,6 +1728,79 @@ function parseCSV(t){const d=(t.split('\n')[0].match(/;/g)||[]).length>(t.split(
 function sheetHTML(rows){let last=0,maxc=0;rows.forEach((r,i)=>{if(r&&r.some(v=>v!==undefined&&v!=='')){last=i+1;maxc=Math.max(maxc,r.length);}});
   if(!last) return '<p class="lbload">Hoja vacía.</p>';
   let h='<table class="xt"><tbody>'; for(let i=0;i<last;i++){const r=rows[i]||[];h+=`<tr><th>${i+1}</th>`;for(let j=0;j<maxc;j++) h+=`<td>${r[j]==null?'':esc(r[j])}</td>`;h+='</tr>';} return h+'</tbody></table>';}
+/* lectura de SOBRE, SUBE y desarrollo horizontal desde el informe de topografía (PDF, Excel o CSV) */
+const TOPO_PAT=[['sobre',/sobre\s*-?\s*(?:excavaci[oó]n)?/i,0,80],['sube',/sub\s*-?\s*(?:e\b|excavaci[oó]n)/i,0,80],['des',/desarrollo(?:\s*horizontal)?|avance(?:\s*(?:real|efectivo|horizontal))?/i,0.2,12]];
+const numsIn=t=>(String(t).match(/-?\d+(?:[.,]\d+)?/g)||[]).map(x=>+x.replace(',','.'));
+async function topoText(b,name){const ext=(name.split('.').pop()||'').toLowerCase();
+  if(ext==='pdf'){const lib=await getPdfjs(),doc=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer()),isEvalSupported:false}).promise,L=[],P=[];
+    for(let i=1;i<=Math.min(doc.numPages,20);i++){const c=await (await doc.getPage(i)).getTextContent(),rows=new Map(),its=[];
+      for(const it of c.items){if(!it.str||!it.str.trim()) continue; const y=Math.round(it.transform[5]);rows.set(y,(rows.get(y)||'')+' '+it.str);its.push({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width||0});}
+      [...rows.entries()].sort((a,b)=>b[0]-a[0]).forEach(r=>L.push(r[1].trim())); P.push({n:i,its});}
+    return {rows:L.map(l=>[l]),pages:P};}
+  if(ext==='xlsx'||ext==='xlsm'){const sh=await readXlsx(b);return {rows:sh.flatMap(x=>x.rows.filter(Boolean).map(r=>[...r].map(v=>v==null?'':String(v))))};}
+  if(/^(csv|txt)$/.test(ext)) return {rows:parseCSV(await b.text())};
+  return null;}
+function topoFind(rows){
+  const out={};
+  for(const [k,re,lo,hi] of TOPO_PAT){const ok=v=>v>=lo&&v<=hi; let best=null;
+    // 1) tabla: encabezado con la columna y valores debajo (o una fila "promedio")
+    for(let i=0;i<rows.length&&!best;i++){const r=rows[i]||[]; const c=r.findIndex(v=>v&&re.test(v)&&r.length>1); if(c<0) continue;
+      const vals=[]; let prom=null; for(let j=i+1;j<rows.length;j++){const rr=rows[j]||[]; const v=numsIn(rr[c]||'')[0]; if(v==null){if(vals.length) break; continue;} if(/prom|media|avg/i.test(rr.join(' '))){prom=v;break;} if(ok(v)) vals.push(v);}
+      if(prom!=null&&ok(prom)) best={v:prom,n:0,src:'fila promedio de la tabla'}; else if(vals.length) best={v:vals.reduce((a,b)=>a+b,0)/vals.length,n:vals.length,src:'promedio de la columna'};}
+    // 2) texto: "SOBRE promedio 16,2 %" o varios "SOBRE: x"
+    if(!best){const vs=[],pr=[]; for(const r of rows){const line=(r||[]).join(' '); const m=line.match(re); if(!m) continue; const after=line.slice(m.index+m[0].length); const v=numsIn(after).find(ok); if(v==null) continue; (/prom|media/i.test(line)?pr:vs).push(v);}
+      if(pr.length) best={v:pr[0],n:0,src:'valor promedio del informe'}; else if(vs.length) best={v:vs.reduce((a,b)=>a+b,0)/vs.length,n:vs.length,src:vs.length>1?'promedio de los valores del informe':'valor del informe'};}
+    if(best) out[k]=best;}
+  return out;}
+/* informe de topografía DMC: tabla con fila PROM (SOBRE % junto a M² SOBRE EXC., SUBE % junto a M² SUB EXC., DTM en su columna) */
+function topoTable(pages){
+  const out={}, isN=t=>/^-?\d+(?:[.,]\d+)?$/.test(t.trim()), cx=it=>it.x+it.w/2;
+  for(const pg of pages||[]){
+    const prom=pg.its.find(it=>/^\s*PROM/i.test(it.s)); if(!prom) continue;
+    const row=pg.its.filter(it=>Math.abs(it.y-prom.y)<3&&isN(it.s)).sort((a,b)=>a.x-b.x);
+    const near=x=>{let bi=-1,bd=1e9; row.forEach((it,i)=>{const d=Math.abs(cx(it)-x); if(d<bd){bd=d;bi=i;}}); return bd<45?bi:-1;};
+    const head=re=>pg.its.filter(it=>it.y>prom.y+2&&re.test(it.s)).sort((a,b)=>a.y-b.y)[0];
+    const pct=(re,k)=>{const h=head(re); if(!h||out[k]) return; const i=near(cx(h)); if(i>=0&&row[i+1]) out[k]={v:num(row[i+1].s),n:0,src:'fila PROM de la tabla, hoja '+pg.n};};
+    pct(/SOBRE/i,'sobre'); pct(/\bSUB\b/i,'sube');
+    const dh=head(/DESARROLLO|AVANCE/i); if(dh&&!out.des){const i=near(cx(dh)); if(i>=0) out.des={v:num(row[i].s),n:0,src:'fila PROM de la tabla, hoja '+pg.n};}
+    const th=head(/^\s*DTM\s*$/i); if(th&&!out.dtm){const v=pg.its.filter(it=>it.y<th.y&&it.y>=prom.y-1&&Math.abs(cx(it)-cx(th))<30&&/^\d{3,}$/.test(it.s.trim())).sort((a,b)=>b.y-a.y)[0]; if(v) out.dtm={v:v.s.trim(),src:'columna DTM, hoja '+pg.n};}
+  }
+  return out;
+}
+const TOPOR={};
+async function readTopo(k){
+  const a=(S.adj[k]||[])[0]; if(!a) return; const key=a.id; TOPOR[key]={busy:true}; renderTopoRead();
+  try{const b=await adjBlob(a); const t=b&&await topoText(b,a.name);
+    if(!t) TOPOR[key]={err:'Este tipo de archivo no se puede leer. Usa PDF, Excel o CSV.'};
+    else{const T=topoTable(t.pages), F=topoFind(t.rows); for(const x of ['sobre','sube','des']) if(T[x]&&T[x].v!=null) F[x]=T[x];
+      if(T.dtm) F.dtm=T.dtm; else{const m=a.name.match(/(?:^|[^0-9])(\d{5,6})(?:[^0-9]|$)/); if(m) F.dtm={v:m[1],src:'nombre del archivo'};}
+      TOPOR[key]={found:F};}}
+  catch(e){TOPOR[key]={err:'No se pudo leer el informe.'};}
+  renderTopoRead();
+}
+function renderTopoRead(){
+  for(const [k,dest] of [['topoAnt','ant'],['topoRes','res']]){
+    const wrap=document.querySelector(`.adj[data-adj="${k}"]`); if(!wrap) continue; let el=wrap.querySelector('.topord');
+    const a=(S.adj[k]||[])[0]; if(!a){if(el) el.remove(); continue;}
+    if(!el){el=document.createElement('div'); el.className='topord'; wrap.appendChild(el);}
+    const R=TOPOR[a.id]; const L={dtm:['DTM','',0],sobre:['SOBRE',' %',2],sube:['SUBE',' %',2],des:['Desarrollo horizontal',' m',2]};
+    let h;
+    if(!R) h=`<button class="btn sm" type="button" data-toporead="${k}">Leer SOBRE, SUBE y desarrollo del informe</button>`;
+    else if(R.busy) h='<span class="hint">Leyendo el informe…</span>';
+    else if(R.err) h=`<span class="hint">${esc(R.err)}</span>`;
+    else{const F=R.found, ks=Object.keys(F);
+      h=ks.length?`<div class="topov">${['dtm','sobre','sube','des'].filter(x=>F[x]).map(x=>`<span>${L[x][0]}: <b>${x==='dtm'?esc(F[x].v):fmt(F[x].v,L[x][2])+L[x][1]}</b> <small>(${esc(F[x].src)}${F[x].n>1?', '+F[x].n+' valores':''})</small></span>`).join('')}${F.des?'':'<span class="hint">Desarrollo horizontal: no viene como texto en el informe (en este formato va dibujado en el plano de la hoja 2). Escríbelo a mano.</span>'}</div><button class="btn sm pri" type="button" data-topouse="${k}:${dest}">Usar estos valores</button>`
+        :'<span class="hint">No encontré SOBRE, SUBE ni desarrollo en el informe. Escríbelos a mano.</span>';}
+    if(el.dataset.h!==h){el.dataset.h=h; el.innerHTML=h;}
+  }
+}
+document.addEventListener('click',e=>{
+  const r=e.target.closest('[data-toporead]'); if(r){readTopo(r.dataset.toporead);return;}
+  const u=e.target.closest('[data-topouse]'); if(!u) return; const [k,dest]=u.dataset.topouse.split(':'), a=(S.adj[k]||[])[0], R=a&&TOPOR[a.id]; if(!R||!R.found) return;
+  const prev=JSON.stringify(S[dest]); for(const x of ['sobre','sube','des']) if(R.found[x]) S[dest][x]=String(Math.round(R.found[x].v*100)/100).replace('.',',');
+  if(R.found.dtm) S[dest].dtm=R.found.dtm.v;
+  fillInputs(); refresh(); toast('Valores copiados desde el informe. Revísalos.',{label:'Deshacer',fn:()=>{S[dest]=JSON.parse(prev);fillInputs();refresh();}});
+});
 async function viewAdj(a){
   let b=null; try{b=await adjBlob(a);}catch(_){}
   if(!b){toast('El archivo no está en este teléfono. Se adjuntó en otro equipo: pídelo o usa el respaldo (.json).');return;}
@@ -1797,7 +1900,7 @@ function refresh(){
   if(S.v>=2) S.c=fieldCounts(S);
   renderLib();
   if(S.conf.at&&S.conf.h!==hashState(S)){S.conf.at='';S.conf.h='';toast('Editaste un checklist terminado: queda en curso hasta que lo vuelvas a confirmar.');}
-  const AL=alerts(S);bPlaceholders();renderSeq();renderCargaPlan();renderTacoInfo();renderStageInfo();renderExtra();renderAdj();{const z2=S.plan.holes.some(h=>h.t==='zap2');$$('option[data-z2]').forEach(o=>{o.hidden=!z2;o.disabled=!z2;});}renderDerived();renderVis();renderAlerts(AL);renderSummary(AL);renderConfirm(AL);renderSendState();persist();
+  const AL=alerts(S);bPlaceholders();renderSeq();renderCargaPlan();renderTacoInfo();renderStageInfo();renderExtra();renderAdj();renderPrev();renderTopoRead();{const z2=S.plan.holes.some(h=>h.t==='zap2');$$('option[data-z2]').forEach(o=>{o.hidden=!z2;o.disabled=!z2;});}renderDerived();renderVis();renderAlerts(AL);renderSummary(AL);renderConfirm(AL);renderSendState();persist();
 }
 function renderAll(){renderBoosters();fillInputs();renderPhotos();renderPlan();renderLegend();renderEd();renderModes();refresh();}
 
@@ -2060,6 +2163,7 @@ async function addAdj(k,f){
   try{await fileReq('readwrite',o=>o.put({id:a.id,name:a.name,type:a.type,blob:f}));}
   catch(e){if(f.size>3*1048576){toast('Este navegador no permite guardar archivos grandes. Usa la app instalada desde GitHub.');return;} a.data=await blobUrl(f);}
   S.adj[k].push(a); renderAdj(); refresh(); toast('Adjuntado: '+a.name);
+  if((k==='topoAnt'||k==='topoRes')&&S.adj[k].length===1&&/\.(pdf|xlsx|xlsm|csv|txt)$/i.test(a.name)) readTopo(k);
 }
 async function adjBlob(a){if(a.data) return b64Blob(a.data); const r=await fileReq('readonly',o=>o.get(a.id)); return r?r.blob:null;}
 async function openAdj(a){try{const b=await adjBlob(a); if(!b){toast('El archivo no está en este teléfono. Se adjuntó en otro equipo: pídelo o usa el respaldo (.json).');return;} saveFile(a.name,b,a.type||b.type||'application/octet-stream');}catch(e){toast('No se pudo abrir el archivo.');}}
@@ -2079,7 +2183,7 @@ const recPid=r=>r.pid||(r.state&&r.state.pid)||'';
 const byNew=(a,b)=>(b.savedAt||'').localeCompare(a.savedAt||'');
 const TNAME={perf:'perforación',carg:'carguío'};
 /* código del formulario: la revisión sube en cada cambio publicado de la app */
-const FORM={code:'DET-CH-PYT-001',rev:0,fecha:'2026-12-10',log:[[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
+const FORM={code:'DET-CH-PYT-001',rev:3,fecha:'2026-12-12',log:[[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
 const formTag=()=>`${FORM.code} Rev. ${FORM.rev}`;
 let autoT=null;
 function autoHist(now){clearTimeout(autoT); if(hRecs===null||!hasData(S)||S.hid==='demo') return Promise.resolve(false); if(now) return saveHistory(true); autoT=setTimeout(()=>saveHistory(true),1500); return Promise.resolve(true);}
@@ -2097,7 +2201,7 @@ function stageFrom(src,t){
   st.plan.holes.forEach(h=>Object.assign(h,{ok:false,nc:false,exp:'',bst:'',tc:false,ret:''}));
   return normalize(st);
 }
-function openState(st,msg){S=st;undo=[];sel=null;pdfDoc=null;mode=defMode();renderAll();rememberNames();persist();window.scrollTo({top:0});if(msg) toast(msg);}
+function openState(st,msg){STEP='datos';S=st;undo=[];sel=null;pdfDoc=null;mode=defMode();renderAll();rememberNames();persist();window.scrollTo({top:0});if(msg) toast(msg);}
 async function switchStage(t){
   if(S.tipo===t) return;
   if(hRecs===null||!hasData(S)){S.tipo=t;mode=defMode();renderAll();window.scrollTo({top:0});toast('Checklist de '+TNAME[t]+'.');return;}
@@ -2128,9 +2232,11 @@ function renderStageInfo(){
   setH(el,`${a?'<span>'+a+'</span> ':''}<a href="#s-historial">Mis checklists${n?' · '+n+' en curso':''}</a>`);
 }
 function when(iso){if(!iso) return '—';const d=new Date(iso),n=new Date(),hm=`${pad(d.getHours())}:${pad(d.getMinutes())}`,day=x=>x.toDateString(),y=new Date(n);y.setDate(n.getDate()-1);return day(d)===day(n)?'hoy a las '+hm:day(d)===day(y)?'ayer a las '+hm:fdt(iso);}
-function curRows(G,cls){
+function curRows(G,cls,menu){
   const chip=(r,l,o)=>r?`<button class="btn stg${r.conf?' ok':''}${r.id===S.hid?' cur':''}" type="button" data-hopen="${esc(r.id)}">${l}<small>${r.id===S.hid?(r.conf?'✓ terminado · abierto':'abierto ahora'):r.conf?'✓ terminado':'en curso'}</small></button>`:o?`<button class="btn stg none" type="button" data-hstart="${esc(o.id)}:${l==='Carguío'?'carg':'perf'}">${l}<small>+ iniciar</small></button>`:`<span class="stg none">${l}<small>sin iniciar</small></span>`;
-  return G.map(g=>{const r0=g[0],pf=g.find(r=>hTipo(r)==='perf'),cg=g.find(r=>hTipo(r)==='carg');return `<div class="hrow ${cls||'hcur'}"><div><b>${esc(r0.frente||'Sin nombre')}</b><small>${r0.fecha?fd(r0.fecha):''}${r0.turno?' · Turno '+esc(r0.turno):''} · guardado ${when(r0.savedAt)}</small></div><div class="hbtns">${chip(pf,'Perforación',cg)}${chip(cg,'Carguío',pf)}</div></div>`;}).join('');
+  const acts=(r,l)=>r?`<p class="hdh">${l}${r.conf?' · ✓ terminado':' · en curso'}</p><button type="button" data-hact="ck:${esc(r.id)}"><i>📤</i>Enviar checklist</button><button type="button" data-hact="rep:${esc(r.id)}"><i>📄</i>Descargar informe</button>${AC.db?`<button type="button" data-hact="send:${esc(r.id)}"><i>☁️</i>Enviar al Archivo central</button>`:''}<button type="button" class="dng" data-hact="del:${esc(r.id)}"><i>🗑</i>Borrar del teléfono</button>`:'';
+  const dd=(pf,cg,n)=>menu?`<button type="button" class="hmbtn" data-hmenu aria-label="Opciones de ${esc(n)}" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="hdrop" role="menu">${acts(pf,'Perforación')}${acts(cg,'Carguío')}</div>`:'';
+  return G.map(g=>{const r0=g[0],pf=g.find(r=>hTipo(r)==='perf'),cg=g.find(r=>hTipo(r)==='carg');return `<div class="hrow ${cls||'hcur'}${menu?' hm':''}"><div><b>${esc(r0.frente||'Sin nombre')}</b><small>${r0.fecha?fd(r0.fecha):''}${r0.turno?' · Turno '+esc(r0.turno):''} · guardado ${when(r0.savedAt)}</small></div><div class="hbtns">${chip(pf,'Perforación',cg)}${chip(cg,'Carguío',pf)}</div>${dd(pf,cg,r0.frente||'esta postura')}</div>`;}).join('');
 }
 /* menú de inicio: elegir qué postura continuar */
 function doneGroups(){
@@ -2150,9 +2256,9 @@ function setupHelp(){$$('main section.card').forEach(sec=>{const h=sec.querySele
 document.addEventListener('click',e=>{const q=e.target.closest('.qbtn'); if(q){const sec=q.closest('section.card'); sec.classList.toggle('help'); q.classList.toggle('on',sec.classList.contains('help'));}});
 function renderHome(){
   const G=openGroups(), D=doneGroups();
-  setH($('#homeList'),G.length?curRows(G):'<p class="hint">No hay posturas en curso. Empieza un checklist nuevo.</p>');
+  setH($('#homeList'),G.length?curRows(G,'',1):'<p class="hint">No hay posturas en curso. Empieza un checklist nuevo.</p>');
   $('#homeForm').textContent='Formulario '+formTag()+' · '+fd(FORM.fecha);
-  setH($('#homeDone'),D.length?'<h3 class="hh">Terminados</h3><p class="hint" style="margin:0 0 6px">Toca uno para revisarlo o editarlo.</p><div class="hlist">'+curRows(D,'hdone')+'</div>':'');
+  setH($('#homeDone'),D.length?'<h3 class="hh">Terminados</h3><p class="hint" style="margin:0 0 6px">Toca uno para revisarlo o editarlo.</p><div class="hlist">'+curRows(D,'hdone',1)+'</div>':'');
   const cur=hasData(S); $('#homeClose').hidden=!cur; if(cur) $('#homeClose').textContent='Volver a '+(S.d.frente.trim()||'el checklist abierto');
 }
 function openHome(){
@@ -2165,13 +2271,26 @@ function openGroups(){
   const G=new Map(); for(const r of hRecs){const k=recPid(r)||r.id; if(!G.has(k)) G.set(k,[]); G.get(k).push(r);}
   return [...G.values()].filter(g=>g.some(r=>!r.conf)).map(g=>g.sort(byNew)).sort((a,b)=>byNew(a[0],b[0]));
 }
+/* lo que es de la postura (no de la etapa) se mantiene igual en perforación y carguío */
+function sharedSig(st){return JSON.stringify([st.ant,st.adj.topoAnt,st.geo,st.plan.lib,st.plan.holes.map(h=>[h.id,h.m||''])]);}
+async function syncStages(){
+  if(!hRecs||!S.pid) return;
+  for(const r of hRecs){
+    if(r.id===S.hid||recPid(r)!==S.pid||!r.state||hTipo(r)===S.tipo||r.conf||(r.state.conf&&r.state.conf.at)) continue; // un checklist terminado no se modifica
+    const o=r.state, before=sharedSig(normalize(o));
+    o.ant=JSON.parse(JSON.stringify(S.ant)); o.geo=JSON.parse(JSON.stringify(S.geo)); o.adj=o.adj||{}; o.adj.topoAnt=JSON.parse(JSON.stringify(S.adj.topoAnt));
+    if(o.plan&&o.plan.lib===S.plan.lib&&Array.isArray(o.plan.holes)){const M=new Map(S.plan.holes.map(h=>[h.id,h.m||''])); o.plan.holes.forEach(h=>{if(M.has(h.id)) h.m=M.get(h.id);});}
+    if(sharedSig(normalize(o))===before) continue;
+    r.savedAt=new Date().toISOString(); try{await idbReq('readwrite',q=>q.put(r));}catch(_){}
+  }
+}
 async function saveHistory(silent){
   try{
     if(!S.hid){S.hid=uid();persist();}
     const D=derived(S);
     const rec={id:S.hid,pid:S.pid,frente:S.d.frente.trim(),fecha:S.d.fecha,turno:S.d.turno,jefe:S.d.jefe.trim(),tipo:S.tipo,tot:D.tot,nc:S.c.nc,kg:D.kgTot,conf:!!S.conf.at,savedAt:new Date().toISOString(),state:JSON.parse(JSON.stringify(S))};
     await idbReq('readwrite',o=>o.put(rec));
-    if(hRecs){const i=hRecs.findIndex(x=>x.id===rec.id); if(i>=0) hRecs[i]=rec; else hRecs.push(rec); renderHistory();} else await loadHistory();
+    if(hRecs){const i=hRecs.findIndex(x=>x.id===rec.id); if(i>=0) hRecs[i]=rec; else hRecs.push(rec); await syncStages(); renderHistory();} else await loadHistory();
     if(!silent) toast('Guardado en Mis checklists.');
     return true;
   }catch(e){if(!silent) toast('No se pudo guardar en este teléfono (memoria llena o navegador sin permiso).');return false;}
@@ -2179,12 +2298,26 @@ async function saveHistory(silent){
 document.addEventListener('input',e=>{if(e.target.id==='hq') renderHistory();});
 document.addEventListener('change',async e=>{
   const m=e.target.closest&&e.target.closest('[data-hmore]'); if(!m) return;
-  const id=m.dataset.hmore, act=m.value, rec=hRecs&&hRecs.find(x=>x.id===id); m.value=''; if(!rec||!act) return;
+  const id=m.dataset.hmore, act=m.value; m.value=''; histAct(id,act);
+});
+async function histAct(id,act){
+  const rec=hRecs&&hRecs.find(x=>x.id===id); if(!rec||!act) return;
   if(act==='rep'){const st=normalize(rec.state);saveFile(repName(st),reportHTML(st),'text/html');}
   else if(act==='ck'){const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;sendChecklist(st);}
   else if(act==='send'){try{const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;const r=await putState(st,'Mis checklists');if(rec.id===S.hid){S.sent={key:r.key,at:new Date().toISOString(),h:stableHash(S)};persist();renderSendState();}toast(sendMsg(r));}catch(err){toast(sendErr(err));}}
-  else if(act==='del') toast(`¿Borrar "${rec.frente||'checklist'}" de este teléfono?`,{label:'Borrar',fn:async()=>{try{await idbReq('readwrite',x=>x.delete(id));await loadHistory();toast('Checklist borrado del teléfono.');}catch(_){toast('No se pudo borrar.');}}});
+  else if(act==='del') toast(`¿Borrar ${TNAME[hTipo(rec)]} de "${rec.frente||'checklist'}" de este teléfono?`,{label:'Borrar',fn:async()=>{try{await idbReq('readwrite',x=>x.delete(id));await loadHistory();toast('Checklist borrado del teléfono.');}catch(_){toast('No se pudo borrar.');}}});
+}
+function closeHMenus(except){$$('.hrow.mopen').forEach(r=>{if(r!==except){r.classList.remove('mopen');const b=r.querySelector('[data-hmenu]'); if(b) b.setAttribute('aria-expanded','false');}});}
+document.addEventListener('click',e=>{
+  const mb=e.target.closest('[data-hmenu]');
+  if(mb){const row=mb.closest('.hrow'), on=!row.classList.contains('mopen'); closeHMenus(row); row.classList.toggle('mopen',on); mb.setAttribute('aria-expanded',on?'true':'false');
+    if(on){const dm=row.querySelector('.hdrop'), H=$('#home'); requestAnimationFrame(()=>{const a=dm.getBoundingClientRect(), hb=H.getBoundingClientRect(); if(a.bottom>hb.bottom-8) H.scrollBy({top:a.bottom-hb.bottom+16,behavior:'smooth'});});}
+    return;}
+  const it=e.target.closest('[data-hact]');
+  if(it){const k=it.dataset.hact, i=k.indexOf(':'); closeHMenus(); histAct(k.slice(i+1),k.slice(0,i)); return;}
+  if(!e.target.closest('.hdrop')) closeHMenus();
 });
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.hrow.mopen')){closeHMenus();e.stopImmediatePropagation();}});
 document.addEventListener('click',async e=>{
   const st0=e.target.closest('[data-hstart]');
   if(st0){const [id,t]=st0.dataset.hstart.split(':'), rec=hRecs&&hRecs.find(x=>x.id===id); if(!rec) return; const fh=!!st0.closest('#home');
@@ -2533,7 +2666,7 @@ async function loadPhoto(file){
   try{const sc=Math.min(1,1280/Math.max(I.w,I.h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(I.w*sc));c.height=Math.max(1,Math.round(I.h*sc));c.getContext('2d').drawImage(I.src,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',0.72);c.width=c.height=0;if(!/^data:image\/jpeg;base64,./.test(d)) throw new Error('canvas');return d;}
   finally{I.done();}
 }
-function replaceState(st,msg){
+function replaceState(st,msg){STEP='datos';
   prevS=JSON.stringify(S); S=st; undo=[]; sel=null; pdfDoc=null; mode=defMode(); renderAll(); rememberNames();
   toast(msg,{label:'Deshacer',fn:()=>{S=normalize(JSON.parse(prevS));undo=[];sel=null;renderAll();toast('Se recuperó el borrador anterior.');}});
 }
@@ -2674,6 +2807,10 @@ const down=()=>saveFile(repName(S),reportHTML(S),'text/html'), share=()=>shareFi
 $('#bDown').onclick=down; $('#vDown').onclick=down; $('#bShare').onclick=share; $('#vShare').onclick=share;
 $('#vPrint').onclick=()=>{$('#printRoot').innerHTML=reportBody(S,stampNow());try{window.print();}catch(e){toast('Este navegador no permite imprimir desde aquí.');}};
 $('#bSendCk').onclick=()=>sendChecklist();
+document.addEventListener('click',e=>{const b=e.target.closest('#bUsePrev'); if(!b) return; const r=hRecs&&hRecs.find(x=>x.id===b.dataset.rec); if(!r) return; const x=normalize(r.state);
+  const prev=JSON.stringify([S.ant,S.adj.topoAnt]);
+  S.ant={dtm:x.res.dtm,sobre:x.res.sobre,sube:x.res.sube,des:x.res.des}; S.adj.topoAnt=JSON.parse(JSON.stringify(x.adj.topoRes||[]));
+  fillInputs(); renderAdj(); refresh(); toast('Se copiaron SOBRE, SUBE, desarrollo, DTM e informe de topografía del disparo anterior.',{label:'Deshacer',fn:()=>{const [a,t]=JSON.parse(prev);S.ant=a;S.adj.topoAnt=t;fillInputs();renderAdj();refresh();}});});
 $('#bBackup').onclick=async()=>{const F={}; for(const k in S.adj) for(const a of S.adj[k]){try{const b=await adjBlob(a); if(b) F[a.id]={name:a.name,data:await blobUrl(b)};}catch(_){}}
   saveFile(`respaldo_DMC_${slug(S.d.frente)}_${S.d.fecha||today()}.json`,JSON.stringify(Object.keys(F).length?Object.assign({},S,{_files:F}):S),'application/json');};
 $('#bNew').onclick=$('#bNew2').onclick=e=>{if(hRecs===null) confirmTap(e.currentTarget,newChecklist); else newChecklist();};
