@@ -739,6 +739,7 @@ body.lock{overflow:hidden}
     <button class="btn pri" type="button" id="bConfirm">Revisar y confirmar</button>
     <button class="btn" type="button" id="bView">Ver informe</button>
     <button class="btn" type="button" id="bDown">Descargar informe</button>
+    <button class="btn" type="button" id="bXls">Descargar Excel</button>
     <button class="btn noart" type="button" id="bShare" hidden>Compartir</button>
   </div>
 </section>
@@ -832,6 +833,7 @@ body.lock{overflow:hidden}
   <div class="vbar">
     <h2>Vista del informe</h2>
     <button class="btn pri" type="button" id="vDown">Descargar</button>
+    <button class="btn" type="button" id="vXls">Excel</button>
     <button class="btn noart" type="button" id="vShare" hidden>Compartir</button>
     <button class="btn noart" type="button" id="vPrint">Imprimir / PDF</button>
     <button class="btn" type="button" id="vClose">Cerrar</button>
@@ -859,7 +861,7 @@ body.lock{overflow:hidden}
     <svg class="tick" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><path d="M36 62l17 17 32-36"/></svg>
     <h2 id="doneT">¡Checklist completado!</h2>
     <p id="doneTxt"></p>
-    <div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn noart" type="button" data-act="share" id="doneShare" hidden>Compartir</button><button class="btn" type="button" data-act="ck">Enviar checklist</button><button class="btn" type="button" data-act="menu">Ir al menú</button><button class="btn" type="button" data-act="done">Listo</button></div>
+    <div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn" type="button" data-act="xls">Descargar Excel</button><button class="btn noart" type="button" data-act="share" id="doneShare" hidden>Compartir</button><button class="btn" type="button" data-act="ck">Enviar checklist</button><button class="btn" type="button" data-act="menu">Ir al menú</button><button class="btn" type="button" data-act="done">Listo</button></div>
   </div>
 </div>
 <datalist id="names"></datalist><datalist id="ubtList"></datalist><datalist id="ugtList"></datalist><datalist id="litoList"></datalist><datalist id="jumboList"></datalist><datalist id="modeloList"><option value="Sandvik DD311"><option value="Sandvik DD321"><option value="Sandvik DD421"><option value="Sandvik DD422i"><option value="Epiroc Boomer S1 D"><option value="Epiroc Boomer S2"><option value="Epiroc Boomer 282"><option value="Epiroc Boomer M2 C"></datalist>
@@ -1600,6 +1602,194 @@ async function sendChecklist(st){
   toast('Preparando el checklist…'); try{const h=await checklistFile(st); await shareFile(ckName(st),h,'text/html');}catch(e){toast('No se pudo preparar el archivo.');}
 }
 const repName=st=>`informe_DMC_${st.tipo==='perf'?'PERF':'CARG'}_${slug(st.d.frente)}_${st.d.fecha||today()}.html`;
+/* ---------- informe en Excel (.xlsx): una hoja, horizontal, ajustada a una página ---------- */
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const xlsName=st=>repName(st).replace(/\.html$/,'.xlsx');
+const XCRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function xCrc(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=XCRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function xZip(files){
+  const enc=new TextEncoder(), parts=[], cen=[], t=new Date(); let off=0;
+  const dT=(t.getHours()<<11)|(t.getMinutes()<<5)|(t.getSeconds()>>1), dD=((t.getFullYear()-1980)<<9)|((t.getMonth()+1)<<5)|t.getDate();
+  for(const f of files){
+    const nm=enc.encode(f.name), d=typeof f.data==='string'?enc.encode(f.data):f.data, crc=xCrc(d);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dT,true);h.setUint16(12,dD,true);
+    h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dT,true);c.setUint16(14,dD,true);
+    c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(new Uint8Array(c.buffer),nm); off+=30+nm.length+d.length;
+  }
+  const cs=cen.reduce((a,b)=>a+b.length,0), e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:XLSX_MIME});
+}
+const xEsc=s=>String(s??'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const xLines=(s,cpl)=>{let n=1,l=0; const re=/(\s*)(\S+)/g; let m; while((m=re.exec(s))){const sp=Math.max(1,m[1].length); let L=m[2].length; if(l&&l+sp+L<=cpl){l+=sp+L;continue;} if(l) n++; while(L>cpl){n++;L-=cpl;} l=L;} return n;};
+const xCol=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26;}return s;};
+function xLoad(src){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('imagen'));im.src=src;});}
+async function xRaster(src,maxW,type,up){
+  const im=await xLoad(src), w0=im.naturalWidth||im.width||1, h0=im.naturalHeight||im.height||1, sc=up?maxW/w0:Math.min(1,maxW/w0);
+  const c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w0*sc)); c.height=Math.max(1,Math.round(h0*sc));
+  const g=c.getContext('2d'); if(type!=='image/png'){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);} g.drawImage(im,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,type,0.86)); if(!b) throw new Error('imagen');
+  return {data:new Uint8Array(await b.arrayBuffer()),ext:type==='image/png'?'png':'jpeg',w:w0,h:h0};
+}
+async function reportXLSX(st){
+  const PF=st.tipo==='perf';
+  const doc=new DOMParser().parseFromString('<!DOCTYPE html><html><body>'+reportBody(st,stampNow())+'</body></html>','text/html'), R=doc.querySelector('.rep');
+  const T=el=>{if(!el) return ''; const c=el.cloneNode(true); c.querySelectorAll('br').forEach(b=>b.replaceWith('\n')); c.querySelectorAll('svg,style,script').forEach(x=>x.remove());
+    c.querySelectorAll('.mut>span,.cfoot>span').forEach(s=>{if(s.nextElementSibling) s.after('   ');});
+    return c.textContent.replace(/[ \t ]+/g,' ').replace(/ *\n */g,'\n').trim();};
+  /* estilos */
+  const FN=['<font><sz val="10"/><color rgb="FF1B1F23"/><name val="Arial"/><family val="2"/></font>'], FL=['<fill><patternFill patternType="none"/></fill>','<fill><patternFill patternType="gray125"/></fill>'],
+    BD=['<border><left/><right/><top/><bottom/><diagonal/></border>'], XF=['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'], XM={};
+  const idx=(a,x)=>{let i=a.indexOf(x); if(i<0){a.push(x);i=a.length-1;} return i;};
+  const sty=o=>{const k=JSON.stringify(o); if(XM[k]!=null) return XM[k];
+    const f=idx(FN,`<font>${o.b?'<b/>':''}${o.i?'<i/>':''}<sz val="${o.sz||10}"/><color rgb="FF${o.c||'1B1F23'}"/><name val="Arial"/><family val="2"/></font>`);
+    const fl=o.bg?idx(FL,`<fill><patternFill patternType="solid"><fgColor rgb="FF${o.bg}"/><bgColor indexed="64"/></patternFill></fill>`):0;
+    const sd=(n,v)=>v?`<${n} style="${v[0]}"><color rgb="FF${v[1]}"/></${n}>`:`<${n}/>`;
+    const bd=o.bd?idx(BD,`<border>${sd('left',o.bd.l)}${sd('right',o.bd.r)}${sd('top',o.bd.t)}${sd('bottom',o.bd.b)}<diagonal/></border>`):0;
+    XF.push(`<xf numFmtId="${o.nf||0}" fontId="${f}" fillId="${fl}" borderId="${bd}" xfId="0" applyFont="1"${o.nf?' applyNumberFormat="1"':''}${fl?' applyFill="1"':''}${bd?' applyBorder="1"':''} applyAlignment="1"><alignment horizontal="${o.h||'left'}" vertical="${o.v||'top'}"${o.nw?'':' wrapText="1"'}/></xf>`);
+    return XM[k]=XF.length-1;};
+  const LN=['thin','E2DED5'], BOX={l:['thin','1B1F23'],r:['thin','1B1F23'],t:['thin','1B1F23'],b:['thin','1B1F23']};
+  const ST={title:sty({b:1,sz:15,c:'111111',h:'center',v:'center'}),sub:sty({sz:9,c:'6B7280',h:'center',v:'center'}),
+    code:sty({b:1,sz:11,c:'111111',h:'center',v:'center',bd:{l:BOX.l,r:BOX.r,t:BOX.t}}),codeS:sty({sz:9,c:'6B7280',h:'center',v:'center',bd:{l:BOX.l,r:BOX.r,b:BOX.b}}),
+    frente:sty({b:1,sz:15,c:'111111',v:'center'}),bOk:sty({b:1,sz:10,c:'1D7F46',bg:'E3F4EA',h:'center',v:'center'}),bNo:sty({b:1,sz:10,c:'666666',bg:'EFEDE6',h:'center',v:'center'}),
+    ml:sty({b:1,sz:9,c:'555555',v:'center',bd:{b:LN}}),mv:sty({sz:10,v:'center',bd:{b:LN}}),stats:sty({b:1,sz:10.5,c:'111111',bg:'F4F2EC',v:'center'}),
+    h:sty({b:1,sz:10.5,c:'9A3D0C',v:'bottom',bd:{b:['medium','D9480F']}}),kl:sty({sz:9.5,c:'555555',bd:{b:LN}}),th:sty({b:1,sz:9,c:'6B7280',bd:{b:LN}}),
+    sub2:sty({b:1,sz:10,c:'7C2D12'}),li:sty({sz:10}),obs:sty({sz:10,bg:'F7F6F2',bd:{l:['thick','D9480F']}}),note:sty({i:1,sz:8.5,c:'6B7280'}),mut:sty({sz:9,c:'444444'}),p:sty({sz:10}),
+    cfOk:sty({b:1,sz:10,c:'14532D',bg:'F0FAF4',v:'center',bd:{l:['thin','1D7F46'],r:['thin','1D7F46'],t:['thin','1D7F46'],b:['thin','1D7F46']}}),
+    cf:sty({sz:10,c:'666666',v:'center',bd:{l:['dashed','CFCAC0'],r:['dashed','CFCAC0'],t:['dashed','CFCAC0'],b:['dashed','CFCAC0']}}),foot:sty({sz:8,c:'777777'})};
+  const vst=(x,tt)=>sty({sz:10,b:x.b||tt?1:0,c:x.c||'1B1F23',bg:tt?'F4F2EC':undefined,bd:{b:LN}});
+  const colOf=el=>{if(el.classList.contains('lo')) return 'B45309'; if(el.classList.contains('hi')) return 'D9480F';
+    const m=/color:\s*#([0-9a-f]{6})/i.exec(el.getAttribute('style')||''); if(m) return m[1].toUpperCase();
+    if(el.querySelector('.no')) return 'C4262E'; if(el.querySelector('.si')) return '1D7F46'; return null;};
+  const bold=el=>{const b=el.querySelector('b'); return !!b&&T(b)===T(el);};
+  const rowsOf=sec=>{const out=[{k:'h',t:T(sec.querySelector('h2'))}];
+    const walk=el=>{for(const ch of el.children){const tg=ch.tagName.toUpperCase();
+      if(tg==='H2'||tg==='STYLE'||tg==='SVG') continue;
+      if(tg==='TABLE'){for(const tr of ch.querySelectorAll('tr')){const cs=[...tr.children]; if(!cs.length) continue; const hd=tr.parentElement.tagName.toUpperCase()==='THEAD', tt=tr.classList.contains('tt');
+        out.push({k:hd?'th':(cs.length===2&&cs[0].tagName.toUpperCase()==='TH'?'kv':'tr'),tt,cells:cs.map(td=>({t:T(td),c:colOf(td),b:tt||bold(td)}))});} continue;}
+      if(ch.classList.contains('al')){out.push({k:'sub',t:T(ch.querySelector('strong'))||'Observaciones'}); ch.querySelectorAll('li').forEach(li=>out.push({k:'li',t:'• '+T(li)})); continue;}
+      if(ch.classList.contains('obs')){out.push({k:'obs',t:T(ch)}); continue;}
+      if(ch.classList.contains('lg')){out.push({k:'note',t:[...ch.children].map(T).filter(Boolean).join('   ·   ')}); continue;}
+      if(ch.querySelector('table')){walk(ch); continue;}
+      const t=T(ch); if(t) out.push({k:ch.classList.contains('nt')?'note':ch.classList.contains('mut')?'mut':'p',t});}};
+    walk(sec); return out;};
+  /* contenido */
+  const secs=[...R.querySelectorAll('section')], planS=R.querySelector('section.plan');
+  const isPh=s=>/Evidencia fotogr/i.test(T(s.querySelector('h2'))), isCom=s=>/^Comentarios$/i.test(T(s.querySelector('h2')));
+  const body=secs.filter(s=>s!==planS&&!s.classList.contains('cf')&&!isPh(s)&&!isCom(s)&&s.querySelector('h2')).map(rowsOf);
+  const planRows=planS?rowsOf(planS):[], com=secs.find(isCom), comRows=com?rowsOf(com):[];
+  const h1=R.querySelector('h1'), bdg=h1&&h1.querySelector('.badge'), bt=T(bdg), frente=T(h1).replace(bt,'').trim()||'—';
+  const MT=[...R.querySelectorAll('.meta>span')].map(s=>{const b=T(s.querySelector('b')); return [b.replace(/:$/,''),T(s).slice(b.length).trim()];});
+  const SS=[...R.querySelectorAll('.stats>span')].map(T).filter(Boolean).join('     |     ');
+  const cfS=R.querySelector('section.cf'), ft=T(R.querySelector('.foot'));
+  /* imágenes (una sola vez) */
+  const LG=[...document.querySelectorAll('.logos img')].map(i=>i.getAttribute('src')), LIM=[];
+  for(const src of LG.slice(0,2)){try{LIM.push(await xRaster(src,420,'image/png'));}catch(_){LIM.push(null);}}
+  let pim=null; try{const P=planSVG(st,{k:1.15,bg:'#ffffff',ink:'#1b1f23',red:'#c4262e',acc:'#d9480f',grid:'#efece6'}); pim=await xRaster('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(P.svg),1300,st.plan.src==='imagen'?'image/jpeg':'image/png',true);}catch(_){}
+  const FT=photosOf(st).filter(p=>p[2]||st.fotos[p[0]]), FIM={};
+  if(FT.some(p=>st.fotos[p[0]])) for(const [k] of FT) if(st.fotos[k]){try{FIM[k]=await xRaster(st.fotos[k],700,'image/jpeg');}catch(_){FIM[k]=null;}}
+  /* armado de la hoja con NP paneles de 4 columnas; el cuerpo usa filas finas (U pt) y celdas combinadas en alto */
+  const PW=[19,8.5,8.5,8.5], U=5, px=w=>Math.floor(w*7+5), PPX=PW.reduce((a,w)=>a+px(w),0);
+  const layout=NP=>{
+    const W=[]; for(let p=0;p<NP;p++){if(p) W.push(1.6); W.push(...PW);}
+    const NC=W.length, LC=NC-1, CPX=W.map(px), pc=p=>p*5, cells={}, merges=[], rowH={}, imgs=[];
+    const area=(r1,c1,r2,c2,t,s)=>{for(let i=r1;i<=r2;i++) for(let j=c1;j<=c2;j++) (cells[i]=cells[i]||{})[j]={t:i===r1&&j===c1?t:null,s}; if(r2>r1||c2>c1) merges.push(`${xCol(c1)}${r1}:${xCol(c2)}${r2}`);};
+    const put=(r,c,t,s,c2)=>area(r,c,r,c2??c,t,s);
+    const hNeed=(t,c,c2,sz,pad=3)=>{const wpx=CPX.slice(c,c2+1).reduce((a,b)=>a+b,0)-8, cpl=Math.max(3,Math.floor(wpx/(sz*0.58))); let n=0; for(const s of String(t??'').split('\n')) n+=xLines(s,cpl); return n*sz*1.24+pad;};
+    const setH=(r,h)=>{rowH[r]=Math.max(rowH[r]||0,h);};
+    const colX=c=>CPX.slice(0,c).reduce((a,b)=>a+b,0);
+    const addImg=(im,r,x,yOff,w,h,name)=>{let c=0; while(c<LC&&x>=CPX[c]){x-=CPX[c];c++;} imgs.push({...im,r,c,x:Math.round(x),y:Math.round(yOff),w:Math.round(w),h:Math.round(h),name});};
+    const specs=(d,c0,c1)=>{const L=[]; let min=15;
+      if(d.k==='h'){L.push([c0,c1,d.t,ST.h,10.5,6]);min=20;}
+      else if(d.k==='kv'){L.push([c0,c0,d.cells[0].t,ST.kl,9.5]);L.push([c0+1,c1,d.cells[1].t,vst(d.cells[1],d.tt),10]);}
+      else if(d.k==='th'||d.k==='tr'){const n=d.cells.length, sp=n===1?[[c0,c1]]:n===2?[[c0,c0],[c0+1,c1]]:n===3?[[c0,c0],[c0+1,c0+1],[c0+2,c1]]:[[c0,c0],[c0+1,c0+1],[c0+2,c0+2],[c0+3,c1]];
+        sp.forEach(([a,b],i)=>{const x=d.cells[i], t=i===3&&n>4?d.cells.slice(3).map(y=>y.t).join(' · '):x.t; L.push([a,b,t,d.k==='th'?ST.th:vst(x,d.tt),d.k==='th'?9:10]);});}
+      else L.push([c0,c1,d.t,{sub:ST.sub2,li:ST.li,obs:ST.obs,note:ST.note,mut:ST.mut}[d.k]||ST.p,d.k==='note'?8.5:d.k==='mut'?9:10,d.k==='obs'?6:d.k==='note'?13:3]);
+      return {L,H:Math.max(min,...L.map(x=>hNeed(x[2],x[0],x[1],x[4],x[5])))};};
+    const rowAt=(d,r,c0,c1)=>{const {L,H}=specs(d,c0,c1); L.forEach(([a,b,t,s])=>put(r,a,t,s,b)); setH(r,H);};          /* fila normal (ancho completo) */
+    const microAt=(d,r,c0,c1)=>{const {L,H}=specs(d,c0,c1), k=Math.max(1,Math.ceil(H/U)); L.forEach(([a,b,t,s])=>area(r,a,r+k-1,b,t,s)); return k;}; /* filas finas */
+    const kOf=d=>Math.max(1,Math.ceil(specs(d,0,3).H/U));
+    /* encabezado */
+    [1,2,3].forEach(i=>setH(i,17)); const cp=pc(NP-1);
+    if(LIM[0]){const im=LIM[0], w=Math.min(CPX[0]-8,46*im.w/im.h); addImg(im,1,4,10,w,w*im.h/im.w,'DMC Mining Services');}
+    if(LIM[1]){const im=LIM[1], h=46, w=h*im.w/im.h, x0=colX(cp+1), wa=colX(NC)-x0; addImg(im,1,x0+(wa-w)/2,10,w,h,'BlastMine');}
+    area(1,1,2,cp-1,`Checklist de ${PF?'perforación':'carguío'} de frente`,ST.title); area(3,1,3,cp-1,'Registro de inspección · Perforación y tronadura',ST.sub);
+    area(1,cp,2,cp,FORM.code,ST.code); put(3,cp,`Rev. ${FORM.rev} · ${fd(FORM.fecha)}`,ST.codeS);
+    setH(4,6); let r=5;
+    put(r,0,frente,ST.frente,cp-2); put(r,cp,bt,bdg&&bdg.classList.contains('ok')?ST.bOk:ST.bNo,LC); setH(r,24); r++;
+    for(let i=0;i<MT.length;i+=NP){MT.slice(i,i+NP).forEach(([l,v],j)=>{const c=pc(j); put(r,c,l,ST.ml); put(r,c+1,v||'—',ST.mv,c+3); setH(r,Math.max(hNeed(l,c,c,9),hNeed(v,c+1,c+3,10)));}); r++;}
+    if(SS){setH(r,5);r++; put(r,0,SS,ST.stats,LC); setH(r,Math.max(22,hNeed(SS,0,LC,10.5,8))); r++;}
+    setH(r,7); r++;
+    /* cuerpo */
+    let pw=PPX-6, ph=pim?pw*pim.h/pim.w:0; if(ph>430){pw=pw*430/ph;ph=430;}
+    const kImg=pim?Math.ceil((ph*0.75+6)/U):0, pRows=planRows.slice(1), GAP=2;
+    const planK=planS?kOf(planRows[0])+kImg+pRows.reduce((a,d)=>a+kOf(d),0):0;
+    const ks=body.map(L=>L.reduce((a,d)=>a+kOf(d),0)+GAP);
+    let best=null; const n=ks.length;
+    const rec=(p,i,cuts,mx)=>{if(best&&mx>=best.m) return; if(p===NP-1){const v=ks.slice(i).reduce((a,b)=>a+b,0)+(p===0?planK:0); const m=Math.max(mx,v); if(!best||m<best.m) best={m,cuts:[...cuts,i,n]}; return;}
+      let acc=p===0?planK+(planK&&i<n?GAP:0):0; for(let j=i;j<=n;j++){rec(p+1,j,[...cuts,i],Math.max(mx,acc)); if(j<n) acc+=ks[j];}};
+    rec(0,0,[],0); const cuts=best.cuts;
+    const rb=r; let maxY=0;
+    for(let p=0;p<NP;p++){let y=0; const c0=pc(p);
+      if(p===0&&planS){y+=microAt(planRows[0],rb+y,c0,c0+3); if(pim){addImg(pim,rb+y,colX(c0)+(PPX-pw)/2,4,pw,ph,'Plano 2D'); y+=kImg;} pRows.forEach(d=>{y+=microAt(d,rb+y,c0,c0+3);}); y+=GAP;}
+      body.slice(cuts[p],cuts[p+1]).forEach(L=>{L.forEach(d=>{y+=microAt(d,rb+y,c0,c0+3);}); y+=GAP;});
+      maxY=Math.max(maxY,y);}
+    for(let i=0;i<maxY;i++) rowH[rb+i]=U; r=rb+maxY;
+    /* comentarios y observaciones, ancho completo */
+    if(comRows.length){comRows.forEach(d=>{rowAt(d,r,0,LC);r++;});}
+    /* fotos: dos por panel */
+    if(Object.keys(FIM).length){setH(r,8);r++; rowAt({k:'h',t:'Evidencia fotográfica'},r,0,LC); r++;
+      const SL=[];for(let p=0;p<NP;p++){SL.push([pc(p),pc(p)]);SL.push([pc(p)+1,pc(p)+3]);}
+      for(let i=0;i<FT.length;i+=SL.length){const G=FT.slice(i,i+SL.length), BH=104, nr=Math.ceil((BH*0.75+5)/15);
+        G.forEach(([k,l],j)=>{const [a,b]=SL[j]; put(r,a,l.replace(' (opcional)',''),ST.sub2,b); setH(r,hNeed(l,a,b,11.5));}); r++;
+        G.forEach(([k,l],j)=>{const [a,b]=SL[j], sw=colX(b+1)-colX(a), im=FIM[k]; if(!im){put(r,a,st.fotos[k]?'No se pudo incluir la fotografía':'Sin fotografía registrada',ST.note,b);return;}
+          let w=Math.min(sw-10,180), h=w*im.h/im.w; if(h>BH){w=w*BH/h;h=BH;} addImg(im,r,colX(a)+(sw-w)/2,3,w,h,l);});
+        for(let q=0;q<nr;q++) setH(r+q,15); r+=nr;}}
+    /* confirmación y pie */
+    if(cfS){setH(r,8);r++; put(r,0,T(cfS),cfS.classList.contains('ok')?ST.cfOk:ST.cf,LC); setH(r,22); r++;}
+    if(ft){put(r,0,ft,ST.foot,LC); setH(r,hNeed(ft,0,LC,8)); r++;}
+    const last=r-1; let Hpt=0; for(let i=1;i<=last;i++) Hpt+=rowH[i]||15;
+    const Wpt=CPX.reduce((a,b)=>a+b,0)*0.75;
+    return {W,LC,cells,merges,rowH,imgs,last,scale:Math.min(805/Wpt,537/Hpt)};
+  };
+  const LS=[4,5].map(layout), Lb=LS[1].scale>LS[0].scale*1.04?LS[1]:LS[0];
+  const {W,LC,cells,merges,rowH,imgs,last}=Lb;
+  /* ---- XML ---- */
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS='http://schemas.openxmlformats.org', RNS=NS+'/officeDocument/2006/relationships';
+  let sd=''; for(let i=1;i<=last;i++){const row=cells[i]||{}, h=Math.round((rowH[i]||15)*4)/4; sd+=`<row r="${i}" ht="${h}" customHeight="1">`;
+    for(const j of Object.keys(row).map(Number).sort((a,b)=>a-b)){const c=row[j], ref=xCol(j)+i; sd+=c.t==null||c.t===''?`<c r="${ref}" s="${c.s}"/>`:`<c r="${ref}" s="${c.s}" t="inlineStr"><is><t xml:space="preserve">${xEsc(c.t)}</t></is></c>`;}
+    sd+='</row>';}
+  const ttl=`${FORM.code} Rev. ${FORM.rev} · Checklist de ${PF?'perforación':'carguío'} · ${st.d.frente||''}`.replace(/&/g,'y');
+  const sheet=X+`<worksheet xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${RNS}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><dimension ref="A1:${xCol(LC)}${last}"/><sheetViews><sheetView workbookViewId="0" showGridLines="0" zoomScale="90" zoomScaleNormal="90"/></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData>${merges.length?`<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join('')}</mergeCells>`:''}<printOptions horizontalCentered="1"/><pageMargins left="0.25" right="0.25" top="0.35" bottom="0.45" header="0.15" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="1"/><headerFooter><oddFooter>${xEsc('&L&8'+ttl+'&R&8Página &P de &N')}</oddFooter></headerFooter>${imgs.length?'<drawing r:id="rId1"/>':''}</worksheet>`;
+  const E=9525, files=[];
+  const dr=X+`<xdr:wsDr xmlns:xdr="${NS}/drawingml/2006/spreadsheetDrawing" xmlns:a="${NS}/drawingml/2006/main" xmlns:r="${RNS}">${imgs.map((m,i)=>`<xdr:oneCellAnchor><xdr:from><xdr:col>${m.c}</xdr:col><xdr:colOff>${m.x*E}</xdr:colOff><xdr:row>${m.r-1}</xdr:row><xdr:rowOff>${m.y*E}</xdr:rowOff></xdr:from><xdr:ext cx="${m.w*E}" cy="${m.h*E}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i+2}" name="Imagen ${i+1}" descr="${xEsc(m.name)}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${i+1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${m.w*E}" cy="${m.h*E}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`).join('')}</xdr:wsDr>`;
+  const rel=L=>X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${L.map(([id,t,tg])=>`<Relationship Id="${id}" Type="${t}" Target="${tg}"/>`).join('')}</Relationships>`;
+  const now=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+  files.push({name:'[Content_Types].xml',data:X+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${imgs.length?'<Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>':''}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`});
+  files.push({name:'_rels/.rels',data:rel([['rId1',RNS+'/officeDocument','xl/workbook.xml'],['rId2','http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties','docProps/core.xml']])});
+  files.push({name:'docProps/core.xml',data:X+`<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xEsc('Informe DMC - '+(st.d.frente||''))}</dc:title><dc:creator>Checklist DMC ${xEsc(formTag())}</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created></cp:coreProperties>`});
+  files.push({name:'xl/workbook.xml',data:X+`<workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${RNS}"><bookViews><workbookView/></bookViews><sheets><sheet name="Informe" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm.Print_Area" localSheetId="0">Informe!$A$1:$${xCol(LC)}$${last}</definedName></definedNames></workbook>`});
+  files.push({name:'xl/_rels/workbook.xml.rels',data:rel([['rId1',RNS+'/worksheet','worksheets/sheet1.xml'],['rId2',RNS+'/styles','styles.xml']])});
+  files.push({name:'xl/styles.xml',data:X+`<styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="${FN.length}">${FN.join('')}</fonts><fills count="${FL.length}">${FL.join('')}</fills><borders count="${BD.length}">${BD.join('')}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${XF.length}">${XF.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`});
+  files.push({name:'xl/worksheets/sheet1.xml',data:sheet});
+  if(imgs.length){
+    files.push({name:'xl/worksheets/_rels/sheet1.xml.rels',data:rel([['rId1',RNS+'/drawing','../drawings/drawing1.xml']])});
+    files.push({name:'xl/drawings/drawing1.xml',data:dr});
+    files.push({name:'xl/drawings/_rels/drawing1.xml.rels',data:rel(imgs.map((m,i)=>['rId'+(i+1),RNS+'/image',`../media/image${i+1}.${m.ext}`]))});
+    imgs.forEach((m,i)=>files.push({name:`xl/media/image${i+1}.${m.ext}`,data:m.data}));
+  }
+  return xZip(files);
+}
+async function downXls(st){
+  st=st||S; if(!hasData(st)){toast('Este checklist todavía está vacío.');return;}
+  toast('Preparando el Excel…');
+  try{const b=await reportXLSX(st); await saveFile(xlsName(st),b,XLSX_MIME);}catch(e){console.error(e);toast('No se pudo generar el Excel.');}
+}
 
 /* ---------- guardar / compartir ---------- */
 const dlCap=(window.claude&&typeof window.claude.use==='function')?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
@@ -1904,7 +2094,7 @@ function renderConfirm(AL){
   $('#barView').textContent=ok?'✓ Ver informe':'Ver y confirmar';
   $('#cfSub').textContent=ok?' · Confirmado ✓':'';
   const share=canShareFiles()?'':' hidden';
-  $('#confirmBox').innerHTML=ok?`<h2>✓ Checklist confirmado</h2><p class="lead">Confirmado por <b>${esc(c.by)}</b> el ${fdt(c.at)}. Si cambias algún dato, tendrás que confirmarlo de nuevo.</p><div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn noart" type="button" data-act="share"${share}>Compartir</button></div>`
+  $('#confirmBox').innerHTML=ok?`<h2>✓ Checklist confirmado</h2><p class="lead">Confirmado por <b>${esc(c.by)}</b> el ${fdt(c.at)}. Si cambias algún dato, tendrás que confirmarlo de nuevo.</p><div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn" type="button" data-act="xls">Descargar Excel</button><button class="btn noart" type="button" data-act="share"${share}>Compartir</button></div>`
     :`<h2>Confirmar checklist</h2><p class="lead">Revisa el informe completo. Al confirmar queda registrado quién lo aprobó y cuándo.</p>${errs.length?`<ul class="alerts">${errs.map(a=>`<li class="err"><i></i><span>${esc(a.msg)}</span></li>`).join('')}</ul>`:nw?`<p class="hint">Quedan ${nw} ${pl(nw,'observación','observaciones')} sin resolver: quedarán anotados en el informe.</p>`:''}<label class="f"><span>Confirmado por</span><input type="text" id="cf-by" list="names" autocomplete="off" value="${esc(c.by||S.d.jefe)}"></label><label class="chk"><input type="checkbox" id="cf-ok">Confirmo que los datos de este informe son correctos.</label><button class="btn pri big" type="button" id="cfBtn" disabled>${errs.length?'Completa lo obligatorio para confirmar':'Aceptar y confirmar'}</button>`;
 }
 function cfCheck(){const b=$('#cfBtn');if(b) b.disabled=!!cfErrs||!($('#cf-ok')&&$('#cf-ok').checked)||!($('#cf-by')&&$('#cf-by').value.trim());}
@@ -2159,7 +2349,7 @@ function renderHistory(){
   renderStageInfo();
   if(!hRecs.length){el.innerHTML='<p class="hint">Todavía no hay checklists guardados. Se guardan solos mientras los llenas.</p>';return;}
   if(!list.length){el.innerHTML=`<p class="hint">No hay checklists que coincidan con "${esc($('#hq').value)}".</p>`;return;}
-  el.innerHTML=`<p class="hint" style="margin:0">${list.length} de ${hRecs.length} ${pl(hRecs.length,'checklist','checklists')}</p>`+list.slice(0,60).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[hTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Terminado</span>':'<span class="pill">En curso</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} pozos${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-hopen="${esc(r.id)}">Abrir</button><select data-hmore="${esc(r.id)}" aria-label="Más acciones"><option value="">Más ▾</option><option value="ck">Enviar checklist</option><option value="rep">Descargar informe</option>${AC.db?'<option value="send">Enviar al Archivo central</option>':''}<option value="del">Borrar del teléfono</option></select></div></div>`).join('');
+  el.innerHTML=`<p class="hint" style="margin:0">${list.length} de ${hRecs.length} ${pl(hRecs.length,'checklist','checklists')}</p>`+list.slice(0,60).map(r=>`<div class="hrow"><div><b>${esc(r.frente||'Sin nombre')}</b><span class="pill t">${TIPOS[hTipo(r)]}</span>${r.conf?'<span class="pill ok">✓ Terminado</span>':'<span class="pill">En curso</span>'}<small>${fd(r.fecha)}${r.turno?' · Turno '+esc(r.turno):''}${r.jefe?' · '+esc(r.jefe):''} · ${r.tot} pozos${r.kg!=null?' · '+fmt(r.kg,1)+' kg':''}</small></div><div class="hbtns"><button class="btn" type="button" data-hopen="${esc(r.id)}">Abrir</button><select data-hmore="${esc(r.id)}" aria-label="Más acciones"><option value="">Más ▾</option><option value="ck">Enviar checklist</option><option value="rep">Descargar informe</option><option value="xls">Descargar informe Excel</option>${AC.db?'<option value="send">Enviar al Archivo central</option>':''}<option value="del">Borrar del teléfono</option></select></div></div>`).join('');
 }
 const hTipo=r=>r.tipo||(r.state&&r.state.tipo)||'carg';
 const acTipo=r=>r._t||(r._t=(()=>{try{return JSON.parse(r.estado).tipo||'carg';}catch(e){return 'carg';}})());
@@ -2195,7 +2385,7 @@ const recPid=r=>r.pid||(r.state&&r.state.pid)||'';
 const byNew=(a,b)=>(b.savedAt||'').localeCompare(a.savedAt||'');
 const TNAME={perf:'perforación',carg:'carguío'};
 /* código del formulario: la revisión sube en cada cambio publicado de la app */
-const FORM={code:'DET-CH-PYT-001',rev:4,fecha:'2026-12-12',log:[[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
+const FORM={code:'DET-CH-PYT-001',rev:7,fecha:'2026-12-13',log:[[7,'2026-12-13','El Excel vuelve a ser una sola hoja (informe de una página).'],[6,'2026-12-12','Excel con hojas "Datos" (un dato por fila, siempre en la misma celda, para referenciarlo desde otro informe) y "Fila" (mismas columnas del CSV).'],[5,'2026-12-12','Informe en Excel: una hoja horizontal ajustada a una página, con plano, tablas, comentarios y fotos.'],[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
 const formTag=()=>`${FORM.code} Rev. ${FORM.rev}`;
 let autoT=null;
 function autoHist(now){clearTimeout(autoT); if(hRecs===null||!hasData(S)||S.hid==='demo') return Promise.resolve(false); if(now) return saveHistory(true); autoT=setTimeout(()=>saveHistory(true),1500); return Promise.resolve(true);}
@@ -2246,7 +2436,7 @@ function renderStageInfo(){
 function when(iso){if(!iso) return '—';const d=new Date(iso),n=new Date(),hm=`${pad(d.getHours())}:${pad(d.getMinutes())}`,day=x=>x.toDateString(),y=new Date(n);y.setDate(n.getDate()-1);return day(d)===day(n)?'hoy a las '+hm:day(d)===day(y)?'ayer a las '+hm:fdt(iso);}
 function curRows(G,cls,menu){
   const chip=(r,l,o)=>r?`<button class="btn stg${r.conf?' ok':''}${r.id===S.hid?' cur':''}" type="button" data-hopen="${esc(r.id)}">${l}<small>${r.id===S.hid?(r.conf?'✓ terminado · abierto':'abierto ahora'):r.conf?'✓ terminado':'en curso'}</small></button>`:o?`<button class="btn stg none" type="button" data-hstart="${esc(o.id)}:${l==='Carguío'?'carg':'perf'}">${l}<small>+ iniciar</small></button>`:`<span class="stg none">${l}<small>sin iniciar</small></span>`;
-  const acts=(r,l)=>r?`<p class="hdh">${l}${r.conf?' · ✓ terminado':' · en curso'}</p><button type="button" data-hact="ck:${esc(r.id)}"><i>📤</i>Enviar checklist</button><button type="button" data-hact="rep:${esc(r.id)}"><i>📄</i>Descargar informe</button>${AC.db?`<button type="button" data-hact="send:${esc(r.id)}"><i>☁️</i>Enviar al Archivo central</button>`:''}<button type="button" class="dng" data-hact="del:${esc(r.id)}"><i>🗑</i>Borrar del teléfono</button>`:'';
+  const acts=(r,l)=>r?`<p class="hdh">${l}${r.conf?' · ✓ terminado':' · en curso'}</p><button type="button" data-hact="ck:${esc(r.id)}"><i>📤</i>Enviar checklist</button><button type="button" data-hact="rep:${esc(r.id)}"><i>📄</i>Descargar informe</button><button type="button" data-hact="xls:${esc(r.id)}"><i>📊</i>Descargar informe Excel</button>${AC.db?`<button type="button" data-hact="send:${esc(r.id)}"><i>☁️</i>Enviar al Archivo central</button>`:''}<button type="button" class="dng" data-hact="del:${esc(r.id)}"><i>🗑</i>Borrar del teléfono</button>`:'';
   const dd=(pf,cg,n)=>menu?`<button type="button" class="hmbtn" data-hmenu aria-label="Opciones de ${esc(n)}" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="hdrop" role="menu">${acts(pf,'Perforación')}${acts(cg,'Carguío')}</div>`:'';
   return G.map(g=>{const r0=g[0],pf=g.find(r=>hTipo(r)==='perf'),cg=g.find(r=>hTipo(r)==='carg');return `<div class="hrow ${cls||'hcur'}${menu?' hm':''}"><div><b>${esc(r0.frente||'Sin nombre')}</b><small>${r0.fecha?fd(r0.fecha):''}${r0.turno?' · Turno '+esc(r0.turno):''} · guardado ${when(r0.savedAt)}</small></div><div class="hbtns">${chip(pf,'Perforación',cg)}${chip(cg,'Carguío',pf)}</div>${dd(pf,cg,r0.frente||'esta postura')}</div>`;}).join('');
 }
@@ -2314,6 +2504,7 @@ document.addEventListener('change',async e=>{
 });
 async function histAct(id,act){
   const rec=hRecs&&hRecs.find(x=>x.id===id); if(!rec||!act) return;
+  if(act==='xls'){downXls(normalize(rec.state));return;}
   if(act==='rep'){const st=normalize(rec.state);saveFile(repName(st),reportHTML(st),'text/html');}
   else if(act==='ck'){const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;sendChecklist(st);}
   else if(act==='send'){try{const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;const r=await putState(st,'Mis checklists');if(rec.id===S.hid){S.sent={key:r.key,at:new Date().toISOString(),h:stableHash(S)};persist();renderSendState();}toast(sendMsg(r));}catch(err){toast(sendErr(err));}}
@@ -2809,14 +3000,14 @@ document.addEventListener('click',async e=>{
     return;
   }
   const a=e.target.closest('[data-act]'); if(!a) return;
-  if(a.dataset.act==='down') down(); else if(a.dataset.act==='share') share(); else if(a.dataset.act==='send') sendCurrent(false);
+  if(a.dataset.act==='down') down(); else if(a.dataset.act==='xls') downXls(S); else if(a.dataset.act==='share') share(); else if(a.dataset.act==='send') sendCurrent(false);
   else if(a.dataset.act==='done'){$('#done').hidden=true;$('#viewer').hidden=true;document.body.classList.remove('lock');}
   else if(a.dataset.act==='ck'){sendChecklist();}
   else if(a.dataset.act==='menu'){$('#done').hidden=true;$('#viewer').hidden=true;document.body.classList.remove('lock');openHome();}
 });
 $('#vClose').onclick=()=>{$('#viewer').hidden=true;document.body.classList.remove('lock');};
 const down=()=>saveFile(repName(S),reportHTML(S),'text/html'), share=()=>shareFile(repName(S),reportHTML(S),'text/html');
-$('#bDown').onclick=down; $('#vDown').onclick=down; $('#bShare').onclick=share; $('#vShare').onclick=share;
+$('#bDown').onclick=down; $('#vDown').onclick=down; $('#bXls').onclick=()=>downXls(S); $('#vXls').onclick=()=>downXls(S); $('#bShare').onclick=share; $('#vShare').onclick=share;
 $('#vPrint').onclick=()=>{$('#printRoot').innerHTML=reportBody(S,stampNow());try{window.print();}catch(e){toast('Este navegador no permite imprimir desde aquí.');}};
 $('#bSendCk').onclick=()=>sendChecklist();
 document.addEventListener('click',e=>{const b=e.target.closest('#bUsePrev'); if(!b) return; const r=hRecs&&hRecs.find(x=>x.id===b.dataset.rec); if(!r) return; const x=normalize(r.state);
@@ -2863,7 +3054,7 @@ if(window.claude&&window.claude.hot&&window.claude.hot.ready) window.claude.hot.
 </script>
 <script>
 {
-  const BUILD='chk-dmc-13a45628';
+  const BUILD='chk-dmc-45da93f2';
   /* actualizaciones: el service worker baja la versión nueva en segundo plano; se avisa "descargando" y luego "lista" */
   if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)) addEventListener('load',async()=>{
     const sw=navigator.serviceWorker, had=!!sw.controller, U=(s,o)=>{try{window.chkUpd&&window.chkUpd(s,o);}catch(e){}}; let shown=false, down=false;
