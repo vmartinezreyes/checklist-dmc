@@ -498,6 +498,7 @@ body.lock{overflow:hidden}
     <label class="f wide"><span>DTM (código de la tronadura)</span><input type="text" id="f-dtm" data-k="ant.dtm" placeholder="N° DTM" maxlength="30" autocomplete="off"></label>
     <label class="f"><span>SOBRE (%)</span><input type="text" inputmode="decimal" id="f-sobre" data-k="ant.sobre" placeholder="Sobreexcav."></label>
     <label class="f"><span>SUBE (%)</span><input type="text" inputmode="decimal" id="f-sube" data-k="ant.sube" placeholder="Subexcav."></label>
+    <label class="f"><span>SUBE Piso (%)</span><input type="text" inputmode="decimal" id="f-pis" data-k="ant.pis" placeholder="Subexc. piso"></label>
     <label class="f w2"><span>Desarrollo horizontal (m)</span><input type="text" inputmode="decimal" id="f-desh" data-k="ant.des" placeholder="Ej: 2,4"></label>
   </div>
   <div class="derived" id="antPrev"></div>
@@ -577,7 +578,7 @@ body.lock{overflow:hidden}
     <div class="crow"><select id="tacoGrp" aria-label="Grupo de pozos"><option value="contorno">Contorno (corona y cajas)</option><option value="corona">Corona</option><option value="cajas">Cajas</option><option value="aux">Auxiliares</option><option value="zap">Zapateras</option><option value="zap2" data-z2>Doble zapatera</option><option value="rainura">Rainura</option><option value="todos">Todos los pozos</option></select><button class="btn sm" type="button" id="bTacoGrp">Marcar grupo</button><button class="btn sm danger" type="button" id="bTacoNone">Quitar todos</button></div>
   </div>
   <div class="cargactl" id="cargaCtl" hidden>
-    <div class="crow"><b>Explosivo</b><div class="seg"><button type="button" data-exp="pdbg"><i class="dot" style="background:#f97316"></i>Emulsión PDBG</button><button type="button" data-exp="enc"><i class="dot" style="background:#a855f7"></i>Encartuchado</button></div></div>
+    <div class="crow"><b>Explosivo</b><div class="seg"><button type="button" data-exp="pdbg"><i class="dot" style="background:#2563eb"></i>Emulsión PDBG</button><button type="button" data-exp="enc"><i class="dot" style="background:#d946ef"></i>Encartuchado</button><button type="button" data-exp="fam"><i class="dot" style="background:#f59e0b"></i>Famecorte</button></div></div>
     <div class="crow"><b>Booster</b><div class="seg"><button type="button" data-bst="150"><i class="shp c"></i> APD 150 g</button><button type="button" data-bst="40"><i class="shp s"></i> APD 40 g</button><button type="button" data-bst="none"><i class="shp t"></i> Sin booster</button></div></div>
     <div class="crow"><select id="grpSel" aria-label="Grupo de pozos"><option value="libres">Todos los pozos sin marcar</option><option value="todos">Todos los pozos</option><option value="contorno">Contorno (corona y cajas)</option><option value="corona">Corona</option><option value="cajas">Cajas</option><option value="aux">Auxiliares</option><option value="zap">Zapateras</option><option value="zap2" data-z2>Doble zapatera</option><option value="rainura">Rainura</option></select><button class="btn sm" type="button" id="bApplyGrp">Aplicar al grupo</button></div>
   </div>
@@ -684,6 +685,7 @@ body.lock{overflow:hidden}
     <label class="f wide"><span>DTM (código de la tronadura)</span><input type="text" id="r-dtm" data-k="res.dtm" placeholder="N° DTM" maxlength="30" autocomplete="off"></label>
     <label class="f"><span>SOBRE (%)</span><input type="text" inputmode="decimal" id="r-sobre" data-k="res.sobre" placeholder="%"></label>
     <label class="f"><span>SUBE (%)</span><input type="text" inputmode="decimal" id="r-sube" data-k="res.sube" placeholder="%"></label>
+    <label class="f"><span>SUBE Piso (%)</span><input type="text" inputmode="decimal" id="r-pis" data-k="res.pis" placeholder="%"></label>
     <label class="f w2"><span>Desarrollo horizontal (m)</span><input type="text" inputmode="decimal" id="r-des" data-k="res.des" placeholder="m"></label>
   </div>
   <div class="adj" data-adj="topoRes"><span class="adjt">Informe de topografía de este disparo</span><div class="adjl" id="adjl-topoRes"></div><label class="btn sm">Adjuntar archivo<input type="file" class="vh" data-adjin="topoRes" accept=".pdf,image/*,.xlsx,.xls,.csv,.dwg,.dxf"></label></div>
@@ -899,17 +901,17 @@ const KEY='chk-frente-dmc-v1', NKEY='chk-frente-dmc-nombres';
 const MODE_HINT={taco:'Toca cada pozo que lleva taco (queda con una T). Tócalo de nuevo para quitarlo. También puedes marcar un grupo completo y después ajustar pozo por pozo.',carga:'Elige explosivo y booster, y toca cada pozo cargado. Tócalo de nuevo para quitar la marca. También puedes aplicarlo a un grupo completo.',med:'Toca un pozo y escribe su largo medido en metros. Después toca el siguiente pozo para seguir midiendo.',cont:'Toca cada pozo que encuentres en la frente para contarlo (queda con relleno). Tócalo de nuevo para quitarlo.',nc:'Toca un pozo para marcarlo como no cargado (✕). Tócalo de nuevo para quitar la marca.',roto:'Toca un pozo para marcarlo como roto (R). Queda contado, pero no se carga.',extra:'Elige el tipo y toca donde se perforó un pozo que no está en el diseño.',tiro:'Elige el tipo y toca un pozo para cambiárselo, o toca un espacio vacío para agregar un pozo al diseño.',ret:'Toca un pozo que lleve un retardo distinto al de su tipo y escribe sus ms. Se ve en naranjo sobre el plano y se toma en cuenta en la secuencia.',texto:'Toca donde quieras dejar una nota escrita.',lapiz:'Dibuja con el dedo sobre el plano. Para desplazar el plano, vuelve a "Contar pozos".',borrar:'Toca un pozo extra o una marca para borrarla. En un pozo del diseño, borra sus marcas de terreno.'};
 const TOOLS=[['carga','Marcar carga (explosivo y booster)'],['taco','Marcar taco'],['cont','Contar pozos'],['med','Medir largo de pozos'],['nc','Marcar no cargado (NC)'],['roto','Marcar pozo roto'],['extra','Agregar pozo extra'],['ret','Retardo distinto en un pozo'],['borrar','Borrar marca'],['tiro','Editar diseño del plano']];
 const MEDC='#0891b2';
-const EXPS=[['pdbg','Emulsión PDBG','#f97316'],['enc','Encartuchado','#a855f7']];
+const EXPS=[['pdbg','Emulsión PDBG','#2563eb'],['enc','Encartuchado','#d946ef'],['fam','Famecorte','#f59e0b']];
 const EXPN=Object.fromEntries(EXPS.map(e=>[e[0],e[1]])), EXPC=Object.fromEntries(EXPS.map(e=>[e[0],e[2]]));
 const BSTN={'150':'APD 150 g','40':'APD 40 g','none':'sin booster'};
 const SEQ=[['rainura','Rainura'],['aux','Auxiliares'],['cajas','Cajas'],['corona','Corona'],['zap2','Doble zapatera'],['zap','Zapateras']];
 let curExp='pdbg', curBst='150';
 function loadStats(st){
-  const per={}, tot={pdbg:0,enc:0,b150:0,b40:0,bnone:0,load:0,nc:0,roto:0,unm:0,vac:0,ex:0,n:0};
+  const per={}, tot={pdbg:0,enc:0,fam:0,b150:0,b40:0,bnone:0,load:0,nc:0,roto:0,unm:0,vac:0,ex:0,n:0};
   for(const h of st.plan.holes){
     if(h.t==='marca') continue;
     if(h.t==='vacio'){tot.vac++;continue;}
-    const p=per[h.t]||(per[h.t]={n:0,pdbg:0,enc:0,b150:0,b40:0,bnone:0,nc:0,roto:0,unm:0});
+    const p=per[h.t]||(per[h.t]={n:0,pdbg:0,enc:0,fam:0,b150:0,b40:0,bnone:0,nc:0,roto:0,unm:0});
     p.n++; tot.n++; if(h.ex) tot.ex++;
     if(h.roto){p.roto++;tot.roto++;}
     else if(h.nc){p.nc++;tot.nc++;}
@@ -944,7 +946,7 @@ function typeMs(st,k){const m=num(st.seq[k]);if(m!=null) return m;const DS=desig
 const excTxt=r=>r.exc&&r.exc.length?`${r.exc.length} ${pl(r.exc.length,'pozo','pozos')} con ${[...new Set(r.exc)].map(v=>fmt(v,0)).join(' / ')} ms`:'';
 function seqStats(st){
   const L=loadStats(st), DS=designSeq(st), useD=st.v>=2&&!L.tot.load; let tot=0, any=false, est=DS?DS.dur:0, anyE=false;
-  const rows=SEQ.map(([k,l])=>{const p=L.per[k], n=st.v<2?(st.c[k]||0):p?(useD?p.n-p.roto:p.pdbg+p.enc):0, ms=num(st.seq[k]), ds=DS&&DS.seq[k];
+  const rows=SEQ.map(([k,l])=>{const p=L.per[k], n=st.v<2?(st.c[k]||0):p?(useD?p.n-p.roto:p.pdbg+p.enc+p.fam):0, ms=num(st.seq[k]), ds=DS&&DS.seq[k];
     const E=st.v<2?[]:st.plan.holes.filter(h=>h.t===k&&!h.nc&&!h.roto&&(useD||h.exp)&&num(h.ret)!=null).map(h=>num(h.ret)), eSum=E.reduce((a,b)=>a+b,0), base=ms!=null?ms:ds?ds.ms:null;
     const t=ms!=null?ms*Math.max(0,n-E.length)+eSum:(E.length&&E.length===n?eSum:null);
     if(t!=null){tot+=t;any=true;}
@@ -989,7 +991,7 @@ function renderSeq(){
 function adjTxt(st,k){return st.adj[k].map(a=>esc(a.name)).join('<br>')+' <small style="color:#6b7280">(adjunto en el checklist)</small>';}
 const SOBRE_RANGO=[15,19];
 const rDist=v=>v<SOBRE_RANGO[0]?SOBRE_RANGO[0]-v:v>SOBRE_RANGO[1]?v-SOBRE_RANGO[1]:0;
-function cmpRes(st){return [['SOBRE','sobre','%',1,'rango'],['SUBE','sube','%',1,-1],['Desarrollo horizontal','des',' m',2,1]].map(([l,k,u,d,good])=>{const a=num(st.ant[k]),r=num(st.res[k]);let ar='',cls='';
+function cmpRes(st){return [['SOBRE','sobre','%',1,'rango'],['SUBE','sube','%',1,-1],['SUBE Piso','pis','%',2,-1],['Desarrollo horizontal','des',' m',2,1]].map(([l,k,u,d,good])=>{const a=num(st.ant[k]),r=num(st.res[k]);let ar='',cls='';
   if(a!=null&&r!=null){const df=r-a, dtx=(df>0?'+':'')+fmt(df,d)+(u==='%'?' pts':' m'), arr=Math.abs(df)<1e-9?'=':df>0?'▲':'▼';
     if(good==='rango'){const da=rDist(a),dr=rDist(r);
       if(!da&&!dr){ar='✓ ambos en rango'+(Math.abs(df)<1e-9?'':` · ${dtx}`);cls='inr';}
@@ -1000,12 +1002,12 @@ function cmpRes(st){return [['SOBRE','sobre','%',1,'rango'],['SUBE','sube','%',1
   const f=x=>x==null?'—':fmt(x,d)+(u==='%'?' %':u), inR=x=>k==='sobre'&&x!=null&&!rDist(x);
   return {l,a:f(a),r:f(r),ar,cls,ai:inR(a),ri:inR(r)};});}
 function cmpHTML(st,rep){const R=cmpRes(st), C={good:'#15803d',inr:'#15803d',bad:'#b91c1c'}, col=c=>rep?(C[c]?` style="color:${C[c]};font-weight:700"`:''):(c?` class="${c}"`:''), mk=x=>x?(rep?' <span style="color:#15803d">●</span>':' <span class="inr">●</span>'):'';
-  return `<table class="cmpt"><thead><tr><th></th><th>Disparo anterior</th><th>Este disparo</th><th>Cambio</th></tr></thead><tbody>${R.map(x=>`<tr><td>${x.l}</td><td>${x.a}${mk(x.ai)}</td><td><b>${x.r}</b>${mk(x.ri)}</td><td${col(x.cls)}>${x.ar||'—'}</td></tr>`).join('')}</tbody></table><p class="${rep?'nt':'hint cmph'}">SOBRE ideal: ${SOBRE_RANGO[0]}–${SOBRE_RANGO[1]} % (${rep?'<span style="color:#15803d">●</span>':'<span class="inr">●</span>'} = dentro del rango). Verde: mejora (SOBRE más cerca del rango, SUBE baja, desarrollo sube). Rojo: empeora.</p>`;}
+  return `<table class="cmpt"><thead><tr><th></th><th>Disparo anterior</th><th>Este disparo</th><th>Cambio</th></tr></thead><tbody>${R.map(x=>`<tr><td>${x.l}</td><td>${x.a}${mk(x.ai)}</td><td><b>${x.r}</b>${mk(x.ri)}</td><td${col(x.cls)}>${x.ar||'—'}</td></tr>`).join('')}</tbody></table><p class="${rep?'nt':'hint cmph'}">SOBRE ideal: ${SOBRE_RANGO[0]}–${SOBRE_RANGO[1]} % (${rep?'<span style="color:#15803d">●</span>':'<span class="inr">●</span>'} = dentro del rango). Verde: mejora (SOBRE más cerca del rango, SUBE y SUBE Piso bajan, desarrollo sube). Rojo: empeora.</p>`;}
 function resAv(st){const r=num(st.res.des),a=num(st.d.avance);return r!=null&&a?`${fmt(r,2)} de ${fmt(a,2)} m de diseño (${fmt(r/a*100,0)} %)`:'';}
 function fcInfo(st){const D=derived(st),m=num(st.fc.real),real=m!=null?m:D.fc,dis=num(st.fc.dis);return {real,calc:D.fc,dis,manual:m!=null,dev:real!=null&&dis?(real-dis)/dis*100:null};}
 function prevBlast(st){
   if(!hRecs) return null; const f=normName(st.d.frente); if(!f) return null;
-  const has=r=>{const x=r.state; return x&&x.res&&(x.res.sobre||x.res.sube||x.res.des||x.res.dtm||(x.adj&&x.adj.topoRes&&x.adj.topoRes.length));};
+  const has=r=>{const x=r.state; return x&&x.res&&(x.res.sobre||x.res.sube||x.res.pis||x.res.des||x.res.dtm||(x.adj&&x.adj.topoRes&&x.adj.topoRes.length));};
   return hRecs.filter(r=>r.id!==st.hid&&(!st.pid||recPid(r)!==st.pid)&&normName(r.frente||'')===f&&has(r)&&(!st.d.fecha||!r.fecha||r.fecha<=st.d.fecha)).sort((a,b)=>(b.fecha||'').localeCompare(a.fecha||'')||byNew(a,b))[0]||null;
 }
 function renderPrev(){
@@ -1066,7 +1068,7 @@ const ynTxt=v=>v==='si'?'Sí':v==='no'?'No':v==='na'?'N/A':'';
 const normName=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
 const slug=s=>String(s||'frente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').toUpperCase()||'FRENTE';
 
-function blank(t){return{v:2,tipo:t==='carg'?'carg':'perf',d:{frente:'',nivel:'',fecha:today(),turno:'',jefe:'',jefeNivel:'',operador:'',jumbo:'',ancho:'4',alto:'4',avance:'',diam:'',dz:''},c:{corona:0,cajas:0,aux:0,zap:0,zap2:0,rainura:0,vacio:0,roto:0,revisar:0,nc:0},plan:{src:'manual',unit:'m',lib:'',name:'',paths:[],holes:[],notes:[],strokes:[],img:null,page:1,pages:1},fotos:{},carga:{prod:'Emulsión PDBG',prodOtro:'',acc:[],accOtro:'',deton:'',detonLibro:'',boosters:[{tipo:'',otro:'',donde:'todos',cant:''}],taco:'',tacoTipo:'',tacoDiam:'',tacoCant:'',tacoDonde:[]},vou:{ubt:'',pozos:'',kg:'',kgR:'',kgA:'',kgZ:'',kgM:''},mue:{tomada:'',dens:'',resp:'',pozo:''},sob:{exp:'',expKg:'',expDet:'',expOtro:'',fame:'',fameCant:'',destino:''},chk:{perforacion:'',carguio:'',diagrama:''},eq:{modelo:'',nav:'',pos:''},seq:{rainura:'',aux:'',cajas:'',corona:'',zap2:'',zap:''},bur:{rai:'',aux:''},ant:{dtm:'',sobre:'',sube:'',des:''},res:{dtm:'',sobre:'',sube:'',des:''},fc:{dis:'',real:''},adj:{blaster:[],topoAnt:[],topoRes:[]},geo:{ugt:'',lito:'',est:[],estDet:'',agua:''},insp:{limpia:'',malla:'',cuadra:'',topo:'',fort:'',vent:''},obs:'',conf:{by:'',at:'',h:''},hid:'',pid:'',sent:{key:'',at:'',h:''}};}
+function blank(t){return{v:2,tipo:t==='carg'?'carg':'perf',d:{frente:'',nivel:'',fecha:today(),turno:'',jefe:'',jefeNivel:'',operador:'',jumbo:'',ancho:'4',alto:'4',avance:'',diam:'',dz:''},c:{corona:0,cajas:0,aux:0,zap:0,zap2:0,rainura:0,vacio:0,roto:0,revisar:0,nc:0},plan:{src:'manual',unit:'m',lib:'',name:'',paths:[],holes:[],notes:[],strokes:[],img:null,page:1,pages:1},fotos:{},carga:{prod:'Emulsión PDBG',prodOtro:'',acc:[],accOtro:'',deton:'',detonLibro:'',boosters:[{tipo:'',otro:'',donde:'todos',cant:''}],taco:'',tacoTipo:'',tacoDiam:'',tacoCant:'',tacoDonde:[]},vou:{ubt:'',pozos:'',kg:'',kgR:'',kgA:'',kgZ:'',kgM:''},mue:{tomada:'',dens:'',resp:'',pozo:''},sob:{exp:'',expKg:'',expDet:'',expOtro:'',fame:'',fameCant:'',destino:''},chk:{perforacion:'',carguio:'',diagrama:''},eq:{modelo:'',nav:'',pos:''},seq:{rainura:'',aux:'',cajas:'',corona:'',zap2:'',zap:''},bur:{rai:'',aux:''},ant:{dtm:'',sobre:'',sube:'',pis:'',des:''},res:{dtm:'',sobre:'',sube:'',pis:'',des:''},fc:{dis:'',real:''},adj:{blaster:[],topoAnt:[],topoRes:[]},geo:{ugt:'',lito:'',est:[],estDet:'',agua:''},insp:{limpia:'',malla:'',cuadra:'',topo:'',fort:'',vent:''},obs:'',conf:{by:'',at:'',h:''},hid:'',pid:'',sent:{key:'',at:'',h:''}};}
 
 function normalize(o){
   const b=blank(); if(!o||typeof o!=='object') return b;
@@ -1099,7 +1101,7 @@ function normPlan(p){
   b.unit=p.unit==='px'?'px':'m'; b.name=String(p.name||''); b.lib=typeof p.lib==='string'&&/^[A-Z]{2,4}(-DZ)?$/.test(p.lib)?p.lib:'';
   b.page=Math.max(1,parseInt(p.page,10)||1); b.pages=Math.max(b.page,parseInt(p.pages,10)||1);
   b.paths=Array.isArray(p.paths)?p.paths.map(pts).filter(pa=>pa.length>1):[];
-  b.holes=Array.isArray(p.holes)?p.holes.filter(h=>h&&isFinite(h.x)&&isFinite(h.y)).map(h=>({id:String(h.id||uid()),x:+h.x,y:+h.y,t:(TN[h.t]||h.t==='marca')?h.t:'revisar',nc:!!h.nc,ret:String(h.ret??'').slice(0,8),auto:!!h.auto,r:+h.r>0?+h.r:undefined,ok:!!h.ok,roto:!!h.roto,ex:!!h.ex,tc:!!h.tc,exp:h.exp==='pdbg'||h.exp==='enc'?h.exp:'',bst:['150','40','none'].includes(String(h.bst))?String(h.bst):'',m:String(h.m??'').replace(/[^0-9.,]/g,'').slice(0,6)})):[];
+  b.holes=Array.isArray(p.holes)?p.holes.filter(h=>h&&isFinite(h.x)&&isFinite(h.y)).map(h=>({id:String(h.id||uid()),x:+h.x,y:+h.y,t:(TN[h.t]||h.t==='marca')?h.t:'revisar',nc:!!h.nc,ret:String(h.ret??'').slice(0,8),auto:!!h.auto,r:+h.r>0?+h.r:undefined,ok:!!h.ok,roto:!!h.roto,ex:!!h.ex,tc:!!h.tc,exp:['pdbg','enc','fam'].includes(h.exp)?h.exp:'',bst:['150','40','none'].includes(String(h.bst))?String(h.bst):'',m:String(h.m??'').replace(/[^0-9.,]/g,'').slice(0,6)})):[];
   b.notes=Array.isArray(p.notes)?p.notes.filter(n=>n&&isFinite(n.x)&&isFinite(n.y)).map(n=>({id:String(n.id||uid()),x:+n.x,y:+n.y,text:String(n.text??'').slice(0,80)})):[];
   b.strokes=Array.isArray(p.strokes)?p.strokes.filter(k=>k&&Array.isArray(k.pts)).map(k=>({id:String(k.id||uid()),pts:pts(k.pts)})).filter(k=>k.pts.length>1):[];
   const im=p.img;
@@ -1331,7 +1333,7 @@ function cargaTableHTML(st,rep){
   const {per,tot}=loadStats(st), rows=TYPES.filter(t=>per[t[0]]);
   if(!rows.length) return '';
   const combos=k=>{const m={};for(const h of st.plan.holes){if(h.t!==k||!h.exp||h.nc||h.roto) continue;const key=h.exp+'|'+(h.bst||'none');m[key]=(m[key]||0)+1;}return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
-  const lbl=(key,sh)=>{const [e,b]=key.split('|');return (e==='pdbg'?(sh?'Emul.':'Emulsión'):sh?'Encart.':'Encartuchado')+(b==='none'?' · sin booster':' · APD '+b+' g');};
+  const lbl=(key,sh)=>{const [e,b]=key.split('|');return (({pdbg:['Emul.','Emulsión'],enc:['Encart.','Encartuchado'],fam:['Famec.','Famecorte']}[e]||['?','?'])[sh?0:1])+(b==='none'?' · sin booster':' · APD '+b+' g');};
   const items=k=>{const p=per[k], cs=combos(k), full=cs.length===1&&cs[0][1]===p.n, L=[];
     for(const [key,n] of cs) L.push({c:EXPC[key.split('|')[0]],t:lbl(key,!rep),n:full?0:n});
     if(p.nc) L.push({cls:'e',t:'NC',n:p.nc}); if(p.roto) L.push({cls:'m',t:'Roto',n:p.roto}); if(p.unm) L.push({cls:'m',t:'Sin marcar',n:p.unm});
@@ -1575,7 +1577,7 @@ ${PF?`<div class="two">
 <section><h2>Explosivo sobrante</h2><table>${row('¿Sobró explosivo?',yn(st.sob.exp))}${st.sob.exp==='si'?row('Emulsión',n(st.sob.expKg,1,' kg'))+row('Detonadores',v(st.sob.expDet))+row('Otro',v(st.sob.expOtro))+row('Destino',v(st.sob.destino)):''}${row('¿Sobró Famecorte?',yn(st.sob.fame))}${st.sob.fame==='si'?row('Famecorte',v(st.sob.fameCant,' unid.')):''}</table></section>
 <section><h2>Control de muestra</h2><table>${row('Muestra tomada',yn(st.mue.tomada))}${st.mue.tomada==='no'?'':row('Densidad medida',n(st.mue.dens,2,' g/cm³'))+row('Responsable',v(st.mue.resp))+row('Pozo de la muestra',v(st.mue.pozo))}</table></section></div>
 </div>`}
-<div class="two"><section><h2>Disparo anterior</h2><table>${st.ant.dtm.trim()?row('DTM',esc(st.ant.dtm.trim())):''}${row('SOBRE',n(st.ant.sobre,1,' %'))}${row('SUBE',n(st.ant.sube,1,' %'))}${row('Desarrollo horizontal',n(st.ant.des,2,' m'))}${st.adj.topoAnt.length?row('Informe de topografía',adjTxt(st,'topoAnt')):''}</table></section>${PF?'':`<section><h2>Resultados del disparo (topografía)</h2>${st.res.dtm.trim()?`<table>${row('DTM',esc(st.res.dtm.trim()))}</table>`:''}${cmpHTML(st,true)}<table>${resAv(st)?row('Avance efectivo',esc(resAv(st))):''}${st.adj.topoRes.length?row('Informe de topografía',adjTxt(st,'topoRes')):''}</table></section>`}
+<div class="two"><section><h2>Disparo anterior</h2><table>${st.ant.dtm.trim()?row('DTM',esc(st.ant.dtm.trim())):''}${row('SOBRE',n(st.ant.sobre,1,' %'))}${row('SUBE',n(st.ant.sube,1,' %'))}${row('SUBE Piso',n(st.ant.pis,2,' %'))}${row('Desarrollo horizontal',n(st.ant.des,2,' m'))}${st.adj.topoAnt.length?row('Informe de topografía',adjTxt(st,'topoAnt')):''}</table></section>${PF?'':`<section><h2>Resultados del disparo (topografía)</h2>${st.res.dtm.trim()?`<table>${row('DTM',esc(st.res.dtm.trim()))}</table>`:''}${cmpHTML(st,true)}<table>${resAv(st)?row('Avance efectivo',esc(resAv(st))):''}${st.adj.topoRes.length?row('Informe de topografía',adjTxt(st,'topoRes')):''}</table></section>`}
 <section><h2>Información geológica</h2><table>${row('Unidad geotécnica',v(st.geo.ugt))}${row('Litología',v(st.geo.lito))}${row('Estructuras',st.geo.est.length?esc(st.geo.est.join(', ')):'—')}${st.geo.estDet.trim()?row('Detalle',v(st.geo.estDet)):''}${row('Presencia de agua',yn(st.geo.agua))}</table></section></div>
 </div>
 ${FOT}
@@ -1931,14 +1933,14 @@ function sheetHTML(rows){let last=0,maxc=0;rows.forEach((r,i)=>{if(r&&r.some(v=>
   if(!last) return '<p class="lbload">Hoja vacía.</p>';
   let h='<table class="xt"><tbody>'; for(let i=0;i<last;i++){const r=rows[i]||[];h+=`<tr><th>${i+1}</th>`;for(let j=0;j<maxc;j++) h+=`<td>${r[j]==null?'':esc(r[j])}</td>`;h+='</tr>';} return h+'</tbody></table>';}
 /* lectura de SOBRE, SUBE y desarrollo horizontal desde el informe de topografía (PDF, Excel o CSV) */
-const TOPO_PAT=[['sobre',/sobre\s*-?\s*(?:excavaci[oó]n)?/i,0,80],['sube',/sub\s*-?\s*(?:e\b|excavaci[oó]n)/i,0,80],['des',/desarrollo(?:\s*horizontal)?|avance(?:\s*(?:real|efectivo|horizontal))?/i,0.2,12]];
+const TOPO_PAT=[['pis',/(?:sub\s*-?\s*(?:e\b|exc\.?|excavaci[oó]n)\s*(?:de\s*)?piso|piso\s*alto)/i,0,80],['sobre',/sobre\s*-?\s*(?:excavaci[oó]n)?/i,0,80],['sube',/sub\s*-?\s*(?:e\b|excavaci[oó]n)(?!\s*(?:de\s*)?piso)/i,0,80],['des',/desarrollo(?:\s*horizontal)?|avance(?:\s*(?:real|efectivo|horizontal))?/i,0.2,12]];
 const numsIn=t=>(String(t).match(/-?\d+(?:[.,]\d+)?/g)||[]).map(x=>+x.replace(',','.'));
 async function topoText(b,name){const ext=(name.split('.').pop()||'').toLowerCase();
   if(ext==='pdf'){const lib=await getPdfjs(),doc=await lib.getDocument({data:new Uint8Array(await b.arrayBuffer()),isEvalSupported:false}).promise,L=[],P=[];
     for(let i=1;i<=Math.min(doc.numPages,20);i++){const c=await (await doc.getPage(i)).getTextContent(),rows=new Map(),its=[];
       for(const it of c.items){if(!it.str||!it.str.trim()) continue; const y=Math.round(it.transform[5]);rows.set(y,(rows.get(y)||'')+' '+it.str);its.push({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width||0});}
       [...rows.entries()].sort((a,b)=>b[0]-a[0]).forEach(r=>L.push(r[1].trim())); P.push({n:i,its});}
-    return {rows:L.map(l=>[l]),pages:P};}
+    return {rows:L.map(l=>[l]),pages:P,doc};}
   if(ext==='xlsx'||ext==='xlsm'){const sh=await readXlsx(b);return {rows:sh.flatMap(x=>x.rows.filter(Boolean).map(r=>[...r].map(v=>v==null?'':String(v))))};}
   if(/^(csv|txt)$/.test(ext)) return {rows:parseCSV(await b.text())};
   return null;}
@@ -1963,19 +1965,90 @@ function topoTable(pages){
     const near=x=>{let bi=-1,bd=1e9; row.forEach((it,i)=>{const d=Math.abs(cx(it)-x); if(d<bd){bd=d;bi=i;}}); return bd<45?bi:-1;};
     const head=re=>pg.its.filter(it=>it.y>prom.y+2&&re.test(it.s)).sort((a,b)=>a.y-b.y)[0];
     const pct=(re,k)=>{const h=head(re); if(!h||out[k]) return; const i=near(cx(h)); if(i>=0&&row[i+1]) out[k]={v:num(row[i+1].s),n:0,src:'fila PROM de la tabla, hoja '+pg.n};};
-    pct(/SOBRE/i,'sobre'); pct(/\bSUB\b/i,'sube');
+    pct(/PISO/i,'pis'); pct(/SOBRE/i,'sobre'); pct(/\bSUB\b(?!.*PISO)/i,'sube');
     const dh=head(/DESARROLLO|AVANCE/i); if(dh&&!out.des){const i=near(cx(dh)); if(i>=0) out.des={v:num(row[i].s),n:0,src:'fila PROM de la tabla, hoja '+pg.n};}
     const th=head(/^\s*DTM\s*$/i); if(th&&!out.dtm){const v=pg.its.filter(it=>it.y<th.y&&it.y>=prom.y-1&&Math.abs(cx(it)-cx(th))<30&&/^\d{3,}$/.test(it.s.trim())).sort((a,b)=>b.y-a.y)[0]; if(v) out.dtm={v:v.s.trim(),src:'columna DTM, hoja '+pg.n};}
   }
   return out;
+}
+/* SUBE Piso desde los perfiles del informe (hoja de la tabla): en cada perfil, la subexcavación (relleno rojo) bajo la línea de gradiente
+   (línea roja horizontal de la cruz). Por PK: m² bajo la gradiente = m² SUB EXC. de la tabla × fracción del rojo bajo la gradiente.
+   Postura: suma de m² bajo la gradiente ÷ suma de las áreas de diseño (EXC. TEOR.) × 100. */
+function topoPKRows(pages){
+  const cx=it=>it.x+it.w/2, isN=t=>/^-?\d+(?:[.,]\d+)?$/.test(t.trim());
+  for(const pg of pages||[]){
+    const prom=pg.its.find(it=>/^\s*PROM/i.test(it.s)); if(!prom) continue;
+    const head=re=>pg.its.filter(it=>it.y>prom.y+2&&re.test(it.s)).sort((a,b)=>a.y-b.y)[0];
+    const hPK=head(/^\s*P\.?K\.?\s*$/i), hD=head(/TEOR/i), hS=head(/\bSUB\b(?!.*PISO)/i); if(!hPK||!hD||!hS) continue;
+    const top=Math.min(hPK.y,hD.y,hS.y), nums=pg.its.filter(it=>it.y>prom.y+2&&it.y<top-2&&isN(it.s));
+    const pick=(row,h)=>{let b=null,bd=1e9; for(const it of row){const d=Math.abs(cx(it)-cx(h)); if(d<bd){bd=d;b=it;}} return b&&bd<30?num(b.s):null;};
+    const rows=[]; for(const y of [...new Set(nums.map(it=>Math.round(it.y)))].sort((a,b)=>b-a)){
+      if(rows.some(r=>Math.abs(r.y-y)<3)) continue; const row=nums.filter(it=>Math.abs(it.y-y)<3);
+      const pk=pick(row,hPK), D=pick(row,hD), S=pick(row,hS); if(D!=null&&D>0&&S!=null) rows.push({y,pk,D,S});}
+    if(rows.length) return {n:pg.n,rows};}
+  return null;
+}
+async function pdfImgBoxes(page,L){
+  const ol=await page.getOperatorList(), O=L.OPS, st=[], out=[]; let m=[1,0,0,1,0,0];
+  const mul=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
+  for(let i=0;i<ol.fnArray.length;i++){const f=ol.fnArray[i], a=ol.argsArray[i];
+    if(f===O.save) st.push(m.slice()); else if(f===O.restore) m=st.pop()||m; else if(f===O.transform) m=mul(m,a);
+    else if(f===O.paintFormXObjectBegin){st.push(m.slice()); if(a&&Array.isArray(a[0])&&a[0].length===6) m=mul(m,a[0]);}
+    else if(f===O.paintFormXObjectEnd) m=st.pop()||m;
+    else if(f===O.paintImageXObject||f===O.paintInlineImageXObject||f===O.paintImageXObjectRepeat){
+      const P=[[0,0],[1,0],[0,1],[1,1]].map(([x,y])=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]]), X=P.map(q=>q[0]), Y=P.map(q=>q[1]);
+      out.push({x0:Math.min(...X),x1:Math.max(...X),y0:Math.min(...Y),y1:Math.max(...Y),pw:a&&a[1]||0});}}
+  return out;
+}
+function pisoProfiles(img){
+  const W=img.width,H=img.height,D=img.data,R=new Float32Array(W*H),C=new Uint8Array(W*H);
+  for(let i=0,p=0;i<W*H;i++,p+=4){const r=D[p],g=D[p+1],b=D[p+2]; if(r-Math.max(g,b)>40&&Math.abs(g-b)<60){R[i]=Math.min(1,Math.max(0,(r-(g+b)/2)/255)); if(R[i]>0.1) C[i]=1;} else if(g-Math.max(r,b)>60) C[i]=1;}
+  const cs=new Uint32Array(W); for(let y=0;y<H;y++) for(let x=0;x<W;x++) if(C[y*W+x]) cs[x]++;
+  const gap=Math.max(12,Math.round(W*0.015)), cl=[]; let s0=-1,p0=-1;
+  for(let x=0;x<W;x++) if(cs[x]){if(s0<0) s0=x; else if(x-p0>gap){cl.push([s0,p0]);s0=x;} p0=x;}
+  if(s0>=0) cl.push([s0,p0]);
+  return cl.filter(([a,b])=>b-a>W*0.04).map(([x0,x1])=>{
+    const w=x1-x0+1, rows=new Uint32Array(H), cols=new Uint32Array(w);
+    for(let y=0;y<H;y++) for(let x=x0;x<=x1;x++) if(R[y*W+x]>0.12){rows[y]++;cols[x-x0]++;}
+    let gy=0; for(let y=1;y<H;y++) if(rows[y]>rows[gy]) gy=y; let vx=0; for(let x=1;x<w;x++) if(cols[x]>cols[vx]) vx=x;
+    const hb=[],vb=[]; for(let y=Math.max(0,gy-3);y<=Math.min(H-1,gy+3);y++) if(rows[y]>0.35*rows[gy]) hb.push(y);
+    for(let x=Math.max(0,vx-3);x<=Math.min(w-1,vx+3);x++) if(cols[x]>0.35*cols[vx]) vb.push(x0+x);
+    const ok=rows[gy]>w*0.3, h0=hb[0],h1=hb[hb.length-1],v0=vb[0],v1=vb[vb.length-1], gc=(h0+h1)/2, vLine=cols[vx]>H*0.15;
+    const get=(x,y)=>x<0||y<0||x>=W||y>=H?0:R[y*W+x];
+    let up=0,dn=0;
+    for(let y=0;y<H;y++) for(let x=x0;x<=x1;x++){let v=R[y*W+x]; if(!v) continue;
+      const iH=y>=h0&&y<=h1, iV=vLine&&x>=v0&&x<=v1;
+      if(iH&&iV) v=Math.min(get(v0-1,h0-1),get(v1+1,h1+1)); else if(iH) v=Math.min(get(x,h0-1),get(x,h1+1)); else if(iV) v=Math.min(get(v0-1,y),get(v1+1,y));
+      if(y<gc) up+=v; else if(y>gc) dn+=v; else {up+=v/2;dn+=v/2;}}
+    return {x0,x1,ok,share:up+dn>0.5?dn/(up+dn):null};});
+}
+async function topoPiso(t){
+  const T=topoPKRows(t.pages); if(!T) return null;
+  const rows=T.rows.slice().sort((a,b)=>(a.pk??0)-(b.pk??0)||b.y-a.y), sumD=rows.reduce((a,r)=>a+r.D,0), sumS=rows.reduce((a,r)=>a+r.S,0);
+  const res=(v,det,extra)=>({v:Math.round(v*100)/100,n:0,src:`calculado de ${rows.length} perfil${rows.length>1?'es':''} de la hoja ${T.n}: subexcavación bajo la gradiente${extra||''}`,det});
+  if(sumS<=0) return res(0,[],' (sin subexcavación)');
+  if(!t.doc) return null;
+  const L=await getPdfjs(), page=await t.doc.getPage(T.n), V1=page.getViewport({scale:1});
+  const big=(await pdfImgBoxes(page,L)).filter(b=>b.x1-b.x0>V1.width*0.3).sort((a,b)=>(b.x1-b.x0)*(b.y1-b.y0)-(a.x1-a.x0)*(a.y1-a.y0))[0]; if(!big) return null;
+  const sc=Math.max(1.5,Math.min(3,big.pw?big.pw/(big.x1-big.x0):2)), vp=page.getViewport({scale:sc}), [vx,vy]=vp.convertToViewportPoint(big.x0,big.y1);
+  const c=document.createElement('canvas'); c.width=Math.round((big.x1-big.x0)*sc); c.height=Math.round((big.y1-big.y0)*sc);
+  const g=c.getContext('2d',{willReadFrequently:true}); g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height);
+  await page.render({canvasContext:g,viewport:vp,transform:[1,0,0,1,-vx,-vy]}).promise;
+  const P=pisoProfiles(g.getImageData(0,0,c.width,c.height)); c.width=c.height=0;
+  if(P.length!==rows.length) return null;
+  let sumB=0; const det=[];
+  for(let i=0;i<rows.length;i++){const r=rows[i], p=P[i]; let sh=0; if(r.S>0){if(!p.ok||p.share==null) return null; sh=p.share;} const b=r.S*sh; sumB+=b; det.push({pk:r.pk,D:r.D,S:r.S,b,sh});}
+  return res(sumB/sumD*100,det);
 }
 const TOPOR={};
 async function readTopo(k){
   const a=(S.adj[k]||[])[0]; if(!a) return; const key=a.id; TOPOR[key]={busy:true}; renderTopoRead();
   try{const b=await adjBlob(a); const t=b&&await topoText(b,a.name);
     if(!t) TOPOR[key]={err:'Este tipo de archivo no se puede leer. Usa PDF, Excel o CSV.'};
-    else{const T=topoTable(t.pages), F=topoFind(t.rows); for(const x of ['sobre','sube','des']) if(T[x]&&T[x].v!=null) F[x]=T[x];
-      if(T.dtm) F.dtm=T.dtm; else{const m=a.name.match(/(?:^|[^0-9])(\d{5,6})(?:[^0-9]|$)/); if(m) F.dtm={v:m[1],src:'nombre del archivo'};}
+    else{const T=topoTable(t.pages), F=topoFind(t.rows); for(const x of ['sobre','sube','pis','des']) if(T[x]&&T[x].v!=null) F[x]=T[x];
+      if(T.dtm) F.dtm=T.dtm; else{const tx=t.rows.map(r=>r.join(' ')).join(' \n '), m0=/\bDTM\s*[:#°N.]*\s*(\d(?:\s?\d){3,6})(?!\s?\d)/i.exec(tx), m=a.name.match(/(?:^|[^0-9])(\d{5,6})(?:[^0-9]|$)/); if(m0) F.dtm={v:m0[1].replace(/\s/g,''),src:'portada del informe'}; else if(m) F.dtm={v:m[1],src:'nombre del archivo'};}
+      if(!(T.pis&&T.pis.v!=null)&&t.pages){try{const Pz=await topoPiso(t); if(Pz) F.pis=Pz; else if(topoPKRows(t.pages)) F.pisNo=1;}catch(e){if(topoPKRows(t.pages)) F.pisNo=1;}}
+      try{t.doc&&t.doc.destroy&&t.doc.destroy();}catch(_){}
       TOPOR[key]={found:F};}}
   catch(e){TOPOR[key]={err:'No se pudo leer el informe.'};}
   renderTopoRead();
@@ -1985,13 +2058,13 @@ function renderTopoRead(){
     const wrap=document.querySelector(`.adj[data-adj="${k}"]`); if(!wrap) continue; let el=wrap.querySelector('.topord');
     const a=(S.adj[k]||[])[0]; if(!a){if(el) el.remove(); continue;}
     if(!el){el=document.createElement('div'); el.className='topord'; wrap.appendChild(el);}
-    const R=TOPOR[a.id]; const L={dtm:['DTM','',0],sobre:['SOBRE',' %',2],sube:['SUBE',' %',2],des:['Desarrollo horizontal',' m',2]};
+    const R=TOPOR[a.id]; const L={dtm:['DTM','',0],sobre:['SOBRE',' %',2],sube:['SUBE',' %',2],pis:['SUBE Piso',' %',2],des:['Desarrollo horizontal',' m',2]};
     let h;
     if(!R) h=`<button class="btn sm" type="button" data-toporead="${k}">Leer SOBRE, SUBE y desarrollo del informe</button>`;
     else if(R.busy) h='<span class="hint">Leyendo el informe…</span>';
     else if(R.err) h=`<span class="hint">${esc(R.err)}</span>`;
-    else{const F=R.found, ks=Object.keys(F);
-      h=ks.length?`<div class="topov">${['dtm','sobre','sube','des'].filter(x=>F[x]).map(x=>`<span>${L[x][0]}: <b>${x==='dtm'?esc(F[x].v):fmt(F[x].v,L[x][2])+L[x][1]}</b> <small>(${esc(F[x].src)}${F[x].n>1?', '+F[x].n+' valores':''})</small></span>`).join('')}${F.des?'':'<span class="hint">Desarrollo horizontal: no viene como texto en el informe (en este formato va dibujado en el plano de la hoja 2). Escríbelo a mano.</span>'}</div><button class="btn sm pri" type="button" data-topouse="${k}:${dest}">Usar estos valores</button>`
+    else{const F=R.found, ks=Object.keys(F).filter(k=>k!=='pisNo');
+      h=ks.length?`<div class="topov">${['dtm','sobre','sube','pis','des'].filter(x=>F[x]).map(x=>`<span>${L[x][0]}: <b>${x==='dtm'?esc(F[x].v):fmt(F[x].v,L[x][2])+L[x][1]}</b> <small>(${esc(F[x].src)}${F[x].n>1?', '+F[x].n+' valores':''})${x==='pis'&&F.pis.det&&F.pis.det.some(d=>d.S>0)?'<br>'+F.pis.det.filter(d=>d.S>0).map(d=>`PK ${d.pk==null?'?':fmt(d.pk,d.pk%1?2:0)}: ${fmt(d.b,2)} de ${fmt(d.S,2)} m² bajo la gradiente (${fmt(d.sh*100,0)} %)`).join(' · '):''}</small></span>`).join('')}${!F.pis&&F.pisNo?'<span class="hint">SUBE Piso: no se pudo calcular desde los perfiles de este informe. Escríbelo a mano.</span>':''}${F.des?'':'<span class="hint">Desarrollo horizontal: no viene como texto en el informe (en este formato va dibujado en el plano de la hoja 2). Escríbelo a mano.</span>'}</div><button class="btn sm pri" type="button" data-topouse="${k}:${dest}">Usar estos valores</button>`
         :'<span class="hint">No encontré SOBRE, SUBE ni desarrollo en el informe. Escríbelos a mano.</span>';}
     if(el.dataset.h!==h){el.dataset.h=h; el.innerHTML=h;}
   }
@@ -1999,7 +2072,7 @@ function renderTopoRead(){
 document.addEventListener('click',e=>{
   const r=e.target.closest('[data-toporead]'); if(r){readTopo(r.dataset.toporead);return;}
   const u=e.target.closest('[data-topouse]'); if(!u) return; const [k,dest]=u.dataset.topouse.split(':'), a=(S.adj[k]||[])[0], R=a&&TOPOR[a.id]; if(!R||!R.found) return;
-  const prev=JSON.stringify(S[dest]); for(const x of ['sobre','sube','des']) if(R.found[x]) S[dest][x]=String(Math.round(R.found[x].v*100)/100).replace('.',',');
+  const prev=JSON.stringify(S[dest]); for(const x of ['sobre','sube','pis','des']) if(R.found[x]) S[dest][x]=String(Math.round(R.found[x].v*100)/100).replace('.',',');
   if(R.found.dtm) S[dest].dtm=R.found.dtm.v;
   fillInputs(); refresh(); toast('Valores copiados desde el informe. Revísalos.',{label:'Deshacer',fn:()=>{S[dest]=JSON.parse(prev);fillInputs();refresh();}});
 });
@@ -2385,7 +2458,7 @@ const recPid=r=>r.pid||(r.state&&r.state.pid)||'';
 const byNew=(a,b)=>(b.savedAt||'').localeCompare(a.savedAt||'');
 const TNAME={perf:'perforación',carg:'carguío'};
 /* código del formulario: la revisión sube en cada cambio publicado de la app */
-const FORM={code:'DET-CH-PYT-001',rev:7,fecha:'2026-12-13',log:[[7,'2026-12-13','El Excel vuelve a ser una sola hoja (informe de una página).'],[6,'2026-12-12','Excel con hojas "Datos" (un dato por fila, siempre en la misma celda, para referenciarlo desde otro informe) y "Fila" (mismas columnas del CSV).'],[5,'2026-12-12','Informe en Excel: una hoja horizontal ajustada a una página, con plano, tablas, comentarios y fotos.'],[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
+const FORM={code:'DET-CH-PYT-001',rev:12,fecha:'2026-12-22',log:[[12,'2026-12-22','Famecorte en amarillo ámbar, más intenso y cercano al naranjo.'],[11,'2026-12-22','Colores de explosivo en el plano de carguío: Emulsión azul, Famecorte amarillo y Encartuchado fucsia.'],[10,'2026-12-22','Plano de carguío: Famecorte como explosivo aparte (color celeste), además de Emulsión PDBG y Encartuchado.'],[9,'2026-12-22','SUBE Piso calculado al adjuntar el informe de topografía: subexcavación bajo la gradiente en los perfiles, sobre el área de diseño. DTM también desde la portada.'],[8,'2026-12-22','SUBE Piso (subexcavación de piso) en Disparo anterior y Resultados, con su comparación, informe, Excel y CSV.'],[7,'2026-12-13','El Excel vuelve a ser una sola hoja (informe de una página).'],[6,'2026-12-12','Excel con hojas "Datos" (un dato por fila, siempre en la misma celda, para referenciarlo desde otro informe) y "Fila" (mismas columnas del CSV).'],[5,'2026-12-12','Informe en Excel: una hoja horizontal ajustada a una página, con plano, tablas, comentarios y fotos.'],[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
 const formTag=()=>`${FORM.code} Rev. ${FORM.rev}`;
 let autoT=null;
 function autoHist(now){clearTimeout(autoT); if(hRecs===null||!hasData(S)||S.hid==='demo') return Promise.resolve(false); if(now) return saveHistory(true); autoT=setTimeout(()=>saveHistory(true),1500); return Promise.resolve(true);}
@@ -2874,7 +2947,7 @@ function replaceState(st,msg){STEP='datos';
   toast(msg,{label:'Deshacer',fn:()=>{S=normalize(JSON.parse(prevS));undo=[];sel=null;renderAll();toast('Se recuperó el borrador anterior.');}});
 }
 function csvCell(x){if(x==null) return ''; if(typeof x==='number') return isFinite(x)?String(Math.round(x*100)/100).replace('.',','):''; const s=String(x); return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}
-const CSV_COLS=[['Tipo',s=>TIPOS[s.tipo]],['Frente',s=>s.d.frente],['Nivel',s=>s.d.nivel],['Doble zapatera',s=>ynTxt(s.d.dz)],['Fecha',s=>s.d.fecha],['Turno',s=>s.d.turno],['Jefe de turno',s=>s.d.jefe],['Jefe de nivel',s=>s.d.jefeNivel],['Operador jumbo',s=>s.d.operador],['Código jumbo',s=>s.d.jumbo],['Modelo jumbo',s=>s.eq.modelo],['Sistema navegación',s=>sisTxt(s.eq.nav)],['Sistema posicionamiento',s=>sisTxt(s.eq.pos)],...INSP.map(([k,l])=>[l,s=>ynTxt(s.insp[k])]),['Ancho (m)',s=>num(s.d.ancho)],['Alto (m)',s=>num(s.d.alto)],['Largo avance (m)',s=>num(s.d.avance)],['Factor perforación (m/m3)',s=>s.tipo==='perf'&&perfFactor(s)?perfFactor(s).f:''],['SOBRE anterior (%)',s=>num(s.ant.sobre)],['SUBE anterior (%)',s=>num(s.ant.sube)],['Desarrollo horizontal anterior (m)',s=>num(s.ant.des)],['SOBRE resultado (%)',s=>num(s.res.sobre)],['SUBE resultado (%)',s=>num(s.res.sube)],['Desarrollo horizontal resultado (m)',s=>num(s.res.des)],['Unidad geotécnica',s=>s.geo.ugt],['Litología',s=>s.geo.lito],['Estructuras',s=>s.geo.est.join(', ')],['Detalle estructuras',s=>s.geo.estDet],['Presencia de agua',s=>ynTxt(s.geo.agua)],['Área (m2)',s=>derived(s).g?.area],['Tiros diseño',s=>s.v>=2?designCounts(s).tot||'':''],['Total tiros',s=>derived(s).tot],...TYPES.map(t=>[t[1],s=>s.c[t[0]]]),['NC',s=>s.c.nc],['Cargables',s=>derived(s).carg],['Pozos Emulsión PDBG',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.pdbg:''],['Pozos Encartuchado',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.enc:''],['Booster APD 150 g (pozos)',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.b150:''],['Booster APD 40 g (pozos)',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.b40:''],...SEQ.map(([k,l])=>['Retardo '+l.toLowerCase()+' (ms)',s=>num(s.seq[k])]),['Duración disparo (ms)',s=>seqStats(s).tot],['Duración diseño (ms)',s=>seqStats(s).dd],['Secuencia igual al diseño',s=>seqStats(s).dd==null?'':seqStats(s).dif.length?'No':'Sí'],['Pozos medidos',s=>medStats(s).n],['Largo medido promedio (m)',s=>medStats(s).avg],['Largo medido mín (m)',s=>medStats(s).min],['Largo medido máx (m)',s=>medStats(s).max],['Explosivo',s=>prodName(s)],['Detonadores logger',s=>num(s.carga.deton)],['FC real (kg/m3)',s=>fcInfo(s).real],['FC diseño (kg/m3)',s=>fcInfo(s).dis],['FC real vs diseño (%)',s=>fcInfo(s).dev],['Pozo muestra',s=>s.mue.pozo],['Blaster Report',s=>s.adj.blaster.map(a=>a.name).join(' | ')],['Topografía disparo anterior',s=>s.adj.topoAnt.map(a=>a.name).join(' | ')],['Topografía resultado',s=>s.adj.topoRes.map(a=>a.name).join(' | ')],['DTM disparo anterior',s=>s.ant.dtm.trim()],['DTM resultado',s=>s.res.dtm.trim()],['Detonadores libro',s=>num(s.carga.detonLibro)],['Boosters',s=>usedB(s).map(bTxt).join(' | ')],['Boosters (unid.)',s=>{const q=usedB(s).map(b=>num(b.cant)).filter(x=>x!=null);return q.length?q.reduce((a,b)=>a+b,0):null;}],['Taco',s=>ynTxt(s.carga.taco)],['Taco tipo',s=>s.carga.tacoTipo],['Taco diámetro (m)',s=>num(s.carga.tacoDiam)],['Taco cantidad',s=>num(s.carga.tacoCant)],['Pozos con taco',s=>tacoStats(s).n||''],['Tacos en',s=>tacoStats(s).txt||s.carga.tacoDonde.map(x=>TN[x]||x).join(', ')],['Burden alivio rainura (ms/m)',s=>burVal(s,'rai','rainura').v],['Burden alivio auxiliares (ms/m)',s=>burVal(s,'aux','aux').v],['Burden rainura mediana (m)',s=>{const B=burdenStats(s);return B&&B.rainura?B.rainura.bmed:'';}],['Burden auxiliares mediana (m)',s=>{const B=burdenStats(s);return B&&B.aux?B.aux.bmed:'';}],['UBT',s=>s.vou.ubt],['Pozos voucher',s=>num(s.vou.pozos)],...KG_TYPES.map(([c,ck,l])=>['Kg '+l.toLowerCase(),s=>derived(s).kt[c]]),['Kg suma por tipo',s=>derived(s).kgSum],['Kg total voucher',s=>derived(s).kgTot],['Kg en pozos',s=>derived(s).kg],['Kg por pozo',s=>derived(s).kgPozo],['Factor carga (kg/m3)',s=>derived(s).fc],['Muestra',s=>ynTxt(s.mue.tomada)],['Densidad (g/cm3)',s=>num(s.mue.dens)],['Responsable muestra',s=>s.mue.resp],...CHECKS.map(([k,l])=>[l,s=>ynTxt(s.chk[k])]),['Sobró explosivo',s=>ynTxt(s.sob.exp)],['Sobró Famecorte',s=>ynTxt(s.sob.fame)],['Fotos',s=>`${photoCount(s)} de ${reqN(s)}`],['Avisos',s=>alerts(s).filter(a=>a.lvl!=='info').length],['Detalle avisos',s=>alerts(s).filter(a=>a.lvl!=='info').map(a=>a.msg).join(' | ')],['Observaciones',s=>s.obs.trim()],['Confirmado por',s=>s.conf.at?s.conf.by:''],['Confirmado el',s=>s.conf.at?fdt(s.conf.at):'']];
+const CSV_COLS=[['Tipo',s=>TIPOS[s.tipo]],['Frente',s=>s.d.frente],['Nivel',s=>s.d.nivel],['Doble zapatera',s=>ynTxt(s.d.dz)],['Fecha',s=>s.d.fecha],['Turno',s=>s.d.turno],['Jefe de turno',s=>s.d.jefe],['Jefe de nivel',s=>s.d.jefeNivel],['Operador jumbo',s=>s.d.operador],['Código jumbo',s=>s.d.jumbo],['Modelo jumbo',s=>s.eq.modelo],['Sistema navegación',s=>sisTxt(s.eq.nav)],['Sistema posicionamiento',s=>sisTxt(s.eq.pos)],...INSP.map(([k,l])=>[l,s=>ynTxt(s.insp[k])]),['Ancho (m)',s=>num(s.d.ancho)],['Alto (m)',s=>num(s.d.alto)],['Largo avance (m)',s=>num(s.d.avance)],['Factor perforación (m/m3)',s=>s.tipo==='perf'&&perfFactor(s)?perfFactor(s).f:''],['SOBRE anterior (%)',s=>num(s.ant.sobre)],['SUBE anterior (%)',s=>num(s.ant.sube)],['Desarrollo horizontal anterior (m)',s=>num(s.ant.des)],['SOBRE resultado (%)',s=>num(s.res.sobre)],['SUBE resultado (%)',s=>num(s.res.sube)],['Desarrollo horizontal resultado (m)',s=>num(s.res.des)],['Unidad geotécnica',s=>s.geo.ugt],['Litología',s=>s.geo.lito],['Estructuras',s=>s.geo.est.join(', ')],['Detalle estructuras',s=>s.geo.estDet],['Presencia de agua',s=>ynTxt(s.geo.agua)],['Área (m2)',s=>derived(s).g?.area],['Tiros diseño',s=>s.v>=2?designCounts(s).tot||'':''],['Total tiros',s=>derived(s).tot],...TYPES.map(t=>[t[1],s=>s.c[t[0]]]),['NC',s=>s.c.nc],['Cargables',s=>derived(s).carg],['Pozos Emulsión PDBG',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.pdbg:''],['Pozos Encartuchado',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.enc:''],['Booster APD 150 g (pozos)',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.b150:''],['Booster APD 40 g (pozos)',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.b40:''],...SEQ.map(([k,l])=>['Retardo '+l.toLowerCase()+' (ms)',s=>num(s.seq[k])]),['Duración disparo (ms)',s=>seqStats(s).tot],['Duración diseño (ms)',s=>seqStats(s).dd],['Secuencia igual al diseño',s=>seqStats(s).dd==null?'':seqStats(s).dif.length?'No':'Sí'],['Pozos medidos',s=>medStats(s).n],['Largo medido promedio (m)',s=>medStats(s).avg],['Largo medido mín (m)',s=>medStats(s).min],['Largo medido máx (m)',s=>medStats(s).max],['Explosivo',s=>prodName(s)],['Detonadores logger',s=>num(s.carga.deton)],['FC real (kg/m3)',s=>fcInfo(s).real],['FC diseño (kg/m3)',s=>fcInfo(s).dis],['FC real vs diseño (%)',s=>fcInfo(s).dev],['Pozo muestra',s=>s.mue.pozo],['Blaster Report',s=>s.adj.blaster.map(a=>a.name).join(' | ')],['Topografía disparo anterior',s=>s.adj.topoAnt.map(a=>a.name).join(' | ')],['Topografía resultado',s=>s.adj.topoRes.map(a=>a.name).join(' | ')],['DTM disparo anterior',s=>s.ant.dtm.trim()],['DTM resultado',s=>s.res.dtm.trim()],['Detonadores libro',s=>num(s.carga.detonLibro)],['Boosters',s=>usedB(s).map(bTxt).join(' | ')],['Boosters (unid.)',s=>{const q=usedB(s).map(b=>num(b.cant)).filter(x=>x!=null);return q.length?q.reduce((a,b)=>a+b,0):null;}],['Taco',s=>ynTxt(s.carga.taco)],['Taco tipo',s=>s.carga.tacoTipo],['Taco diámetro (m)',s=>num(s.carga.tacoDiam)],['Taco cantidad',s=>num(s.carga.tacoCant)],['Pozos con taco',s=>tacoStats(s).n||''],['Tacos en',s=>tacoStats(s).txt||s.carga.tacoDonde.map(x=>TN[x]||x).join(', ')],['Burden alivio rainura (ms/m)',s=>burVal(s,'rai','rainura').v],['Burden alivio auxiliares (ms/m)',s=>burVal(s,'aux','aux').v],['Burden rainura mediana (m)',s=>{const B=burdenStats(s);return B&&B.rainura?B.rainura.bmed:'';}],['Burden auxiliares mediana (m)',s=>{const B=burdenStats(s);return B&&B.aux?B.aux.bmed:'';}],['UBT',s=>s.vou.ubt],['Pozos voucher',s=>num(s.vou.pozos)],...KG_TYPES.map(([c,ck,l])=>['Kg '+l.toLowerCase(),s=>derived(s).kt[c]]),['Kg suma por tipo',s=>derived(s).kgSum],['Kg total voucher',s=>derived(s).kgTot],['Kg en pozos',s=>derived(s).kg],['Kg por pozo',s=>derived(s).kgPozo],['Factor carga (kg/m3)',s=>derived(s).fc],['Muestra',s=>ynTxt(s.mue.tomada)],['Densidad (g/cm3)',s=>num(s.mue.dens)],['Responsable muestra',s=>s.mue.resp],...CHECKS.map(([k,l])=>[l,s=>ynTxt(s.chk[k])]),['Sobró explosivo',s=>ynTxt(s.sob.exp)],['Sobró Famecorte',s=>ynTxt(s.sob.fame)],['Fotos',s=>`${photoCount(s)} de ${reqN(s)}`],['Avisos',s=>alerts(s).filter(a=>a.lvl!=='info').length],['Detalle avisos',s=>alerts(s).filter(a=>a.lvl!=='info').map(a=>a.msg).join(' | ')],['Observaciones',s=>s.obs.trim()],['Confirmado por',s=>s.conf.at?s.conf.by:''],['Confirmado el',s=>s.conf.at?fdt(s.conf.at):''],['SUBE piso anterior (%)',s=>num(s.ant.pis)],['SUBE piso resultado (%)',s=>num(s.res.pis)],['Pozos Famecorte',s=>s.tipo==='carg'&&hasLoad(s)?loadStats(s).tot.fam:'']];
 function buildCSV(states){return '﻿'+[CSV_COLS.map(c=>csvCell(c[0])).join(';'),...states.map(s=>CSV_COLS.map(c=>csvCell(c[1](s))).join(';'))].join('\r\n');}
 
 const DEMO={d:{frente:'Cx 32 fw c29',fecha:'2026-11-20',turno:'B',jefe:'Hernán Flores',operador:'Jorge Mendoza',ancho:'4',alto:'4',avance:'1.5',diam:'52'},c:{corona:9,cajas:8,aux:15,zap:7,rainura:16,vacio:2,revisar:0,nc:0},carga:{prod:'Emulsión PDBG',acc:[],deton:''},vou:{pozos:'44',kg:'106.7'},mue:{tomada:'si',dens:'1.15',resp:'Juan Castro'},sob:{exp:'no',fame:'no'},chk:{carguio:'si',perforacion:'si',apoyo:'si',diagrama:'si'},obs:'Perforación de rotura largo promedio 1.5 metros'};
@@ -3012,8 +3085,8 @@ $('#vPrint').onclick=()=>{$('#printRoot').innerHTML=reportBody(S,stampNow());try
 $('#bSendCk').onclick=()=>sendChecklist();
 document.addEventListener('click',e=>{const b=e.target.closest('#bUsePrev'); if(!b) return; const r=hRecs&&hRecs.find(x=>x.id===b.dataset.rec); if(!r) return; const x=normalize(r.state);
   const prev=JSON.stringify([S.ant,S.adj.topoAnt]);
-  S.ant={dtm:x.res.dtm,sobre:x.res.sobre,sube:x.res.sube,des:x.res.des}; S.adj.topoAnt=JSON.parse(JSON.stringify(x.adj.topoRes||[]));
-  fillInputs(); renderAdj(); refresh(); toast('Se copiaron SOBRE, SUBE, desarrollo, DTM e informe de topografía del disparo anterior.',{label:'Deshacer',fn:()=>{const [a,t]=JSON.parse(prev);S.ant=a;S.adj.topoAnt=t;fillInputs();renderAdj();refresh();}});});
+  S.ant={dtm:x.res.dtm,sobre:x.res.sobre,sube:x.res.sube,pis:x.res.pis,des:x.res.des}; S.adj.topoAnt=JSON.parse(JSON.stringify(x.adj.topoRes||[]));
+  fillInputs(); renderAdj(); refresh(); toast('Se copiaron SOBRE, SUBE, SUBE Piso, desarrollo, DTM e informe de topografía del disparo anterior.',{label:'Deshacer',fn:()=>{const [a,t]=JSON.parse(prev);S.ant=a;S.adj.topoAnt=t;fillInputs();renderAdj();refresh();}});});
 $('#bBackup').onclick=async()=>{const F={}; for(const k in S.adj) for(const a of S.adj[k]){try{const b=await adjBlob(a); if(b) F[a.id]={name:a.name,data:await blobUrl(b)};}catch(_){}}
   saveFile(`respaldo_DMC_${slug(S.d.frente)}_${S.d.fecha||today()}.json`,JSON.stringify(Object.keys(F).length?Object.assign({},S,{_files:F}):S),'application/json');};
 $('#bNew').onclick=$('#bNew2').onclick=e=>{if(hRecs===null) confirmTap(e.currentTarget,newChecklist); else newChecklist();};
@@ -3054,7 +3127,7 @@ if(window.claude&&window.claude.hot&&window.claude.hot.ready) window.claude.hot.
 </script>
 <script>
 {
-  const BUILD='chk-dmc-45da93f2';
+  const BUILD='chk-dmc-02e3ae97';
   /* actualizaciones: el service worker baja la versión nueva en segundo plano; se avisa "descargando" y luego "lista" */
   if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)) addEventListener('load',async()=>{
     const sw=navigator.serviceWorker, had=!!sw.controller, U=(s,o)=>{try{window.chkUpd&&window.chkUpd(s,o);}catch(e){}}; let shown=false, down=false;
