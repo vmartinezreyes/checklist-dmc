@@ -381,10 +381,11 @@ body.lock{overflow:hidden}
 .vibsvg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff;margin:4px 0}
 .vgch{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.vgch .tchip{min-height:38px;padding:5px 12px;font-size:13.5px}.vgch .tchip b.x{color:var(--err);font-weight:800}
 .vgtx{margin:4px 0;font-size:13.5px;line-height:1.4}.vsel{margin-top:2px}
+.vzw{position:relative;cursor:zoom-in}.vzw.vzp{cursor:default}.vzi{position:absolute;right:8px;top:8px;min-width:34px;min-height:34px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;font-size:17px;line-height:1;color:var(--ink);padding:0;cursor:zoom-in}.vzw.vzp .vzi{top:16px}
 .vplan{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff;margin:10px 0 2px;max-height:460px}
 .vlg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;margin:4px 0}.vlg span{white-space:nowrap}.vlg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-sizing:border-box}
 .vbtns{display:flex;gap:8px;flex-wrap:wrap}
-.rep .vibsvg{border:0;margin:6px 0 2px;max-height:62mm}.rep .vtwo .plan svg.vplan{max-height:64mm;margin:4px 0 0}.rep .vtwo .vgt td,.rep .vtwo .vgt th{padding:3px 5px}
+.rep .vibsvg{border:0;margin:6px 0 2px;max-height:62mm}.rep .vchart{max-height:72mm}.rep .vtwo .plan svg.vplan{max-height:64mm;margin:4px 0 0}.rep .vtwo .vgt td,.rep .vtwo .vgt th{padding:3px 5px}
 .cmpt{width:100%;border-collapse:collapse;font-size:14px}
 .cmpt th{font-size:12px;font-weight:700;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1.5px solid var(--line)}
 .cmpt td{padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -2522,8 +2523,11 @@ function analyzeVib(R){
   const e0=t0, eN=Math.min(nb,Math.ceil((tb(kEnd)+0.25-t0)/0.0005)), e2=[];
   for(let k=0;k<eN;k+=4){let m=0; for(let j=k;j<Math.min(eN,k+4);j++) if(env[j]>m) m=env[j]; e2.push(Math.round(m*100)/100);}
   const e5=[]; for(let k=0;k<Math.min(eN,24000);k++) e5.push(Math.round(env[k]*100)/100);
+  const cand=[0,1,2].filter(i=>!drift.includes(i)), wc=(cand.length?cand:[0,1,2]).reduce((a,b)=>pkf[b]>pkf[a]?b:a);
+  const wdt=Math.max(0.00025,1/fs), wb=wdt*fs, wn=Math.min(Math.ceil(n/wb),Math.ceil(12/wdt)), wq=new Int16Array(wn*2), Fc=F[wc], cl=v=>v>32767?32767:v<-32768?-32768:v;
+  for(let k=0;k<wn;k++){const a=Math.floor(k*wb), e=Math.min(n,Math.max(a+1,Math.floor((k+1)*wb))); let lo=Infinity,hi=-Infinity; for(let j=a;j<e;j++){const v=Fc[j]; if(v<lo) lo=v; if(v>hi) hi=v;} if(lo===Infinity){lo=0;hi=0;} wq[2*k]=cl(Math.round(lo*10)); wq[2*k+1]=cl(Math.round(hi*10));}
   return {fs:Math.round(fs),t0,dur:Math.round((tb(kEnd))*1000)/1000,ppv:Math.round(ppv*10)/10,tppv:Math.round((t0+ip/fs)*10000)/10,pk:pk.map(x=>Math.round(x*10)/10),
-    noise:Math.round(noise*100)/100,thr:Math.round(thr*100)/100,on,amp,e0,env:e2,env5:e5,_env:env,drift,pkf:pkf.map(x=>Math.round(x*10)/10)};
+    noise:Math.round(noise*100)/100,thr:Math.round(thr*100)/100,on,amp,e0,env:e2,env5:e5,_env:env,wv:{c:wc,dt:Math.round(wdt*1e9)/1e6,t0:Math.round(t0*1e6)/1e3},_wq:wq,drift,pkf:pkf.map(x=>Math.round(x*10)/10)};
 }
 /* Lector del archivo .IDFW de Instantel (Minimate): bloques de 512 muestras por canal, crudos (16 bits) o comprimidos (diferencias de 0, 4, 8, 12 o 16 bits).
    Formato descifrado a partir de los archivos de DMC; se verifica contra los peaks que el equipo guarda en la cabecera. 0,0789 mm/s por cuenta. */
@@ -2613,7 +2617,8 @@ async function readVib(){
     const head=new Uint8Array(await b.slice(0,16).arrayBuffer()), isI=/\.idfw$/i.test(a.name)||String.fromCharCode(...head.slice(6,15))==='Instantel';
     const R=isI?parseIDFW(await b.arrayBuffer(),a.name):parseVib(await b.text()), A=analyzeVib(R);
     let B=null, M=null; try{B=await blasterDets();}catch(_){B=null;} if(B) M=vibMatch(A,B);
-    const {_env,...keep}=A;
+    const {_env,_wq,...keep}=A;
+    if(_wq&&keep.wv){let end=(A.dur*1000||0)+400; if(M) for(const d of M.dets) end=Math.max(end,(d[1]-M.o)/M.k+400); const nb=Math.min(_wq.length>>1,Math.max(1,Math.ceil((end-keep.wv.t0)/keep.wv.dt))); keep.wv={...keep.wv,b64:b64i16(_wq.subarray(0,2*nb))};} else keep.wv=null;
     S.vibA={f:a.name,sn:R.sn,date:R.date,time:R.time,ch:R.ch||['Tran','Vert','Long'],...keep,bl:B?{f:B.name,n:B.dets.length,date:B.date}:null,m:M};
     VIBR.busy=false; persist(); renderVib(); refresh();}
   catch(e){VIBR.busy=false; VIBR.err=e&&e.message&&!/^[A-Z]\w+Error/.test(e.message)?e.message:'No se pudo leer el registro. Usa el archivo .IDFW del Minimate o el ASCII (.TXT) exportado desde Blastware.'; renderVib();}
@@ -2622,6 +2627,55 @@ function vibCounts(A){const c={ok:0,deb:0,sup:0,sin:0,nr:0}; if(A&&A.m) for(cons
 const vibListTxt=(A,st)=>A&&A.m?A.m.dets.filter(d=>d[2]===st).sort((a,b)=>a[1]-b[1]).map(d=>`N° ${d[0]} (${fmt(d[1],0)} ms)`).join(', '):'';
 const vibSinTxt=A=>vibListTxt(A,'sin');
 const vibDriftTxt=A=>A&&A.drift&&A.drift.length?`Canal ${A.drift.map(i=>(A.ch||['Tran','Vert','Long'])[i]).join(' y ')} con deriva lenta (no es vibración de la tronadura): peak ${A.drift.map(i=>fmt(A.pk[i],1)).join(' y ')} mm/s con la deriva y ${A.drift.map(i=>fmt(A.pkf[i],1)).join(' y ')} mm/s sin ella. Revisar el acople del geófono.`:'';
+const WVC={k:null,a:null}, VMK='#C0392B', VLN='#1f4e79', VDK='#0F3D3E', VDB='#E67E22', MES3=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+function b64i16(q){const u=new Uint8Array(q.buffer,q.byteOffset,q.byteLength); let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s);}
+function wvArr(w){if(WVC.k!==w.b64){let a; try{const s=atob(w.b64), u=new Uint8Array(s.length&~1); for(let i=0;i<u.length;i++) u[i]=s.charCodeAt(i); a=new Int16Array(u.buffer);}catch(_){a=new Int16Array(0);} WVC.k=w.b64; WVC.a=a;} return WVC.a;}
+function vibDT(A){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(A.date||''); return (m?`${+m[3]}-${MES3[+m[2]-1]}-${m[1]}`:'')+(A.time?(m?' ':'')+A.time:'');}
+function vibRN(A){const m=A.bl&&/_([A-Z])\.(?:xlsx?|csv)$/i.exec(A.bl.f||''); return m?'report '+m[1].toUpperCase():'report';}
+const vMs=v=>(v<0?'−':'')+Math.abs(Math.round(v));
+function vibChart(A,M,g,rep){
+  const w=A&&A.wv, grp=g&&g!=='all'&&M&&M.G[g]&&M.G[g].dets.length?g:null;
+  if(!w||!w.b64||!A.m||!A.m.dets.length) return vibSVG(A,rep,grp?vibGrpWin(A,M,grp):null);
+  const Q=wvArr(w), nb=Q.length>>1; if(!nb) return '';
+  const o=A.m.o,k=A.m.k, toB=tr=>tr*k+o, toR=tb=>(tb-o)/k, chn=(A.ch||['Tran','Vert','Long'])[w.c]||'', RN=vibRN(A);
+  const so=(a,b)=>a[1]-b[1]||a[0]-b[0], ALL=A.m.dets.filter(d=>d[2]!=='nr').sort(so), GD=grp?M.G[grp].dets.filter(d=>d[2]!=='nr').sort(so):ALL; if(!GD.length) return '';
+  const T0=GD[0][1], T1=GD[GD.length-1][1];
+  let xa=grp?T0-(grp==='rai'?30:50):T0-250, xb=grp?T1+(grp==='rai'?35:70):T1+240;
+  xa=Math.max(xa,toB(w.t0)); xb=Math.min(xb,toB(w.t0+nb*w.dt)); if(!(xb>xa+5)) return '';
+  const W=1200,H=480,l=76,r=18,t=96,b=58,pw=W-l-r,ph=H-t-b, X=v=>l+pw*(v-xa)/(xb-xa), F1=v=>Math.round(v*10)/10, NS=' vector-effect="non-scaling-stroke"';
+  const bi=tb=>Math.floor((toR(tb)-w.t0)/w.dt), i0=Math.max(0,bi(xa)), i1=Math.min(nb-1,bi(xb));
+  let mx=0; for(let i=i0;i<=i1;i++){const a=-Q[2*i], c=Q[2*i+1]; if(a>mx) mx=a; if(c>mx) mx=c;} mx=Math.max(0.5,mx/10);
+  const top=mx*(grp?1.12:1.42), bot=-mx*1.08, Y=v=>t+ph*(top-v)/(top-bot);
+  const nbin=i1-i0+1, cols=Math.max(1,Math.min(nbin,Math.round(pw*2))), per=nbin/cols;
+  let p=''; for(let c=0;c<cols;c++){const a=i0+Math.floor(c*per), e=Math.max(a+1,Math.min(i1+1,i0+Math.floor((c+1)*per))); let lo=32767,hi=-32768; for(let i=a;i<e;i++){if(Q[2*i]<lo) lo=Q[2*i]; if(Q[2*i+1]>hi) hi=Q[2*i+1];} const xx=F1(X(toB(w.t0+(a+e)/2*w.dt))); p+=`${c?'L':'M'}${xx} ${F1(Y(hi/10))}L${xx} ${F1(Y(lo/10))}`;}
+  const sp=top-bot, sy=[1,2,5,10,20,25,50,100,200,250,500,1000,2000].find(v=>sp/v<=8)||5000;
+  let gy=''; for(let v=Math.ceil(bot/sy)*sy;v<=top+1e-9;v+=sy){const yy=F1(Y(v)); gy+=`<line x1="${l}" x2="${W-r}" y1="${yy}" y2="${yy}" stroke="#e6e6e6"${NS}/><line x1="${l-5}" x2="${l}" y1="${yy}" y2="${yy}" stroke="#222"${NS}/><text x="${l-9}" y="${F1(yy+4.5)}" text-anchor="end" font-size="13" fill="#222">${vMs(v)}</text>`;}
+  const xs=xb-xa; let gx='';
+  if(grp){const mn=xs>1500?50:10; for(let v=Math.ceil(xa/mn)*mn;v<=xb+1e-9;v+=mn){const xx=F1(X(v)); gx+=`<line x1="${xx}" x2="${xx}" y1="${t+ph}" y2="${t+ph+4}" stroke="#222"${NS}/>`;}
+    let lx=-1e9; for(const T of [...new Set(ALL.map(d=>d[1]))]){if(T<xa||T>xb) continue; const xx=X(T); if(xx-lx<38) continue; lx=xx; gx+=`<line x1="${F1(xx)}" x2="${F1(xx)}" y1="${t+ph}" y2="${t+ph+8}" stroke="#222"${NS}/><text x="${F1(xx)}" y="${t+ph+24}" text-anchor="middle" font-size="13" fill="#222">${vMs(T)}</text>`;}}
+  else{const mj=xs>2600?250:xs>1300?100:50, mn=mj/5; for(let v=Math.ceil(xa/mn)*mn;v<=xb+1e-9;v+=mn){const xx=F1(X(v)), M5=Math.abs(v/mj-Math.round(v/mj))<1e-6; gx+=`<line x1="${xx}" x2="${xx}" y1="${t+ph}" y2="${t+ph+(M5?8:4)}" stroke="#222"${NS}/>`+(M5?`<text x="${xx}" y="${t+ph+24}" text-anchor="middle" font-size="13" fill="#222">${vMs(v)}</text>`:'');}}
+  const U=new Map(); for(const d of ALL){if(d[1]<xa||d[1]>xb) continue; const e=U.get(d[1])||{n:[],st:d[2]}; e.n.push(d[0]); if(d[2]==='sin') e.st='sin'; U.set(d[1],e);}
+  let mk='', fl=''; const halo=' stroke="#ffffff" stroke-width="4" paint-order="stroke" stroke-linejoin="round"';
+  for(const [T,e] of U){const xx=F1(X(T));
+    if(e.st==='sin'){mk+=`<line x1="${xx}" x2="${xx}" y1="${t}" y2="${t+ph}" stroke="${VMK}" stroke-width="${grp?2:1.6}" stroke-dasharray="7 4"${NS}/>`; const nn='N°'+e.n.join(', ');
+      fl+=grp?`<text x="${xx}" y="${t+20}" text-anchor="middle" font-size="15" font-weight="700" fill="${VMK}"${halo}>falta</text><text x="${xx}" y="${t+38}" text-anchor="middle" font-size="15" font-weight="700" fill="${VMK}"${halo}>${nn}</text>`
+        :`<text transform="translate(${F1(xx-4)} ${t+6}) rotate(-90)" text-anchor="end" font-size="12" font-weight="700" fill="${VMK}"${halo}>falta · ${nn} · ${vMs(T)} ms</text>`;}
+    else mk+=`<line x1="${xx}" x2="${xx}" y1="${t}" y2="${t+ph}" stroke="#111111" stroke-width="${grp?1.3:0.9}" stroke-dasharray="1.5 3"${NS}/>`;}
+  const pk=T=>{const a=Math.max(i0,bi(T-1)), e=Math.min(i1,bi(T+10)); let hi=-32768; for(let i=a;i<=e;i++) if(Q[2*i+1]>hi) hi=Q[2*i+1]; return hi>-32768?hi/10:0;};
+  const placed=[]; let lb='';
+  for(const d of ALL){if(d[2]==='sin'||d[1]<xa+2||d[1]>xb-2) continue; const xx=X(d[1]); let yy=Y(pk(d[1])+top*0.025)-2;
+    for(const q of placed.slice(-4)) if(Math.abs(q[0]-xx)<(grp?26:20)&&Math.abs(q[1]-yy)<(grp?17:14)) yy=q[1]-(grp?18:15);
+    yy=Math.max(t+13,yy); placed.push([xx,yy]);
+    lb+=`<text x="${F1(xx)}" y="${F1(yy)}" text-anchor="middle" font-size="${grp?15:12}" font-weight="700" fill="${d[2]==='deb'?VDB:VMK}"${grp?halo:''}>${d[0]}</text>`;}
+  const c={ok:0,deb:0,sup:0,sin:0}; GD.forEach(d=>c[d[2]]=(c[d[2]]||0)+1); const ns=GD.map(d=>d[0]);
+  const file=`${A.f||'registro'} · ${vibDT(A)} · canal ${chn}`, title=grp?`${VGN[grp]} · N°${Math.min(...ns)} a ${Math.max(...ns)} del ${RN} (${vMs(T0)} a ${vMs(T1)} ms) · ${file}`:file;
+  const leg=`Líneas = blaster ${RN} (eje en tiempo del report) · roja = sin pulso · número = N° de detonador del ${RN}${c.deb?' · número naranjo = pulso débil':''}`;
+  const cnt=`${GD.length} detonadores${grp?'':' en el '+RN} · ${c.ok+c.deb} con pulso${c.deb?` (${c.deb} ${c.deb>1?'débiles':'débil'})`:''}${c.sup?` · ${c.sup} superpuestos`:''} · ${c.sin} sin pulso`;
+  return `<svg class="vibsvg vchart" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="DejaVu Sans, Verdana, Arial, Helvetica, sans-serif" role="img" aria-label="${esc(title)}"><rect width="${W}" height="${H}" fill="#ffffff"/>`+
+    `<text x="${W/2}" y="30" text-anchor="middle" font-size="${title.length>104?15:17}" font-weight="700" fill="${VDK}">${esc(title)}</text><text x="${W/2}" y="55" text-anchor="middle" font-size="13" fill="#444444">${esc(leg)}</text><text x="${W/2}" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#7f7f7f">${esc(cnt)}</text>`+
+    `${gy}<line x1="${l}" x2="${W-r}" y1="${F1(Y(0))}" y2="${F1(Y(0))}" stroke="#999999" stroke-width="0.6"${NS}/><path d="${p}" fill="none" stroke="${VLN}" stroke-width="${grp?1.1:0.9}" stroke-linejoin="round"${NS}/>${mk}${lb}${fl}`+
+    `<rect x="${l}" y="${t}" width="${pw}" height="${ph}" fill="none" stroke="#222222" stroke-width="1"${NS}/>${gx}<text x="${l+pw/2}" y="${H-12}" text-anchor="middle" font-size="14" fill="#222">Tiempo del blaster ${RN} (ms)</text><text transform="translate(22 ${t+ph/2}) rotate(-90)" text-anchor="middle" font-size="14" fill="#222">Velocidad canal ${esc(chn)} (mm/s)</text></svg>`;
+}
 function vibSVG(A,rep,Z){
   if(!A||!A.env||!A.env.length) return '';
   const fine=!!(Z&&A.env5&&A.env5.length), ev=fine?A.env5:A.env, dt=fine?0.0005:0.002;
@@ -2653,7 +2707,9 @@ function vibLib(st){const P=st.plan, L=P.lib&&LIB[P.lib]; return L&&L.img&&P.img
 function vibMap(st,A){
   if(!A||!A.m||!A.m.dets.length||st.v<2) return null;
   const D=A.m.dets.slice().sort((a,b)=>a[1]-b[1]||a[0]-b[0]), P=st.plan, L=vibLib(st), ld=hasLoad(st);
-  const F=P.holes.filter(h=>h.t!=='marca'&&h.t!=='vacio'&&!h.nc&&!h.roto&&(ld?!!h.exp:true)); if(!F.length) return null;
+  const F=P.holes.filter(h=>h.t!=='marca'&&h.t!=='vacio'&&!h.nc&&!h.roto&&(ld?!!h.exp:true));
+  if(!F.length){const sg=vibSegs(D); if(!sg) return null; const G={}; D.forEach(d=>{const g=sg(d); (G[g]||(G[g]={dets:[],holes:[]})).dets.push(d);});
+    return {pos:false,seg:true,nF:0,nD:D.length,H:new Map(),G,gs:VGR.map(x=>x[0]).filter(g=>G[g]&&G[g].dets.length)};}
   const dm=h=>{const m=/^d(\d+)$/.exec(h.id||''), x=m&&L&&L.holes[+m[1]-1]; return x&&x.d!=null&&x.t===h.t&&!h.ex?+x.d:null;};
   const pos=!!L, key=new Map(), idx=new Map(P.holes.map((h,i)=>[h,i])), gOf=t=>VG_OF[t]||'aux';
   if(pos){const des=F.filter(h=>dm(h)!=null);
@@ -2664,6 +2720,17 @@ function vibMap(st,A){
   D.forEach((d,i)=>{const h=O[i], g=h?gOf(h.t):last; last=g; grp(g).dets.push(d); if(h){H.set(h.id,{n:d[0],d:d[1],st:d[2],g,dm:pos?dm(h):null}); grp(g).holes.push(h.id);}});
   O.slice(D.length).forEach(h=>{const g=gOf(h.t); grp(g).holes.push(h.id); H.set(h.id,{n:null,d:null,st:'nd',g,dm:pos?dm(h):null});});
   return {pos,nF:F.length,nD:D.length,H,G,gs:VGR.map(x=>x[0]).filter(g=>G[g]&&G[g].dets.length)};
+}
+/* Sin plano con pozos: los grupos salen de las series del Blaster Report (tramos con el mismo intervalo entre retardos).
+   Primera serie = rainura, segunda = auxiliares, última = zapateras y las del medio = contorno. Es una estimación. */
+function vibSegs(D){
+  const U=[...new Set(D.map(d=>d[1]))].sort((a,b)=>a-b); if(U.length<6) return null;
+  const runs=[]; let cur=null;
+  U.forEach((u,i)=>{const gp=i<U.length-1?U[i+1]-u:u-U[i-1]; if(cur&&Math.abs(gp-cur.g)<=Math.max(2,cur.g*0.1)) cur.u.push(u); else {cur={g:gp,u:[u]}; runs.push(cur);}});
+  let i; while(runs.length>1&&(i=runs.findIndex(r=>r.u.length<3))>=0){ if(i<runs.length-1) runs[i+1].u=runs[i].u.concat(runs[i+1].u); else runs[i-1].u=runs[i-1].u.concat(runs[i].u); runs.splice(i,1); }
+  if(runs.length<2) return null;
+  const m=new Map(); runs.forEach((r,j)=>{const g=j===0?'rai':j===runs.length-1?'zap':j===1?'aux':'con'; r.u.forEach(u=>m.set(u,g));});
+  return d=>m.get(d[1])||'aux';
 }
 function vibGrpWin(A,M,g){const T=M.G[g].dets.map(d=>(d[1]-A.m.o)/A.m.k); return {a:(Math.min(...T)-25)/1000,b:(Math.max(...T)+(g==='rai'?60:110))/1000,lab:true,tit:VGN[g]};}
 function vibGrpTxt(M,g){const L=M.G[g].dets, c={ok:0,deb:0,sup:0,sin:0,nr:0}; L.forEach(d=>c[d[2]]++); const ns=L.map(d=>d[0]), ds=L.map(d=>d[1]);
@@ -2683,11 +2750,11 @@ function vibPlanSVG(st,M,g,sel,rep){
     if(sel===h.id) top+=`<circle cx="${cx}" cy="${cy}" r="${f(14*z)}" fill="none" stroke="#16181a" stroke-width="2.4" stroke-dasharray="4 3"/>`+(I.n!=null&&I.st!=='sin'?`<text x="${cx}" y="${f(cy-17*z)}" text-anchor="middle" font-size="${f(14*z)}" font-weight="800" fill="#16181a" stroke="#ffffff" stroke-width="3.5" paint-order="stroke">${I.n}</text>`:'');
     if(!rep) top+=`<circle data-vh="${esc(h.id)}" cx="${cx}" cy="${cy}" r="18" fill="#000000" fill-opacity="0"/>`;
   }
-  return `<svg class="vplan" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${V.W} ${f(V.H)}" role="img" aria-label="Plano con el estado de cada detonador" font-family="Arial, Helvetica, sans-serif">${V.base}${ov}${top}</svg>`;
+  return `<svg class="vplan" xmlns="http://www.w3.org/2000/svg" width="${V.W}" height="${f(V.H)}" viewBox="0 0 ${V.W} ${f(V.H)}" role="img" aria-label="Plano con el estado de cada detonador" font-family="Arial, Helvetica, sans-serif">${V.base}${ov}${top}</svg>`;
 }
 function vibPlanLg(M){const c={ok:0,deb:0,sup:0,sin:0,nd:0}; for(const v of M.H.values()) c[v.st]=(c[v.st]||0)+1;
   return [['ok','Con pulso'],['deb','Pulso débil'],['sup','Superpuesto'],['sin','Sin pulso visible']].filter(([k])=>c[k]||k==='ok').map(([k,l])=>`<span><i style="background:${VIBST[k][1]}"></i>${l} ${c[k]}</span>`).join('')+(c.nd?`<span><i style="background:#fff;border:1.5px dashed #4b5563"></i>Sin detonador en el reporte ${c.nd}</span>`:'')+(c.nr?`<span><i style="background:${VIBST.nr[1]}"></i>Fuera del registro ${c.nr}</span>`:'')+`<span><i style="background:#fff;border:1.5px solid #a3a8b0"></i>Sin carga / NC / roto</span>`;}
-function vibPlanNote(M){return `Ubicación estimada: los pozos cargados se ordenan según la secuencia del plano tipo y se cruzan con el Blaster Report ordenado por retardo.${M.nF!==M.nD?` El plano tiene ${M.nF} ${pl(M.nF,'pozo cargado','pozos cargados')} y el reporte ${M.nD} ${pl(M.nD,'detonador','detonadores')}: revisa la ubicación con cuidado.`:''}`;}
+function vibPlanNote(M){return M.seg?'Grupos estimados con las series del Blaster Report (tramos con el mismo intervalo): la primera serie es la rainura y la última las zapateras.':`Ubicación estimada: los pozos cargados se ordenan según la secuencia del plano tipo y se cruzan con el Blaster Report ordenado por retardo.${M.nF!==M.nD?` El plano tiene ${M.nF} ${pl(M.nF,'pozo cargado','pozos cargados')} y el reporte ${M.nD} ${pl(M.nD,'detonador','detonadores')}: revisa la ubicación con cuidado.`:''}`;}
 function renderVib(){
   const el=$('#vibRead'); if(!el) return; const A=S.vibA, a=(S.adj.vib||[])[0];
   if(!a&&!A){setH(el,'');return;}
@@ -2704,7 +2771,7 @@ function renderVib(){
   const chips=gs.length>1?`<div class="vgch" role="group" aria-label="Ver por tipo de pozo"><button type="button" class="tchip" data-vibg="all" aria-pressed="${g==='all'}">Todo</button>${gs.map(k=>{const n=M.G[k].dets.filter(d=>d[2]==='sin').length;return `<button type="button" class="tchip" data-vibg="${k}" aria-pressed="${g===k}">${esc(VGN[k])}${n?` <b class="x">✗${n}</b>`:''}</button>`;}).join('')}</div>`:'';
   const gline=GT?`<p class="vgtx"><b>${esc(VGN[g])}:</b> ${esc(GT.txt)} · con pulso ${GT.c.ok} · débil ${GT.c.deb} · superpuestos ${GT.c.sup} · sin pulso <b${GT.c.sin?` style="color:${VIBST.sin[1]}"`:''}>${GT.c.sin}</b>${GT.sin?` (${esc(GT.sin)})`:''}</p>`:'';
   const info=sI&&sH?`<p class="vgtx vsel"><b>${esc(TN1[sH.t]||'Pozo')}</b>${sI.n!=null?` · N° ${sI.n} · ${fmt(sI.d,0)} ms`:' · sin detonador en el reporte'}${sI.dm!=null?` <small>(diseño ${fmt(sI.dm,0)} ms)</small>`:''} · <b style="color:${sI.st==='nd'?'#4b5563':VIBST[sI.st][1]}">${sI.st==='nd'?'sin dato':esc(VIBST[sI.st][0])}</b></p>`:`<p class="hint" style="margin:2px 0 0">Toca un pozo para ver su detonador.</p>`;
-  const plan=M&&M.pos?`${vibPlanSVG(S,M,g,VIBR.sel)}${info}<div class="vlg">${vibPlanLg(M)}</div><p class="hint">${esc(vibPlanNote(M))}</p>`:M&&!M.pos?`<p class="hint">Para ver cada detonador en el plano se necesita un plano tipo (NP o UCL), porque ahí está el orden de salida de cada pozo. Los botones por tipo de pozo se arman con la secuencia y la cantidad de pozos de cada tipo.</p>`:'';
+  const plan=M&&M.pos?`<div class="vzw vzp">${vibPlanSVG(S,M,g,VIBR.sel)}<button type="button" class="vzi" data-vzoom="plan" aria-label="Ampliar el plano">⤢</button></div>${info}<div class="vlg">${vibPlanLg(M)}</div><p class="hint">${esc(vibPlanNote(M))}</p>`:M&&M.seg?`<p class="hint">${esc(vibPlanNote(M))} Para ver cada detonador en el plano, carga el plano tipo (NP o UCL) en el paso Plano.</p>`:M&&!M.pos?`<p class="hint">Para ver cada detonador en el plano se necesita un plano tipo (NP o UCL), porque ahí está el orden de salida de cada pozo. Los botones por tipo de pozo se arman con la secuencia y la cantidad de pozos de cada tipo.</p>`:'';
   setH(el,`<div class="topord vibrd"><div class="topov">
     <span>Registro: <b>${esc(A.sn||'sismógrafo')}</b> <small>(${A.date?fd(A.date):'sin fecha'}${A.time?' '+esc(A.time):''} · ${fmt(A.fs,0)} muestras/s)</small></span>
     <span>PPV vector suma: <b>${fmt(A.ppv,1)} mm/s</b> <small>(a los ${fmt(A.tppv/1000,3)} s · ${(A.ch||['Tran','Vert','Long']).map((c,i)=>esc(c)+' '+fmt(A.pk[i],1)).join(' · ')})</small></span>
@@ -2716,11 +2783,18 @@ function renderVib(){
     ${A.m.ex.length?`<span><small>Pulsos que no calzan con ningún retardo del reporte: ${A.m.ex.map(t=>fmt(t,0)+' ms').join(', ')}.</small></span>`:''}`
     :`<span class="hint">Para ver qué detonadores no muestran pulso, adjunta el Blaster Report en Excel (paso Carga) y toca "Analizar de nuevo".</span>`}
     ${w.map(x=>`<span class="hint" style="color:${VIBST.sin[1]}">⚠ ${esc(x)}</span>`).join('')}
-    </div>${chips}${gline}${vibSVG(A,false,Z)}<p class="hint">Estimación preliminar: retardos a menos de 15 ms (como la rainura) se suman en el registro y quedan como "superpuestos".</p>${plan}
+    </div>${chips}${gline}<div class="vzw" data-vzoom="chart" role="button" tabindex="0" aria-label="Ampliar el gráfico">${vibChart(A,M,g,false)}<span class="vzi" aria-hidden="true">⤢</span></div><p class="hint">Toca el gráfico para ampliarlo. Estimación preliminar: retardos a menos de 15 ms se suman en el registro y quedan como "superpuestos".${A.wv?'':' Toca "Analizar de nuevo" para ver el gráfico con la señal del sismógrafo.'}</p>${plan}
     <div class="vbtns"><button class="btn sm pri" type="button" data-vibuse>Usar estos valores</button><button class="btn sm" type="button" data-vibread>Analizar de nuevo</button></div></div>`);
 }
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-vibread]')){VIBR.sel=null;readVib();return;}
+  {const z=e.target.closest('[data-vzoom]'), rz=!z&&e.target.closest('#repView .vibsvg, #repView .vplan');
+    if(z||rz){const A=S.vibA, M=A&&vibMap(S,A), g=VIBR.g||'all'; let svg='', ttl='';
+      if(rz){svg=rz.outerHTML; ttl=rz.classList.contains('vplan')?'Detonadores en el plano':'Monitoreo de vibraciones';}
+      else if(z.dataset.vzoom==='plan'){svg=M?vibPlanSVG(S,M,g,VIBR.sel,true):''; ttl='Detonadores en el plano';}
+      else {svg=A?vibChart(A,M,g,true):''; ttl=g!=='all'&&M&&M.G[g]?'Vibraciones · '+VGN[g]:'Vibraciones · registro completo';}
+      if(!svg) return; if(!/^<svg[^>]*\swidth=/.test(svg)) svg=svg.replace('<svg','<svg width="1200" height="480"');
+      LB.cur=null; lbMode('img'); const im=$('#lbImg'); im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); im.alt=ttl; $('#lbTitle').textContent=ttl; $('#lightbox').hidden=false; document.body.classList.add('lock'); lbOpen(); return;}}
   {const b=e.target.closest('[data-vibg]'); if(b){VIBR.g=b.dataset.vibg; VIBR.sel=null; renderVib(); return;}}
   {const c=e.target.closest('[data-vh]'); if(c){const id=c.getAttribute('data-vh'); VIBR.sel=VIBR.sel===id?null:id; const I=S.vibA&&vibMap(S,S.vibA), h=I&&I.H.get(id); if(h&&VIBR.g&&VIBR.g!=='all'&&h.g!==VIBR.g) VIBR.g=h.g; renderVib(); return;}}
   if(e.target.closest('[data-vibuse]')){const A=S.vibA; if(!A) return; const prev=JSON.stringify(S.vib);
@@ -2731,7 +2805,7 @@ document.addEventListener('click',e=>{
 function vibRep(st){
   const V=st.vib, A=st.vibA; if(V.hubo!=='si'||(!A&&!['ppv','pulsos','det','sin','sinTxt','rain'].some(k=>String(V[k]).trim()))) return '';
   const C=vibCounts(A), r=(l,x)=>`<tr><th>${l}</th><td>${x}</td></tr>`, nv=(x,d,u)=>String(x).trim()?esc(fmt(num(x),d))+u:'—';
-  return `<section><h2>Monitoreo de vibraciones</h2><table>${A?r('Registro',esc([A.sn,A.date?fd(A.date):'',A.time].filter(Boolean).join(' · '))+(A.f?` <small>(${esc(A.f)})</small>`:'')):''}${r('PPV vector suma',nv(V.ppv,1,' mm/s'))}${r('Pulsos detectados',nv(V.pulsos,0,''))}${String(V.det).trim()?r('Detonadores (Blaster Report)',nv(V.det,0,'')):''}${A&&A.m?r('Con pulso · débil · superpuestos',`${C.ok} · ${C.deb} · ${C.sup}`):''}${r('Sin pulso visible',String(V.sin).trim()?`<b${num(V.sin)>0?` style="color:${VIBST.sin[1]}"`:''}>${esc(V.sin)}</b>${V.sinTxt.trim()?': '+esc(V.sinTxt):''}`:'—')}${A&&A.m&&vibListTxt(A,'deb')?r('Pulso débil (revisar)',esc(vibListTxt(A,'deb'))):''}${String(V.rain).trim()?r('Rainura con onda clara',nv(V.rain,1,' %')):''}</table>${A?vibSVG(A,true):''}${vibDriftTxt(A)?`<p class="nt">⚠ ${esc(vibDriftTxt(A))}</p>`:''}${A&&A.m?'<p class="nt">Estimación preliminar a partir del registro del sismógrafo y los retardos del Blaster Report. "Sin pulso visible" son candidatos a tiro no detonado; retardos a menos de 15 ms quedan como superpuestos.</p>':''}</section>${(()=>{const M=A&&vibMap(st,A); if(!M||M.gs.length<2) return '';
+  return `<section><h2>Monitoreo de vibraciones</h2><table>${A?r('Registro',esc([A.sn,A.date?fd(A.date):'',A.time].filter(Boolean).join(' · '))+(A.f?` <small>(${esc(A.f)})</small>`:'')):''}${r('PPV vector suma',nv(V.ppv,1,' mm/s'))}${r('Pulsos detectados',nv(V.pulsos,0,''))}${String(V.det).trim()?r('Detonadores (Blaster Report)',nv(V.det,0,'')):''}${A&&A.m?r('Con pulso · débil · superpuestos',`${C.ok} · ${C.deb} · ${C.sup}`):''}${r('Sin pulso visible',String(V.sin).trim()?`<b${num(V.sin)>0?` style="color:${VIBST.sin[1]}"`:''}>${esc(V.sin)}</b>${V.sinTxt.trim()?': '+esc(V.sinTxt):''}`:'—')}${A&&A.m&&vibListTxt(A,'deb')?r('Pulso débil (revisar)',esc(vibListTxt(A,'deb'))):''}${String(V.rain).trim()?r('Rainura con onda clara',nv(V.rain,1,' %')):''}</table>${A?vibChart(A,A&&vibMap(st,A),null,true):''}${vibDriftTxt(A)?`<p class="nt">⚠ ${esc(vibDriftTxt(A))}</p>`:''}${A&&A.m?'<p class="nt">Estimación preliminar a partir del registro del sismógrafo y los retardos del Blaster Report. "Sin pulso visible" son candidatos a tiro no detonado; retardos a menos de 15 ms quedan como superpuestos.</p>':''}</section>${(()=>{const M=A&&vibMap(st,A); if(!M||M.gs.length<2) return '';
     const tb=`<table class="ct vgt"><thead><tr><th>Grupo</th><th>Det.</th><th>Con pulso</th><th>Débil</th><th>Superp.</th><th>Sin pulso</th></tr></thead><tbody>${M.gs.map(k=>{const T=vibGrpTxt(M,k);return `<tr><td>${esc(VGN[k])}</td><td>${M.G[k].dets.length}</td><td>${T.c.ok}</td><td>${T.c.deb}</td><td>${T.c.sup}</td><td${T.c.sin?' class="lo"':''}>${T.c.sin}${T.sin?` <small>(${esc(T.sin)})</small>`:''}</td></tr>`;}).join('')}</tbody></table>`;
     return M.pos?`<div class="two vtwo"><section class="plan"><h2>Detonadores en el plano</h2>${vibPlanSVG(st,M,null,null,true)}<div class="lg vlg">${vibPlanLg(M)}</div><p class="nt">${esc(vibPlanNote(M))}</p></section><section><h2>Vibraciones por tipo de pozo</h2>${tb}</section></div>`:`<section><h2>Vibraciones por tipo de pozo</h2>${tb}<p class="nt">Grupos armados con la secuencia y la cantidad de pozos de cada tipo (sin plano tipo no se puede ubicar cada detonador en el plano).</p></section>`;})()}`;
 }
@@ -2739,7 +2813,7 @@ function normVibA(o){
   if(!o||typeof o!=='object'||!Array.isArray(o.env)) return null;
   const nums=(a,max)=>Array.isArray(a)?a.slice(0,max).map(Number).filter(isFinite):[], s=(x,m)=>String(x??'').slice(0,m);
   const A={f:s(o.f,120),sn:s(o.sn,40),ch:Array.isArray(o.ch)&&o.ch.length===3?o.ch.map(x=>s(x,10)):['Tran','Vert','Long'],date:/^\d{4}-\d{2}-\d{2}$/.test(o.date)?o.date:'',time:s(o.time,8),fs:+o.fs||0,t0:+o.t0||0,dur:+o.dur||0,ppv:+o.ppv||0,tppv:+o.tppv||0,pk:nums(o.pk,3),
-    noise:+o.noise||0,thr:+o.thr||0,drift:nums(o.drift,3).filter(i=>i>=0&&i<3),pkf:nums(o.pkf,3),on:nums(o.on,600),amp:nums(o.amp,600),e0:+o.e0||0,env:nums(o.env,6000),env5:nums(o.env5,24000),bl:null,m:null};
+    noise:+o.noise||0,thr:+o.thr||0,drift:nums(o.drift,3).filter(i=>i>=0&&i<3),pkf:nums(o.pkf,3),on:nums(o.on,600),amp:nums(o.amp,600),e0:+o.e0||0,env:nums(o.env,6000),env5:nums(o.env5,24000),wv:o.wv&&typeof o.wv==='object'&&typeof o.wv.b64==='string'&&o.wv.b64.length<1200000&&+o.wv.dt>0?{c:[0,1,2].includes(+o.wv.c)?+o.wv.c:2,dt:+o.wv.dt,t0:+o.wv.t0||0,b64:o.wv.b64.replace(/[^A-Za-z0-9+/=]/g,'')}:null,bl:null,m:null};
   if(o.bl&&typeof o.bl==='object') A.bl={f:s(o.bl.f,120),n:+o.bl.n||0,date:/^\d{4}-\d{2}-\d{2}$/.test(o.bl.date)?o.bl.date:''};
   if(o.m&&typeof o.m==='object'&&Array.isArray(o.m.dets)) A.m={o:+o.m.o||0,k:+o.m.k||1,sc:+o.m.sc||0,nu:+o.m.nu||0,res:o.m.res==null?null:+o.m.res,
     dets:o.m.dets.slice(0,500).filter(d=>Array.isArray(d)&&VIBST[d[2]]).map(d=>[+d[0]||0,+d[1]||0,d[2]]),ex:nums(o.m.ex,200)};
@@ -2778,7 +2852,7 @@ const recPid=r=>r.pid||(r.state&&r.state.pid)||'';
 const byNew=(a,b)=>(b.savedAt||'').localeCompare(a.savedAt||'');
 const TNAME={perf:'perforación',carg:'carguío'};
 /* código del formulario: la revisión sube en cada cambio publicado de la app */
-const FORM={code:'DET-CH-PYT-001',rev:16,fecha:'2026-12-22',log:[[16,'2026-12-22','Monitoreo de vibraciones: pregunta inicial "¿Hubo monitoreo?". Si la respuesta es No, la sección queda oculta y no aparece en el informe ni en las observaciones. El CSV agrega la columna "Monitoreo de vibraciones" al final.'],[15,'2026-12-22','Vibraciones en el plano: estado estimado de cada detonador sobre el plano tipo (con pulso, débil, superpuesto o sin pulso visible) y botones para ver la rainura, auxiliares, contorno o zapateras con el registro ampliado. El informe agrega el plano y una tabla por tipo de pozo.'],[14,'2026-12-22','Vibraciones: lectura directa del .IDFW sin exportar a ASCII, filtro de deriva lenta del geófono (aviso cuando un canal no está bien acoplado) y lista de detonadores con pulso débil en el informe.'],[13,'2026-12-22','Monitoreo de vibraciones en el cierre de carguío: lectura del registro del sismógrafo (.IDFW del Minimate o ASCII), PPV y pulsos, y cruce con el Blaster Report para detectar detonadores sin pulso visible.'],[12,'2026-12-22','Famecorte en amarillo ámbar, más intenso y cercano al naranjo.'],[11,'2026-12-22','Colores de explosivo en el plano de carguío: Emulsión azul, Famecorte amarillo y Encartuchado fucsia.'],[10,'2026-12-22','Plano de carguío: Famecorte como explosivo aparte (color celeste), además de Emulsión PDBG y Encartuchado.'],[9,'2026-12-22','SUBE Piso calculado al adjuntar el informe de topografía: subexcavación bajo la gradiente en los perfiles, sobre el área de diseño. DTM también desde la portada.'],[8,'2026-12-22','SUBE Piso (subexcavación de piso) en Disparo anterior y Resultados, con su comparación, informe, Excel y CSV.'],[7,'2026-12-13','El Excel vuelve a ser una sola hoja (informe de una página).'],[6,'2026-12-12','Excel con hojas "Datos" (un dato por fila, siempre en la misma celda, para referenciarlo desde otro informe) y "Fila" (mismas columnas del CSV).'],[5,'2026-12-12','Informe en Excel: una hoja horizontal ajustada a una página, con plano, tablas, comentarios y fotos.'],[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
+const FORM={code:'DET-CH-PYT-001',rev:17,fecha:'2026-12-22',log:[[17,'2026-12-22','Vibraciones: gráficos con el formato de los informes de monitoreo (señal del canal principal, eje en tiempo del Blaster Report, número de detonador sobre cada pulso y "falta N°" en rojo), uno a la vez según el botón Todo, Rainura, Auxiliares, Contorno o Zapateras. Los gráficos y el plano se pueden ampliar con zoom. Sin plano con pozos, los grupos se estiman con las series del Blaster Report.'],[16,'2026-12-22','Monitoreo de vibraciones: pregunta inicial "¿Hubo monitoreo?". Si la respuesta es No, la sección queda oculta y no aparece en el informe ni en las observaciones. El CSV agrega la columna "Monitoreo de vibraciones" al final.'],[15,'2026-12-22','Vibraciones en el plano: estado estimado de cada detonador sobre el plano tipo (con pulso, débil, superpuesto o sin pulso visible) y botones para ver la rainura, auxiliares, contorno o zapateras con el registro ampliado. El informe agrega el plano y una tabla por tipo de pozo.'],[14,'2026-12-22','Vibraciones: lectura directa del .IDFW sin exportar a ASCII, filtro de deriva lenta del geófono (aviso cuando un canal no está bien acoplado) y lista de detonadores con pulso débil en el informe.'],[13,'2026-12-22','Monitoreo de vibraciones en el cierre de carguío: lectura del registro del sismógrafo (.IDFW del Minimate o ASCII), PPV y pulsos, y cruce con el Blaster Report para detectar detonadores sin pulso visible.'],[12,'2026-12-22','Famecorte en amarillo ámbar, más intenso y cercano al naranjo.'],[11,'2026-12-22','Colores de explosivo en el plano de carguío: Emulsión azul, Famecorte amarillo y Encartuchado fucsia.'],[10,'2026-12-22','Plano de carguío: Famecorte como explosivo aparte (color celeste), además de Emulsión PDBG y Encartuchado.'],[9,'2026-12-22','SUBE Piso calculado al adjuntar el informe de topografía: subexcavación bajo la gradiente en los perfiles, sobre el área de diseño. DTM también desde la portada.'],[8,'2026-12-22','SUBE Piso (subexcavación de piso) en Disparo anterior y Resultados, con su comparación, informe, Excel y CSV.'],[7,'2026-12-13','El Excel vuelve a ser una sola hoja (informe de una página).'],[6,'2026-12-12','Excel con hojas "Datos" (un dato por fila, siempre en la misma celda, para referenciarlo desde otro informe) y "Fila" (mismas columnas del CSV).'],[5,'2026-12-12','Informe en Excel: una hoja horizontal ajustada a una página, con plano, tablas, comentarios y fotos.'],[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
 const formTag=()=>`${FORM.code} Rev. ${FORM.rev}`;
 let autoT=null;
 function autoHist(now){clearTimeout(autoT); if(hRecs===null||!hasData(S)||S.hid==='demo') return Promise.resolve(false); if(now) return saveHistory(true); autoT=setTimeout(()=>saveHistory(true),1500); return Promise.resolve(true);}
@@ -3448,7 +3522,7 @@ if(window.claude&&window.claude.hot&&window.claude.hot.ready) window.claude.hot.
 </script>
 <script>
 {
-  const BUILD='chk-dmc-7c7638cc';
+  const BUILD='chk-dmc-f85ebb2f';
   /* actualizaciones: el service worker baja la versión nueva en segundo plano; se avisa "descargando" y luego "lista" */
   if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)) addEventListener('load',async()=>{
     const sw=navigator.serviceWorker, had=!!sw.controller, U=(s,o)=>{try{window.chkUpd&&window.chkUpd(s,o);}catch(e){}}; let shown=false, down=false;
