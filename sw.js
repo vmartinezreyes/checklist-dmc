@@ -1,4 +1,4 @@
-const C='chk-dmc-e8728cf9', REV='Rev. 27';
+const C='chk-dmc-4bf35a19', REV='Rev. 29';
 const ASSETS=['./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 /* instala la versión nueva: index.html se baja sin caché y se verifica que sea la misma versión que este service worker */
 self.addEventListener('install',e=>{e.waitUntil((async()=>{
