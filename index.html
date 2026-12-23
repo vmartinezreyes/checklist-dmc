@@ -96,8 +96,8 @@ body.mina{--line:#8f8a7f;--muted:#2f3337}
 @media(min-width:620px){.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.w2d{grid-column:span 2}}
 .f{display:flex;flex-direction:column;gap:5px}
 .wide{grid-column:1/-1}
-.dgrid{align-items:start}
-.dgrid .f>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgrid{align-items:stretch}.dgrid .f>span{flex:1 0 auto;display:flex;align-items:flex-end}
+.dgrid .f>span{white-space:normal;overflow-wrap:break-word;line-height:1.25}
 .dgrid input[type=date]{min-width:0}
 .w2{grid-column:span 2}
 .f>span{font-size:14px;font-weight:600;color:var(--muted)}
@@ -123,8 +123,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none}
 #modes button{min-width:0;min-height:46px;padding:8px 2px;font-size:15px;font-weight:650;border:1.5px solid var(--line);border-radius:10px;background:var(--field);cursor:pointer}
 #modes button[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 @media(max-width:480px){#modes{grid-template-columns:repeat(4,minmax(0,1fr))}#modes button{font-size:14px;line-height:1.15}}
-.toolrow{display:flex;gap:8px;align-items:flex-end;margin-top:12px}
-.toolrow .tool{flex:1;min-width:0}
+.toolrow{display:flex;gap:8px;align-items:flex-end;margin-top:12px;flex-wrap:wrap}
+.toolrow .tool{flex:1 1 230px;min-width:0}
 .toolrow select{font-weight:650}
 .cntrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px;flex-wrap:wrap}
 .cntrow .pcount{margin:0}
@@ -142,9 +142,9 @@ body[data-t="perf"] [data-tipo="carg"],body[data-t="carg"] [data-tipo="perf"]{di
 .crow{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
 .crow>b{flex-basis:100%;font-size:14px;color:var(--muted)}
 .crow .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);width:100%}
-.crow .seg button{min-width:0;padding:7px 4px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;font-size:14px}
+.crow .seg button{min-width:0;padding:7px 4px;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:normal;text-align:center;hyphens:auto;overflow-wrap:break-word;font-size:min(14px,3.9vw)}body.mina .crow .seg button{font-size:min(17px,4vw);padding:7px 3px}
 .crow .seg button .dot,.crow .seg button .shp{margin:0}
-.crow select{flex:1 1 160px;width:auto;min-width:0}
+.crow select{flex:1 1 100%;width:auto;min-width:0}body.mina .crow select{font-size:min(20px,5vw)}
 .seg button .dot{margin-right:6px;vertical-align:-1px}
 .ctab.c7 th,.ctab.c7 td{padding:6px 4px;font-size:14px;white-space:nowrap}
 .ctab.c7 th:last-child,.ctab.c7 td:last-child{padding-right:10px}
@@ -211,7 +211,7 @@ body[data-t="perf"] [data-tipo="carg"],body[data-t="carg"] [data-tipo="perf"]{di
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
 .seg{display:inline-flex;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:var(--field)}
-.seg button{min-height:44px;min-width:58px;padding:8px 12px;border:0;border-left:1px solid var(--line);background:transparent;font-weight:650;cursor:pointer}
+.seg button{min-height:44px;min-width:58px;padding:8px 12px;line-height:1.15;overflow-wrap:break-word;hyphens:auto;border:0;border-left:1px solid var(--line);background:transparent;font-weight:650;cursor:pointer}
 .seg button:first-child{border-left:0}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
 .seg button.si[aria-pressed=true]{background:var(--ok);color:#fff}
@@ -291,7 +291,7 @@ body[data-t="perf"] [data-tipo="carg"],body[data-t="carg"] [data-tipo="perf"]{di
 .alerts a{color:inherit;font-weight:700;white-space:nowrap}
 .allok{padding:12px;border-radius:10px;background:var(--chip);font-weight:650;color:var(--ok)}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center}
-.bar .btn{flex:1;max-width:340px}
+.bar .btn{flex:1;max-width:340px}body.mina .bar .btn{font-size:min(17px,4.3vw)}body.mina .f select{font-size:min(20px,5.2vw)}
 .bar .btn.barhome{flex:0 0 auto;min-width:58px;padding:4px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:20px;line-height:1}
 .bar .btn.barhome small{font-size:11px;font-weight:700;margin-top:2px}
 .home{position:fixed;inset:0;z-index:95;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}
@@ -314,7 +314,7 @@ body[data-t="perf"] [data-tipo="carg"],body[data-t="carg"] [data-tipo="perf"]{di
 @keyframes updspin{to{transform:rotate(360deg)}}
 .updtx{flex:1 1 200px;min-width:0}
 .updtx b{display:block;font-size:16px}
-.updtx small{display:block;font-size:14px;color:var(--muted);margin-top:2px;line-height:1.35}
+.updtx small{display:block;font-size:14px;color:var(--muted);margin-top:2px;line-height:1.35}.updl{margin:4px 0 0;padding-left:18px}.updl li{margin:1px 0}
 .updbtns{display:flex;gap:8px;margin-left:auto}
 .updbtns .btn{min-height:44px;padding:8px 14px;font-size:15px}
 .hrow.hm{position:relative;padding-right:58px}
@@ -362,6 +362,15 @@ body.lock{overflow:hidden}
 .hsearch{width:100%;min-height:50px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--field);font-size:17px}
 .hsearch:focus{border-color:var(--acc);outline:none}
 .hlist{display:grid;gap:8px;margin-top:12px}
+.hsearch{margin:8px 0 4px}.hsearch input{width:100%;font-size:16px}
+.hres{margin:10px 0 0}.nw{white-space:nowrap}
+.hwk{margin-top:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);padding:2px 10px 10px}
+.hwk:not(.on){padding-bottom:2px}
+.hwkh{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:52px;padding:8px 2px;background:none;border:0;color:inherit;text-align:left;cursor:pointer;font:inherit}
+.hwkh b{display:block;font-size:16px}.hwkh small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+.hwkh svg{width:22px;height:22px;flex:0 0 auto;transition:transform .15s}.hwk.on .hwkh svg{transform:rotate(180deg)}
+.hwk .hlist{margin-top:4px}
+.wksel{margin-top:12px;max-width:none}
 .hrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--field)}
 .hrow b{font-size:17px}
 .hrow small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
@@ -381,6 +390,9 @@ body.lock{overflow:hidden}
 .vibsvg{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff;margin:4px 0}
 .vgch{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.vgch .tchip{min-height:38px;padding:5px 12px;font-size:13.5px}.vgch .tchip b.x{color:var(--err);font-weight:800}
 .vgtx{margin:4px 0;font-size:13.5px;line-height:1.4}.vsel{margin-top:2px}
+.drvset{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.drvset h4{margin:0 0 6px;font-size:16px}.drvset .f{max-width:none}
+.drvlist{display:grid;gap:8px;margin:8px 0 4px}.drvitem{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;white-space:normal;width:100%}.drvitem b{overflow-wrap:anywhere}.drvitem small{color:var(--muted);font-weight:500}
+.drvstate button{margin-left:6px}
 .vzw{position:relative;cursor:zoom-in}.vzw.vzp{cursor:default}.vzi{position:absolute;right:8px;top:8px;min-width:34px;min-height:34px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;font-size:17px;line-height:1;color:var(--ink);padding:0;cursor:zoom-in}.vzw.vzp .vzi{top:16px}
 .vplan{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#fff;margin:10px 0 2px;max-height:460px}
 .vlg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;margin:4px 0}.vlg span{white-space:nowrap}.vlg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-sizing:border-box}
@@ -505,9 +517,9 @@ body.lock{overflow:hidden}
   <h3>Disparo anterior</h3>
   <div class="grid g4 dgrid">
     <label class="f wide"><span>DTM (código de la tronadura)</span><input type="text" id="f-dtm" data-k="ant.dtm" placeholder="N° DTM" maxlength="30" autocomplete="off"></label>
-    <label class="f"><span>SOBRE (%)</span><input type="text" inputmode="decimal" id="f-sobre" data-k="ant.sobre" placeholder="Sobreexcav."></label>
-    <label class="f"><span>SUBE (%)</span><input type="text" inputmode="decimal" id="f-sube" data-k="ant.sube" placeholder="Subexcav."></label>
-    <label class="f"><span>SUBE Piso (%)</span><input type="text" inputmode="decimal" id="f-pis" data-k="ant.pis" placeholder="Subexc. piso"></label>
+    <label class="f"><span>SOBRE (%)</span><input type="text" inputmode="decimal" id="f-sobre" data-k="ant.sobre" placeholder="%"></label>
+    <label class="f"><span>SUBE (%)</span><input type="text" inputmode="decimal" id="f-sube" data-k="ant.sube" placeholder="%"></label>
+    <label class="f"><span>SUBE Piso (%)</span><input type="text" inputmode="decimal" id="f-pis" data-k="ant.pis" placeholder="%"></label>
     <label class="f w2"><span>Desarrollo horizontal (m)</span><input type="text" inputmode="decimal" id="f-desh" data-k="ant.des" placeholder="Ej: 2,4"></label>
   </div>
   <div class="derived" id="antPrev"></div>
@@ -531,7 +543,7 @@ body.lock{overflow:hidden}
     <button type="button" class="tchip" data-arr="geo.est" data-val="Contacto litológico">Contacto litológico</button>
     <button type="button" class="tchip" data-arr="geo.est" data-val="Otra">Otra</button>
   </div>
-  <label class="f"><span>Detalle de las estructuras</span><input type="text" id="g-estDet" data-k="geo.estDet" placeholder="Ej: falla en caja izquierda, rumbo N40E" autocomplete="off"></label>
+  <label class="f"><span>Detalle de las estructuras</span><input type="text" id="g-estDet" data-k="geo.estDet" placeholder="Ej: falla caja izq., N40E" autocomplete="off"></label>
   <div class="q"><span>¿Presencia de agua?</span><div class="seg"><button type="button" class="si" data-k="geo.agua" data-v="si">Sí</button><button type="button" class="no" data-k="geo.agua" data-v="no">No</button></div></div>
 </section>
 
@@ -589,7 +601,7 @@ body.lock{overflow:hidden}
   <div class="cargactl" id="cargaCtl" hidden>
     <div class="crow"><b>Explosivo</b><div class="seg"><button type="button" data-exp="pdbg"><i class="dot" style="background:#2563eb"></i>Emulsión PDBG</button><button type="button" data-exp="enc"><i class="dot" style="background:#d946ef"></i>Encartuchado</button><button type="button" data-exp="fam"><i class="dot" style="background:#f59e0b"></i>Famecorte</button></div></div>
     <div class="crow"><b>Booster</b><div class="seg"><button type="button" data-bst="150"><i class="shp c"></i> APD 150 g</button><button type="button" data-bst="40"><i class="shp s"></i> APD 40 g</button><button type="button" data-bst="none"><i class="shp t"></i> Sin booster</button></div></div>
-    <div class="crow"><select id="grpSel" aria-label="Grupo de pozos"><option value="libres">Todos los pozos sin marcar</option><option value="todos">Todos los pozos</option><option value="contorno">Contorno (corona y cajas)</option><option value="corona">Corona</option><option value="cajas">Cajas</option><option value="aux">Auxiliares</option><option value="zap">Zapateras</option><option value="zap2" data-z2>Doble zapatera</option><option value="rainura">Rainura</option></select><button class="btn sm" type="button" id="bApplyGrp">Aplicar al grupo</button></div>
+    <div class="crow"><select id="grpSel" aria-label="Grupo de pozos"><option value="libres">Pozos sin marcar</option><option value="todos">Todos los pozos</option><option value="contorno">Contorno (corona y cajas)</option><option value="corona">Corona</option><option value="cajas">Cajas</option><option value="aux">Auxiliares</option><option value="zap">Zapateras</option><option value="zap2" data-z2>Doble zapatera</option><option value="rainura">Rainura</option></select><button class="btn sm" type="button" id="bApplyGrp">Aplicar al grupo</button></div>
   </div>
   <div class="cntrow"><span id="allBtns"><button class="btn sm" type="button" id="bAll">✓ Marcar todos</button></span><p class="pcount" id="pCount"></p></div>
   <div class="holeed" id="holeEd" hidden></div>
@@ -609,7 +621,7 @@ body.lock{overflow:hidden}
   <h2>Voucher Enaex</h2>
   <p class="lead">Datos impresos en el voucher del carguío. El voucher solo detalla los pozos cargados con emulsión (rainura, auxiliares y zapateras).</p>
   <div class="grid g4">
-    <label class="f w2"><span>UBT (camión de carguío)</span><input type="text" id="v-ubt" data-k="vou.ubt" list="ubtList" placeholder="Código del camión, ej: UBT-12" autocomplete="off" autocapitalize="characters"></label>
+    <label class="f w2"><span>UBT (camión de carguío)</span><input type="text" id="v-ubt" data-k="vou.ubt" list="ubtList" placeholder="Ej: UBT-12" autocomplete="off" autocapitalize="characters"></label>
     <label class="f w2"><span>N° de pozos (Nr. de Pozos)</span><input type="text" inputmode="numeric" id="v-pozos" data-k="vou.pozos"></label>
   </div>
   <h3>Muestra</h3>
@@ -715,7 +727,7 @@ body.lock{overflow:hidden}
     <label class="f"><span>Pulsos detectados</span><input type="text" inputmode="numeric" id="v-pul" data-k="vib.pulsos" placeholder="N°"></label>
     <label class="f"><span>Detonadores (Blaster Report)</span><input type="text" inputmode="numeric" id="v-det" data-k="vib.det" placeholder="N°"></label>
     <label class="f"><span>Detonadores sin pulso visible</span><input type="text" inputmode="numeric" id="v-sin" data-k="vib.sin" placeholder="N°"></label>
-    <label class="f wide"><span>Detonadores sin pulso (detalle)</span><input type="text" id="v-sinTxt" data-k="vib.sinTxt" placeholder="Ej.: N° 21 (300 ms), N° 22 (330 ms)" maxlength="600"></label>
+    <label class="f wide"><span>Detonadores sin pulso (detalle)</span><input type="text" id="v-sinTxt" data-k="vib.sinTxt" placeholder="Ej.: N° 21 (300 ms)" maxlength="600"></label>
     <label class="f w2"><span>Rainura con onda clara (%)</span><input type="text" inputmode="decimal" id="v-rain" data-k="vib.rain" placeholder="%"></label>
   </div>
   </div>
@@ -763,6 +775,7 @@ body.lock{overflow:hidden}
   <ul class="alerts" id="alerts"></ul>
   <div class="cfstate" id="cfState"></div>
   <div class="cfstate sendstate" id="sendState" hidden></div>
+  <div class="cfstate sendstate drvstate noart" id="driveState" hidden></div>
   <div class="btns">
     <button class="btn pri" type="button" id="bConfirm">Revisar y confirmar</button>
     <button class="btn" type="button" id="bView">Ver informe</button>
@@ -837,14 +850,19 @@ body.lock{overflow:hidden}
     <button class="btn homeback" type="button" id="homeClose" hidden>Volver al checklist</button>
     <div class="homenew"><button class="btn pri" type="button" data-homenew="perf">+ Nueva perforación</button><button class="btn pri" type="button" data-homenew="carg">+ Nuevo carguío</button></div>
     <label class="btn homeopen">📂 Abrir checklist desde archivo<small>Formatos admitidos: .html y .json</small><input type="file" id="openIn2" class="vh"></label>
-    <h3 class="hh">Posturas en curso</h3>
-    <div class="hlist" id="homeList"></div>
+    <button class="btn homeopen noart" type="button" id="homeDrive">☁️ Abrir desde Google Drive<small>Checklists guardados en la carpeta DET</small></button>
+    <div class="drvlist noart" id="drvList" hidden></div>
+    <h3 class="hh">Posturas</h3>
+    <div class="hsearch"><input type="search" id="homeQ" placeholder="Buscar postura o DTM (ej: CX31)" autocomplete="off" enterkeyhint="search" aria-label="Buscar postura"></div>
+    <div id="homeList"></div>
     <div id="homeDone"></div>
     <div class="homeset">
       <h3 class="hh">Ajustes</h3>
       <div class="q"><span>Vista del checklist</span><div class="seg"><button type="button" data-vista="terreno">Terreno</button><button type="button" data-vista="completa">Completa</button></div></div>
       <p class="hint" style="margin:4px 0 10px">Terreno: solo lo que se llena en la frente. Completa: agrega disparo anterior, geología, factor de carga, burden y resultados.</p>
       <label class="chk"><input type="checkbox" id="minaChk"> <span>Modo mina: letra grande y más contraste</span></label>
+      <label class="f wksel"><span>Las semanas (turnos) empiezan el</span><select id="wkSel"><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
+      <div class="drvset noart" id="drvSet"></div>
     </div>
     <p class="formtag" id="homeForm"></p>
     <div class="btns" style="margin-top:16px"><button class="btn ghost" type="button" id="homeAll">Mis checklists y archivo</button></div>
@@ -862,6 +880,7 @@ body.lock{overflow:hidden}
     <h2>Vista del informe</h2>
     <button class="btn pri" type="button" id="vDown">Descargar</button>
     <button class="btn" type="button" id="vXls">Excel</button>
+    <button class="btn noart" type="button" id="vDrive" hidden>Drive</button>
     <button class="btn noart" type="button" id="vShare" hidden>Compartir</button>
     <button class="btn noart" type="button" id="vPrint">Imprimir / PDF</button>
     <button class="btn" type="button" id="vClose">Cerrar</button>
@@ -889,7 +908,7 @@ body.lock{overflow:hidden}
     <svg class="tick" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52"/><path d="M36 62l17 17 32-36"/></svg>
     <h2 id="doneT">¡Checklist completado!</h2>
     <p id="doneTxt"></p>
-    <div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn" type="button" data-act="xls">Descargar Excel</button><button class="btn noart" type="button" data-act="share" id="doneShare" hidden>Compartir</button><button class="btn" type="button" data-act="ck">Enviar checklist</button><button class="btn" type="button" data-act="menu">Ir al menú</button><button class="btn" type="button" data-act="done">Listo</button></div>
+    <div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn" type="button" data-act="xls">Descargar Excel</button><button class="btn noart" type="button" data-act="drive" hidden>Guardar en Drive</button><button class="btn noart" type="button" data-act="share" id="doneShare" hidden>Compartir</button><button class="btn" type="button" data-act="ck">Enviar checklist</button><button class="btn" type="button" data-act="menu">Ir al menú</button><button class="btn" type="button" data-act="done">Listo</button></div>
   </div>
 </div>
 <datalist id="names"></datalist><datalist id="ubtList"></datalist><datalist id="ugtList"></datalist><datalist id="litoList"></datalist><datalist id="jumboList"></datalist><datalist id="modeloList"><option value="Sandvik DD311"><option value="Sandvik DD321"><option value="Sandvik DD421"><option value="Sandvik DD422i"><option value="Epiroc Boomer S1 D"><option value="Epiroc Boomer S2"><option value="Epiroc Boomer 282"><option value="Epiroc Boomer M2 C"></datalist>
@@ -925,7 +944,7 @@ const SECS={res:'Resultados',vib:'Vibraciones',geo:'Geología',burden:'Burden',s
 const KG_TYPES=[['R','rainura','Rainura'],['A','aux','Auxiliares'],['Z','zap','Zapateras'],['M','','Muestra']];
 const KEY='chk-frente-dmc-v1', NKEY='chk-frente-dmc-nombres';
 const MODE_HINT={taco:'Toca cada pozo que lleva taco (queda con una T). Tócalo de nuevo para quitarlo. También puedes marcar un grupo completo y después ajustar pozo por pozo.',carga:'Elige explosivo y booster, y toca cada pozo cargado. Tócalo de nuevo para quitar la marca. También puedes aplicarlo a un grupo completo.',med:'Toca un pozo y escribe su largo medido en metros. Después toca el siguiente pozo para seguir midiendo.',cont:'Toca cada pozo que encuentres en la frente para contarlo (queda con relleno). Tócalo de nuevo para quitarlo.',nc:'Toca un pozo para marcarlo como no cargado (✕). Tócalo de nuevo para quitar la marca.',roto:'Toca un pozo para marcarlo como roto (R). Queda contado, pero no se carga.',extra:'Elige el tipo y toca donde se perforó un pozo que no está en el diseño.',tiro:'Elige el tipo y toca un pozo para cambiárselo, o toca un espacio vacío para agregar un pozo al diseño.',ret:'Toca un pozo que lleve un retardo distinto al de su tipo y escribe sus ms. Se ve en naranjo sobre el plano y se toma en cuenta en la secuencia.',texto:'Toca donde quieras dejar una nota escrita.',lapiz:'Dibuja con el dedo sobre el plano. Para desplazar el plano, vuelve a "Contar pozos".',borrar:'Toca un pozo extra o una marca para borrarla. En un pozo del diseño, borra sus marcas de terreno.'};
-const TOOLS=[['carga','Marcar carga (explosivo y booster)'],['taco','Marcar taco'],['cont','Contar pozos'],['med','Medir largo de pozos'],['nc','Marcar no cargado (NC)'],['roto','Marcar pozo roto'],['extra','Agregar pozo extra'],['ret','Retardo distinto en un pozo'],['borrar','Borrar marca'],['tiro','Editar diseño del plano']];
+const TOOLS=[['carga','Marcar carga'],['taco','Marcar taco'],['cont','Contar pozos'],['med','Medir largo de pozos'],['nc','Marcar no cargado'],['roto','Marcar pozo roto'],['extra','Agregar pozo extra'],['ret','Retardo distinto'],['borrar','Borrar marca'],['tiro','Editar diseño del plano']];
 const MEDC='#0891b2';
 const EXPS=[['pdbg','Emulsión PDBG','#2563eb'],['enc','Encartuchado','#d946ef'],['fam','Famecorte','#f59e0b']];
 const EXPN=Object.fromEntries(EXPS.map(e=>[e[0],e[1]])), EXPC=Object.fromEntries(EXPS.map(e=>[e[0],e[2]]));
@@ -1094,7 +1113,7 @@ const ynTxt=v=>v==='si'?'Sí':v==='no'?'No':v==='na'?'N/A':'';
 const normName=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
 const slug=s=>String(s||'frente').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'').toUpperCase()||'FRENTE';
 
-function blank(t){return{v:2,tipo:t==='carg'?'carg':'perf',d:{frente:'',nivel:'',fecha:today(),turno:'',jefe:'',jefeNivel:'',operador:'',jumbo:'',ancho:'4',alto:'4',avance:'',diam:'',dz:''},c:{corona:0,cajas:0,aux:0,zap:0,zap2:0,rainura:0,vacio:0,roto:0,revisar:0,nc:0},plan:{src:'manual',unit:'m',lib:'',name:'',paths:[],holes:[],notes:[],strokes:[],img:null,page:1,pages:1},fotos:{},carga:{prod:'Emulsión PDBG',prodOtro:'',acc:[],accOtro:'',deton:'',detonLibro:'',boosters:[{tipo:'',otro:'',donde:'todos',cant:''}],taco:'',tacoTipo:'',tacoDiam:'',tacoCant:'',tacoDonde:[]},vou:{ubt:'',pozos:'',kg:'',kgR:'',kgA:'',kgZ:'',kgM:''},mue:{tomada:'',dens:'',resp:'',pozo:''},sob:{exp:'',expKg:'',expDet:'',expOtro:'',fame:'',fameCant:'',destino:''},chk:{perforacion:'',carguio:'',diagrama:''},eq:{modelo:'',nav:'',pos:''},seq:{rainura:'',aux:'',cajas:'',corona:'',zap2:'',zap:''},bur:{rai:'',aux:''},ant:{dtm:'',sobre:'',sube:'',pis:'',des:''},res:{dtm:'',sobre:'',sube:'',pis:'',des:''},vib:{hubo:'',ppv:'',pulsos:'',det:'',sin:'',sinTxt:'',rain:''},vibA:null,fc:{dis:'',real:''},adj:{blaster:[],topoAnt:[],topoRes:[],vib:[]},geo:{ugt:'',lito:'',est:[],estDet:'',agua:''},insp:{limpia:'',malla:'',cuadra:'',topo:'',fort:'',vent:''},obs:'',conf:{by:'',at:'',h:''},hid:'',pid:'',sent:{key:'',at:'',h:''}};}
+function blank(t){return{v:2,tipo:t==='carg'?'carg':'perf',d:{frente:'',nivel:'',fecha:today(),turno:'',jefe:'',jefeNivel:'',operador:'',jumbo:'',ancho:'4',alto:'4',avance:'',diam:'',dz:''},c:{corona:0,cajas:0,aux:0,zap:0,zap2:0,rainura:0,vacio:0,roto:0,revisar:0,nc:0},plan:{src:'manual',unit:'m',lib:'',name:'',paths:[],holes:[],notes:[],strokes:[],img:null,page:1,pages:1},fotos:{},carga:{prod:'Emulsión PDBG',prodOtro:'',acc:[],accOtro:'',deton:'',detonLibro:'',boosters:[{tipo:'',otro:'',donde:'todos',cant:''}],taco:'',tacoTipo:'',tacoDiam:'',tacoCant:'',tacoDonde:[]},vou:{ubt:'',pozos:'',kg:'',kgR:'',kgA:'',kgZ:'',kgM:''},mue:{tomada:'',dens:'',resp:'',pozo:''},sob:{exp:'',expKg:'',expDet:'',expOtro:'',fame:'',fameCant:'',destino:''},chk:{perforacion:'',carguio:'',diagrama:''},eq:{modelo:'',nav:'',pos:''},seq:{rainura:'',aux:'',cajas:'',corona:'',zap2:'',zap:''},bur:{rai:'',aux:''},ant:{dtm:'',sobre:'',sube:'',pis:'',des:''},res:{dtm:'',sobre:'',sube:'',pis:'',des:''},vib:{hubo:'',ppv:'',pulsos:'',det:'',sin:'',sinTxt:'',rain:''},vibA:null,fc:{dis:'',real:''},adj:{blaster:[],topoAnt:[],topoRes:[],vib:[]},geo:{ugt:'',lito:'',est:[],estDet:'',agua:''},insp:{limpia:'',malla:'',cuadra:'',topo:'',fort:'',vent:''},obs:'',conf:{by:'',at:'',h:''},hid:'',pid:'',sent:{key:'',at:'',h:''},drive:{id:'',at:'',h:'',path:''}};}
 
 function normalize(o){
   const b=blank(); if(!o||typeof o!=='object') return b;
@@ -1110,6 +1129,7 @@ function normalize(o){
   if(o.adj&&typeof o.adj==='object') for(const k in b.adj) if(Array.isArray(o.adj[k])) b.adj[k]=o.adj[k].filter(a=>a&&a.id&&a.name).slice(0,10).map(a=>({id:String(a.id).slice(0,40),name:String(a.name).slice(0,120),type:String(a.type||''),size:+a.size||0,data:typeof a.data==='string'&&a.data.startsWith('data:')?a.data:undefined}));
   if(typeof o.pid==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(o.pid)) b.pid=o.pid;
   if(o.sent&&typeof o.sent==='object') for(const k of ['key','at','h']) b.sent[k]=String(o.sent[k]||'').slice(0,200);
+  if(o.drive&&typeof o.drive==='object') for(const k of ['id','at','h','path']) b.drive[k]=String(o.drive[k]||'').slice(0,300);
   if(o.conf&&typeof o.conf==='object'){b.conf.by=String(o.conf.by||'').slice(0,80);b.conf.at=typeof o.conf.at==='string'&&!isNaN(Date.parse(o.conf.at))?o.conf.at:'';}
   b.plan=normPlan(o.plan); b.vibA=normVibA(o.vibA); if(!b.vib.hubo&&(b.vibA||(b.adj.vib||[]).length||['ppv','pulsos','det','sin','sinTxt','rain'].some(k=>String(b.vib[k]).trim()))) b.vib.hubo='si';
   if(LIB[b.plan.lib]&&b.plan.lib.endsWith('-DZ')){const Z=LIB[b.plan.lib].holes.filter(h=>h.t==='zap2'); let mz=0; b.plan.holes.forEach(h=>{if(h.t==='aux'&&Z.some(z=>Math.abs(z.x-h.x)<3&&Math.abs(z.y-h.y)<3)){h.t='zap2';mz++;}}); if(mz&&!b.seq.zap2&&b.seq.aux) b.seq.zap2=b.seq.aux;}
@@ -1838,6 +1858,211 @@ async function shareFile(name,data,mime){
   saveFile(name,data,mime);
 }
 
+/* ---------- Google Drive: cada checklist se guarda en la carpeta de su semana ----------
+   DET › 05. Registros de Terreno › año › "12. Diciembre" › "4. Semana 22-28" › Checklists / Monitoreos / Imágenes.
+   Los archivos llevan appProperties (dmcChk = id del checklist, dmcK = tipo de archivo) para actualizarlos sin duplicar. */
+const DRV_CID='';
+const DRV_KEY='chk-dmc-drive', DRV_SCOPE='https://www.googleapis.com/auth/drive', DRV_ROOT='05. Registros de Terreno', DRV_PARENT='DET', FOLDER_MT='application/vnd.google-apps.folder';
+const GDA='https://www.googleapis.com/drive/v3/', GUP='https://www.googleapis.com/upload/drive/v3/files';
+const MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+let DRV={cid:'',root:null,email:''}; try{Object.assign(DRV,JSON.parse(localStorage.getItem(DRV_KEY)||'{}'));}catch(_){}
+const drvSave=()=>{try{localStorage.setItem(DRV_KEY,JSON.stringify(DRV));}catch(_){}};
+const drvCid=()=>String(DRV.cid||DRV_CID||'').trim();
+const GT={tok:'',exp:0,busy:false,pend:null};
+let gisP=null;
+function gisLoad(){
+  if(window.google&&google.accounts&&google.accounts.oauth2) return Promise.resolve();
+  if(gisP) return gisP;
+  gisP=new Promise((res,rej)=>{const s=document.createElement('script'); s.src='https://accounts.google.com/gsi/client'; s.async=true; s.onload=()=>res(); s.onerror=()=>{gisP=null; s.remove(); rej(new Error('gis'));}; document.head.appendChild(s);});
+  return gisP;
+}
+const drvPre=()=>{if(drvCid()&&navigator.onLine&&!document.body.classList.contains('in-art')) gisLoad().catch(()=>{});};
+function drvToken(force){
+  if(!force&&GT.tok&&Date.now()<GT.exp-60000) return Promise.resolve(GT.tok);
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)){drvPre(); return Promise.reject(Object.assign(new Error('Google todavía está cargando. Revisa la conexión y vuelve a tocar.'),{code:'gis'}));}
+  return new Promise((res,rej)=>{
+    let c; try{c=google.accounts.oauth2.initTokenClient({client_id:drvCid(),scope:DRV_SCOPE,login_hint:DRV.email||undefined,
+      callback:r=>{if(!r||r.error||!r.access_token){rej(Object.assign(new Error('Google no dio permiso para usar Drive.'),{code:(r&&r.error)||'auth'}));return;} GT.tok=r.access_token; GT.exp=Date.now()+(+r.expires_in||3600)*1000; res(GT.tok);},
+      error_callback:e=>rej(Object.assign(new Error(e&&e.type==='popup_closed'?'Se cerró la ventana de Google.':'El teléfono bloqueó la ventana de Google. Vuelve a tocar.'),{code:(e&&e.type)||'popup'}))});}
+    catch(e){rej(Object.assign(new Error('El Client ID de Google no es válido.'),{code:'cid'}));return;}
+    c.requestAccessToken({prompt:DRV.email?'':'consent'});
+  });
+}
+async function gdf(url,opt={}){
+  const t=await drvToken(), r=await fetch(url,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+t},opt.headers||{})}));
+  if(r.status===401){GT.tok=''; throw Object.assign(new Error('La sesión de Google venció. Vuelve a tocar.'),{code:401});}
+  if(!r.ok){let m=''; try{const j=await r.json(); m=(j.error&&j.error.message)||'';}catch(_){} throw Object.assign(new Error(m||('Drive respondió '+r.status)),{code:r.status});}
+  return r;
+}
+const gq=o=>'?'+new URLSearchParams(Object.assign({supportsAllDrives:'true'},o)).toString();
+const qStr=s=>"'"+String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")+"'";
+const nrm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+async function gdList(q,fields){
+  let out=[],pt='';
+  do{const r=await (await gdf(GDA+'files'+gq(Object.assign({q,fields:'nextPageToken,files('+(fields||'id,name,parents,modifiedTime,appProperties')+')',pageSize:'1000',includeItemsFromAllDrives:'true',corpora:'allDrives'},pt?{pageToken:pt}:{})))).json();
+    out=out.concat(r.files||[]); pt=r.nextPageToken||'';}while(pt);
+  return out;
+}
+const gdKidsF=cache=>async id=>{if(!cache.has(id)) cache.set(id,await gdList(`${qStr(id)} in parents and mimeType='${FOLDER_MT}' and trashed=false`,'id,name')); return cache.get(id);};
+async function drvRoot(){
+  if(DRV.root&&DRV.root.id){try{const f=await (await gdf(GDA+'files/'+encodeURIComponent(DRV.root.id)+gq({fields:'id,name,trashed'}))).json(); if(f&&!f.trashed) return DRV.root;}catch(_){}}
+  const C=await gdList(`name=${qStr(DRV_ROOT)} and mimeType='${FOLDER_MT}' and trashed=false`,'id,name,parents');
+  if(!C.length) throw Object.assign(new Error(`No encontré la carpeta "${DRV_ROOT}" en tu Drive. Revisa que la carpeta ${DRV_PARENT} esté compartida contigo.`),{code:'noroot'});
+  let pick=C[0];
+  if(C.length>1) for(const c of C){const p=c.parents&&c.parents[0]; if(!p) continue; try{const pf=await (await gdf(GDA+'files/'+encodeURIComponent(p)+gq({fields:'id,name'}))).json(); if(nrm(pf.name)===nrm(DRV_PARENT)){pick=c;break;}}catch(_){}}
+  DRV.root={id:pick.id,name:pick.name}; drvSave(); return DRV.root;
+}
+function monthOf(n){const m=/^\s*(\d{1,2})\s*[.\-)_ ]/.exec(n); if(m&&+m[1]>=1&&+m[1]<=12) return +m[1]; const x=nrm(n), i=MESN.findIndex(mm=>x.includes(mm)||(mm==='septiembre'&&x.includes('setiembre'))); return i>=0?i+1:0;}
+function weekOf(n){const m=/semana\D*?(\d{1,2})\s*(?:-|–|al|a)\s*(\d{1,2})/i.exec(n); return m?[+m[1],+m[2]]:null;}
+/* La semana es la carpeta cuyo rango contiene el día. Si el día no está en su mes, se busca la semana que cruza desde el mes anterior (ej.: "5. Semana 29-04"). */
+async function drvWeek(root,kids,fecha){
+  const [Y,M,D]=fecha.split('-').map(Number);
+  const look=async(y,m,test)=>{const yf=(await kids(root.id)).find(f=>f.name.trim()===String(y)); if(!yf) return {miss:`${root.name} › ${y}`};
+    const mf=(await kids(yf.id)).find(f=>monthOf(f.name)===m); if(!mf) return {miss:`${root.name} › ${y} › ${pad(m)}. ${MESN[m-1][0].toUpperCase()+MESN[m-1].slice(1)}`};
+    const w=(await kids(mf.id)).map(f=>({f,r:weekOf(f.name)})).filter(x=>x.r).find(x=>test(x.r));
+    return w?{f:w.f,path:[root.name,yf.name,mf.name,w.f.name]}:{miss:`${root.name} › ${yf.name} › ${mf.name}`};};
+  const a=await look(Y,M,([i,j])=>i<=j?D>=i&&D<=j:D>=i); if(a.f) return a;
+  const b=await look(M===1?Y-1:Y,M===1?12:M-1,([i,j])=>i>j&&D<=j); return b.f?b:a;
+}
+async function gdSub(kids,pid,name){
+  const L=await kids(pid); let f=L.find(x=>nrm(x.name)===nrm(name))||(name==='Checklists'&&L.find(x=>nrm(x.name)==='checklist'))||(name==='Imágenes'&&L.find(x=>nrm(x.name)==='imagen'));
+  if(f) return f.id;
+  f=await (await gdf(GDA+'files'+gq({fields:'id,name'}),{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8'},body:JSON.stringify({name,mimeType:FOLDER_MT,parents:[pid]})})).json();
+  L.push(f); return f.id;
+}
+async function gdPut({id,name,parent,mime,blob,props}){
+  const meta={name,appProperties:props}; if(!id) meta.parents=[parent];
+  const init=await gdf(GUP+(id?'/'+encodeURIComponent(id):'')+gq({uploadType:'resumable',fields:'id,name,parents,modifiedTime'}),{method:id?'PATCH':'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':mime},body:JSON.stringify(meta)});
+  const loc=init.headers.get('Location'); if(!loc) throw new Error('Drive no aceptó la subida de '+name+'.');
+  const r=await fetch(loc,{method:'PUT',headers:{'Content-Type':mime},body:blob});
+  if(!r.ok) throw Object.assign(new Error('No se pudo subir '+name+'.'),{code:r.status});
+  return r.json();
+}
+async function gdMove(f,parent,name){
+  const ps=f.parents||[], mv=!(ps.length===1&&ps[0]===parent), rn=name&&name!==f.name; if(!mv&&!rn) return;
+  await gdf(GDA+'files/'+encodeURIComponent(f.id)+gq(Object.assign({fields:'id,parents'},mv?{addParents:parent,removeParents:ps.filter(p=>p!==parent).join(',')}:{})),{method:'PATCH',headers:{'Content-Type':'application/json; charset=UTF-8'},body:JSON.stringify(rn?{name}:{})});
+}
+const strHash=t=>{let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0; return (h>>>0).toString(36)+'.'+t.length.toString(36);};
+/* Sube el checklist (archivo para abrir en la app) y el Excel a Checklists, el .IDFW/ASCII y el Blaster Report a Monitoreos, y las fotos a Imágenes. */
+async function drvSync(st,force){
+  if(!st.d.fecha) throw Object.assign(new Error('Pon la fecha del checklist: con ella se elige la carpeta de la semana.'),{code:'nofecha'});
+  if(!st.hid) st.hid=uid();
+  const root=await drvRoot(), kids=gdKidsF(new Map()), W=await drvWeek(root,kids,st.d.fecha);
+  if(!W.f) throw Object.assign(new Error(`No encontré la carpeta de la semana del ${fd(st.d.fecha)} en ${W.miss}. Créala en Drive y vuelve a guardar.`),{code:'noweek'});
+  const ex=await gdList(`appProperties has { key='dmcChk' and value=${qStr(st.hid)} } and trashed=false`,'id,name,parents,modifiedTime,appProperties');
+  const byK=new Map(ex.map(f=>[(f.appProperties||{}).dmcK,f])), h=stableHash(st), ck=byK.get('ck'), R=ck?((ck.appProperties||{}).dmcH||''):'', L=(st.drive&&st.drive.h)||'';
+  if(!force&&ck&&R&&R!==L&&R!==h) return {conflict:L===h?'newer':'both',file:ck};
+  const path=W.path.join(' › '), cid=await gdSub(kids,W.f.id,'Checklists'), up=[];
+  st.drive={id:ck?ck.id:'',at:new Date().toISOString(),h,path};
+  const put=async(k,name,parent,mime,mk,hh)=>{const f=byK.get(k), props={dmcChk:st.hid,dmcK:k,dmcH:hh||h};
+    if(f&&(f.appProperties||{}).dmcH===(hh||h)){await gdMove(f,parent,name);return f;}
+    const r=await gdPut({id:f&&f.id,name,parent,mime,blob:await mk(),props}); if(f) await gdMove(Object.assign({},f,{parents:r.parents||f.parents}),parent); up.push(name); return r;};
+  const cf=await put('ck',ckName(st),cid,'text/html',async()=>new Blob([await checklistFile(st)],{type:'text/html'}));
+  st.drive.id=cf.id;
+  await put('xls',xlsName(st),cid,XLSX_MIME,()=>reportXLSX(st));
+  const mon=st.tipo==='carg'?[...(st.adj.blaster||[]),...(st.vib.hubo==='si'?(st.adj.vib||[]):[])]:[];
+  if(mon.length){const mid=await gdSub(kids,W.f.id,'Monitoreos');
+    for(const a of mon) await put('adj:'+a.id,a.name||'archivo',mid,a.type||'application/octet-stream',async()=>{const b=await adjBlob(a); if(!b) throw new Error('No encontré en este equipo el archivo '+(a.name||'adjunto')+'.'); return b;},'a');}
+  const fo=PHOTOS.filter(([k])=>st.fotos[k]);
+  if(fo.length){const iid=await gdSub(kids,W.f.id,'Imágenes');
+    for(const [k] of fo){const u=st.fotos[k], m=/^data:([^;]+);/.exec(u), mt=m?m[1]:'image/jpeg', ext=mt.includes('png')?'png':mt.includes('webp')?'webp':'jpg';
+      await put('foto:'+k,`foto_${st.tipo==='perf'?'PERF':'CARG'}_${slug(st.d.frente)}_${st.d.fecha}_${k}.${ext}`,iid,mt,async()=>b64Blob(u),strHash(u));}}
+  return {path,up};
+}
+const drvErr=e=>e&&e.code===403?'No tienes permiso de edición en la carpeta DET de Drive.':e&&e.code===404?'No encontré un archivo en Drive (¿se borró?). Vuelve a intentar.':e instanceof TypeError?'Sin conexión con Google Drive. Intenta cuando tengas señal.':(e&&e.message)||'No se pudo guardar en Drive.';
+/* Guardar en Drive desde el checklist abierto o desde el menú de una postura.
+   mode: '' (botón: avisa todo), 'confirm' (al confirmar: el resultado va al cuadro de "Checklist completado"),
+   'auto' (cambios posteriores mientras el permiso de Google sigue vigente: solo avisa si hay conflicto). */
+const drvOn=()=>!!(drvCid()&&DRV.email);
+async function drvSyncUI(rid,force,mode){
+  const q=!!mode;
+  if(GT.busy) return {err:'ocupado'};
+  if(!drvOn()){if(!q) toast('Primero conecta Google Drive en ☰ Menú → Ajustes.');return {err:'off'};}
+  if(!navigator.onLine){if(!q) toast('Sin conexión. Guarda en Drive cuando tengas señal.');return {err:'Sin conexión'};}
+  const rec=rid&&rid!==S.hid?hRecs&&hRecs.find(x=>x.id===rid):null, st=rec?normalize(rec.state):S;
+  if(rec&&!st.hid) st.hid=rec.id;
+  if(!hasData(st)){if(!q) toast('Este checklist todavía está vacío.');return {err:'vacío'};}
+  try{await drvToken();}catch(e){if(!q) toast(e.message);return {err:e.message};}
+  GT.busy=true; GT.pend=null; GT.err=''; renderDriveState(); if(!q) toast('Guardando en Drive…');
+  try{
+    const r=await drvSync(st,force);
+    if(r.conflict){if(!rec){GT.pend={kind:r.conflict,file:r.file,hid:st.hid,h:stableHash(st)};}
+      if(mode!=='confirm') toast(r.conflict==='newer'?'En Drive hay una versión más nueva de este checklist (se editó en otro equipo).':'Este checklist cambió aquí y también en Drive desde otro equipo.',rec?undefined:{label:'Ver',fn:()=>{const el=$('#driveState'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'});}});
+      return {conflict:r.conflict};}
+    if(rec){rec.state.drive=st.drive; await idbReq('readwrite',o=>o.put(rec));} else {persist(); autoHist(true);}
+    if(!q) toast(r.up.length?`Guardado en Drive: ${r.path} (${r.up.length} ${pl(r.up.length,'archivo','archivos')}).`:`Ya estaba al día en Drive: ${r.path}.`);
+    return {ok:true,path:r.path,up:r.up};
+  }catch(e){if(!e||!e.code) console.error(e); const m=drvErr(e); if(!q) toast(m); else if(!rec) GT.err=m; return {err:m};}
+  finally{GT.busy=false; renderDriveState();}
+}
+/* Cambios después de guardar: se suben solos 30 s después del último cambio, mientras el permiso de Google esté vigente */
+let drvAT=0;
+function drvAutoSched(){
+  clearTimeout(drvAT);
+  if(!drvOn()||GT.busy||!S.drive||!S.drive.at||!navigator.onLine||!(GT.tok&&Date.now()<GT.exp-120000)||S.drive.h===stableHash(S)) return;
+  drvAT=setTimeout(()=>{if(drvOn()&&!GT.busy&&S.drive&&S.drive.at&&S.drive.h!==stableHash(S)&&GT.tok&&Date.now()<GT.exp-60000&&navigator.onLine) drvSyncUI(null,false,'auto');},30000);
+}
+function renderDriveState(){
+  const el=$('#driveState'), on=!!(drvCid()&&DRV.email); $$('#vDrive,[data-act=drive]').forEach(x=>x.hidden=!on); if(!el) return; el.hidden=!on; if(!on) return;
+  const d=S.drive||{}, ok=d.at&&d.h===stableHash(S), P=GT.pend&&GT.pend.hid===S.hid&&GT.pend.h===stableHash(S)?GT.pend:null;
+  el.className='cfstate sendstate drvstate'+(ok&&!P?' ok':'');
+  el.innerHTML=GT.busy?'<span>Guardando en Google Drive…</span>'
+    :P?`<span>${P.kind==='newer'?'En Drive hay una versión más nueva de este checklist, editada en otro equipo.':'Este checklist cambió aquí y también en Drive desde otro equipo.'}</span><button class="btn pri" type="button" data-drv="open">Abrir la de Drive</button>${P.kind==='both'?'<button class="btn" type="button" data-drv="force">Subir la de este equipo</button>':''}`
+    :ok?`<span>✓ En Drive: ${esc(d.path)} › Checklists (guardado el ${fdt(d.at)}).</span>`
+    :`<span>${GT.err?'No se pudo guardar en Drive: '+esc(GT.err):d.at?'Hay cambios sin guardar en Drive.'+(GT.tok&&Date.now()<GT.exp-120000?' Se guardan solos en unos segundos.':''):'Todavía no está en Google Drive.'}</span><button class="btn" type="button" data-drv="sync">Guardar en Drive</button>`;
+}
+/* Abrir desde Drive: lista los checklists guardados por la app (tuyos y de quien comparta DET contigo) */
+async function drvOpenFile(f){
+  toast('Descargando de Drive…');
+  try{const r=await gdf(GDA+'files/'+encodeURIComponent(f.id)+gq({alt:'media'})), st=stateFromText(await r.text());
+    st.drive=Object.assign({path:''},st.drive||{},{id:f.id,h:(f.appProperties||{}).dmcH||'',at:new Date().toISOString()});
+    await autoHist(true); GT.pend=null; replaceState(st,`Abierto desde Drive: ${TNAME[st.tipo]} de ${st.d.frente||f.name}. Quedó guardado en Mis checklists.`); closeHome(); autoHist(true);}
+  catch(e){console.error(e); toast(drvErr(e));}
+}
+async function drvShowList(){
+  const box=$('#drvList'); if(!box) return;
+  if(!drvCid()||!DRV.email){toast('Primero conecta Google Drive en Ajustes, más abajo.');const s=$('#drvSet'); if(s) s.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(!navigator.onLine){toast('Sin conexión. Abre desde Drive cuando tengas señal.');return;}
+  try{await drvToken();}catch(e){toast(e.message);return;}
+  box.hidden=false; box.innerHTML='<p class="hint">Buscando checklists en Drive…</p>';
+  try{const L=(await gdList(`appProperties has { key='dmcK' and value='ck' } and trashed=false`,'id,name,modifiedTime,appProperties,lastModifyingUser(displayName)')).sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime))).slice(0,40);
+    GT.list=L;
+    box.innerHTML=L.length?`<p class="hint">Checklists en Drive, del más reciente al más antiguo. Toca uno para abrirlo aquí.</p>${L.map((f,i)=>`<button class="btn drvitem" type="button" data-drvopen="${i}"><b>${esc(f.name.replace(/^checklist_DMC_/,'').replace(/\.html$/,'').replace(/_/g,' '))}</b><small>Guardado el ${esc(fdt(f.modifiedTime))}${f.lastModifyingUser&&f.lastModifyingUser.displayName?' por '+esc(f.lastModifyingUser.displayName):''}</small></button>`).join('')}`:'<p class="hint">Todavía no hay checklists guardados en Drive desde la app.</p>';}
+  catch(e){console.error(e); box.innerHTML=`<p class="hint">${esc(drvErr(e))}</p>`;}
+}
+function renderDrvSet(){
+  const el=$('#drvSet'); if(!el) return; const cid=drvCid(), on=!!(cid&&DRV.email);
+  el.innerHTML=`<h4>Google Drive</h4>`+(on
+    ?`<p class="hint">Conectado como <b>${esc(DRV.email)}</b>.${DRV.root?` Carpeta: <b>${esc(DRV_PARENT)} › ${esc(DRV.root.name)}</b>.`:''} Cada checklist se guarda en la carpeta de su semana: año › mes › semana › Checklists (y Monitoreos e Imágenes).</p><div class="btns"><button class="btn" type="button" data-drv="off">Desconectar</button></div>`
+    :`<p class="hint">Guarda cada checklist en la carpeta ${esc(DRV_PARENT)} › ${esc(DRV_ROOT)}, en la semana que corresponde a su fecha, y ábrelo desde el PC o el celular.</p>${DRV_CID?'':`<label class="f"><span>Client ID de Google</span><input type="text" id="drvCid" autocomplete="off" spellcheck="false" placeholder="Pega aquí el Client ID" value="${esc(DRV.cid||'')}"></label>`}<div class="btns"><button class="btn pri" type="button" data-drv="on">Conectar con Google</button></div>`);
+}
+async function drvConnect(){
+  const inp=$('#drvCid'); if(inp){DRV.cid=inp.value.trim(); drvSave();}
+  if(!drvCid()){toast('Pega el Client ID de Google.');return;}
+  if(!/\.apps\.googleusercontent\.com$/.test(drvCid())){toast('Ese no parece un Client ID de Google (termina en .apps.googleusercontent.com).');return;}
+  if(!navigator.onLine){toast('Sin conexión. Conecta cuando tengas señal.');return;}
+  if(!(window.google&&google.accounts&&google.accounts.oauth2)){toast('Cargando Google…'); try{await gisLoad();}catch(_){toast('No se pudo cargar Google. Revisa la conexión.');return;} toast('Google listo: vuelve a tocar "Conectar con Google".');return;}
+  try{await drvToken(true);
+    const a=await (await gdf(GDA+'about'+gq({fields:'user(emailAddress,displayName)'}))).json(); DRV.email=(a.user&&a.user.emailAddress)||'cuenta Google'; drvSave();
+    renderDrvSet(); renderDriveState();
+    try{const r=await drvRoot(); toast(`Conectado. Carpeta encontrada: ${DRV_PARENT} › ${r.name}.`);}catch(e){toast(drvErr(e));}
+    renderDrvSet();}
+  catch(e){toast(e.message||'No se pudo conectar con Google.');}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-drv]'), o=e.target.closest('[data-drvopen]');
+  if(o){const f=GT.list&&GT.list[+o.dataset.drvopen]; if(f) drvOpenFile(f); return;}
+  if(e.target.closest('#homeDrive')){drvShowList();return;}
+  if(!b) return; const k=b.dataset.drv;
+  if(k==='on') drvConnect();
+  else if(k==='off'){try{if(GT.tok&&window.google&&google.accounts&&google.accounts.oauth2) google.accounts.oauth2.revoke(GT.tok,()=>{});}catch(_){} GT.tok='';GT.exp=0;DRV.email='';DRV.root=null;drvSave();renderDrvSet();renderDriveState();const l=$('#drvList'); if(l){l.hidden=true;l.innerHTML='';} toast('Google Drive desconectado de este equipo.');}
+  else if(k==='sync') drvSyncUI(null,false);
+  else if(k==='force') drvSyncUI(null,true);
+  else if(k==='open'){const P=GT.pend; if(P) drvOpenFile(P.file);}
+});
+window.addEventListener('online',()=>{drvPre(); drvAutoSched();});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='drvCid'&&/\.apps\.googleusercontent\.com$/.test(e.target.value.trim())&&navigator.onLine) gisLoad().catch(()=>{});});
+
 /* ---------- persistencia ---------- */
 function setSaved(t){$('#saved').textContent=t;}
 function persist(){
@@ -2184,7 +2409,7 @@ function renderAlerts(AL){
   setH($('#alerts'),AL.length?AL.map(a=>`<li class="${a.lvl}"><i></i><span>${esc(a.msg)} <a href="#s-${a.sec}">Ir a ${SECS[a.sec]}</a></span></li>`).join(''):'<li class="allok" style="display:block">Todo en orden: el informe está completo.</li>');
 }
 function hashState(st){
-  const o=Object.assign({},st,{conf:null,hid:null,sent:null,fotos:Object.keys(st.fotos).sort(),plan:Object.assign({},st.plan,{img:st.plan.img?[st.plan.img.w,st.plan.img.h,st.plan.img.data.length]:null})});
+  const o=Object.assign({},st,{conf:null,hid:null,sent:null,drive:undefined,fotos:Object.keys(st.fotos).sort(),plan:Object.assign({},st.plan,{img:st.plan.img?[st.plan.img.w,st.plan.img.h,st.plan.img.data.length]:null})});
   const t=JSON.stringify(o); let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))|0;
   return (h>>>0).toString(36)+'.'+t.length.toString(36);
 }
@@ -2196,7 +2421,7 @@ function renderConfirm(AL){
   $('#barView').textContent=ok?'✓ Ver informe':'Ver y confirmar';
   $('#cfSub').textContent=ok?' · Confirmado ✓':'';
   const share=canShareFiles()?'':' hidden';
-  $('#confirmBox').innerHTML=ok?`<h2>✓ Checklist confirmado</h2><p class="lead">Confirmado por <b>${esc(c.by)}</b> el ${fdt(c.at)}. Si cambias algún dato, tendrás que confirmarlo de nuevo.</p><div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn" type="button" data-act="xls">Descargar Excel</button><button class="btn noart" type="button" data-act="share"${share}>Compartir</button></div>`
+  $('#confirmBox').innerHTML=ok?`<h2>✓ Checklist confirmado</h2><p class="lead">Confirmado por <b>${esc(c.by)}</b> el ${fdt(c.at)}. Si cambias algún dato, tendrás que confirmarlo de nuevo.</p><div class="btns"><button class="btn pri" type="button" data-act="down">Descargar informe</button><button class="btn" type="button" data-act="xls">Descargar Excel</button><button class="btn noart" type="button" data-act="drive" hidden>Guardar en Drive</button><button class="btn noart" type="button" data-act="share"${share}>Compartir</button></div>`
     :`<h2>Confirmar checklist</h2><p class="lead">Revisa el informe completo. Al confirmar queda registrado quién lo aprobó y cuándo.</p>${errs.length?`<ul class="alerts">${errs.map(a=>`<li class="err"><i></i><span>${esc(a.msg)}</span></li>`).join('')}</ul>`:nw?`<p class="hint">Quedan ${nw} ${pl(nw,'observación','observaciones')} sin resolver: quedarán anotados en el informe.</p>`:''}<label class="f"><span>Confirmado por</span><input type="text" id="cf-by" list="names" autocomplete="off" value="${esc(c.by||S.d.jefe)}"></label><label class="chk"><input type="checkbox" id="cf-ok">Confirmo que los datos de este informe son correctos.</label><button class="btn pri big" type="button" id="cfBtn" disabled>${errs.length?'Completa lo obligatorio para confirmar':'Aceptar y confirmar'}</button>`;
 }
 function cfCheck(){const b=$('#cfBtn');if(b) b.disabled=!!cfErrs||!($('#cf-ok')&&$('#cf-ok').checked)||!($('#cf-by')&&$('#cf-by').value.trim());}
@@ -2204,7 +2429,7 @@ function refresh(){
   if(S.v>=2) S.c=fieldCounts(S);
   renderLib();
   if(S.conf.at&&S.conf.h!==hashState(S)){S.conf.at='';S.conf.h='';toast('Editaste un checklist terminado: queda en curso hasta que lo vuelvas a confirmar.');}
-  const AL=alerts(S);bPlaceholders();renderSeq();renderCargaPlan();renderTacoInfo();renderStageInfo();renderExtra();renderAdj();renderPrev();renderVib();renderTopoRead();{const z2=S.plan.holes.some(h=>h.t==='zap2');$$('option[data-z2]').forEach(o=>{o.hidden=!z2;o.disabled=!z2;});}renderDerived();renderVis();renderAlerts(AL);renderSummary(AL);renderConfirm(AL);renderSendState();persist();
+  const AL=alerts(S);bPlaceholders();renderSeq();renderCargaPlan();renderTacoInfo();renderStageInfo();renderExtra();renderAdj();renderPrev();renderVib();renderTopoRead();{const z2=S.plan.holes.some(h=>h.t==='zap2');$$('option[data-z2]').forEach(o=>{o.hidden=!z2;o.disabled=!z2;});}renderDerived();renderVis();renderAlerts(AL);renderSummary(AL);renderConfirm(AL);renderSendState();renderDriveState();drvAutoSched();persist();
 }
 function renderAll(){renderBoosters();fillInputs();renderPhotos();renderPlan();renderLegend();renderEd();renderModes();refresh();}
 
@@ -2865,7 +3090,7 @@ const recPid=r=>r.pid||(r.state&&r.state.pid)||'';
 const byNew=(a,b)=>(b.savedAt||'').localeCompare(a.savedAt||'');
 const TNAME={perf:'perforación',carg:'carguío'};
 /* código del formulario: la revisión sube en cada cambio publicado de la app */
-const FORM={code:'DET-CH-PYT-001',rev:19,fecha:'2026-12-22',log:[[19,'2026-12-22','Vibraciones: pulso débil = pulso menor a 2/3 del pulso típico de su serie del Blaster Report (se compara la rainura con la rainura, el contorno con el contorno, etc.), medido en el canal del gráfico.'],[18,'2026-12-22','Vibraciones: cada detonador queda solo como con pulso, pulso débil o sin pulso visible (se quita "superpuesto"). En retardos muy seguidos, como la rainura, se revisa si la señal sube justo en ese retardo.'],[17,'2026-12-22','Vibraciones: gráficos con el formato de los informes de monitoreo (señal del canal principal, eje en tiempo del Blaster Report, número de detonador sobre cada pulso y "falta N°" en rojo), uno a la vez según el botón Todo, Rainura, Auxiliares, Contorno o Zapateras. Los gráficos y el plano se pueden ampliar con zoom. Sin plano con pozos, los grupos se estiman con las series del Blaster Report.'],[16,'2026-12-22','Monitoreo de vibraciones: pregunta inicial "¿Hubo monitoreo?". Si la respuesta es No, la sección queda oculta y no aparece en el informe ni en las observaciones. El CSV agrega la columna "Monitoreo de vibraciones" al final.'],[15,'2026-12-22','Vibraciones en el plano: estado estimado de cada detonador sobre el plano tipo (con pulso, débil, superpuesto o sin pulso visible) y botones para ver la rainura, auxiliares, contorno o zapateras con el registro ampliado. El informe agrega el plano y una tabla por tipo de pozo.'],[14,'2026-12-22','Vibraciones: lectura directa del .IDFW sin exportar a ASCII, filtro de deriva lenta del geófono (aviso cuando un canal no está bien acoplado) y lista de detonadores con pulso débil en el informe.'],[13,'2026-12-22','Monitoreo de vibraciones en el cierre de carguío: lectura del registro del sismógrafo (.IDFW del Minimate o ASCII), PPV y pulsos, y cruce con el Blaster Report para detectar detonadores sin pulso visible.'],[12,'2026-12-22','Famecorte en amarillo ámbar, más intenso y cercano al naranjo.'],[11,'2026-12-22','Colores de explosivo en el plano de carguío: Emulsión azul, Famecorte amarillo y Encartuchado fucsia.'],[10,'2026-12-22','Plano de carguío: Famecorte como explosivo aparte (color celeste), además de Emulsión PDBG y Encartuchado.'],[9,'2026-12-22','SUBE Piso calculado al adjuntar el informe de topografía: subexcavación bajo la gradiente en los perfiles, sobre el área de diseño. DTM también desde la portada.'],[8,'2026-12-22','SUBE Piso (subexcavación de piso) en Disparo anterior y Resultados, con su comparación, informe, Excel y CSV.'],[7,'2026-12-13','El Excel vuelve a ser una sola hoja (informe de una página).'],[6,'2026-12-12','Excel con hojas "Datos" (un dato por fila, siempre en la misma celda, para referenciarlo desde otro informe) y "Fila" (mismas columnas del CSV).'],[5,'2026-12-12','Informe en Excel: una hoja horizontal ajustada a una página, con plano, tablas, comentarios y fotos.'],[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
+const FORM={code:'DET-CH-PYT-001',rev:24,fecha:'2026-12-23',log:[[24,'2026-12-23','Menú principal: posturas agrupadas por semana (turno) y desplegables, buscador de posturas, y tarjetas con la fecha de perforación y de carguío y el DTM de resultado (también se puede buscar por DTM). En Ajustes se elige el día en que empieza la semana (martes por defecto).'],[23,'2026-12-23','Aviso de actualización resumido en puntos cortos con lo nuevo de cada revisión.'],[22,'2026-12-23','Google Drive automático: el checklist se guarda en Drive al confirmarlo, y los cambios posteriores se suben solos mientras el permiso de Google siga vigente (1 hora); si no, queda el aviso para guardarlo con el botón.'],[21,'2026-12-23','Google Drive: cada checklist se guarda en DET › 05. Registros de Terreno › año › mes › semana (según su fecha): el archivo del checklist y el Excel en Checklists, el registro de vibraciones y el Blaster Report en Monitoreos, y las fotos en Imágenes. Se puede abrir desde Drive en otro equipo (PC o celular) y avisa si el checklist se editó en otro equipo.'],[20,'2026-12-22','Textos completos en el celular: las etiquetas de los campos y los botones de explosivo y booster pasan a dos líneas en vez de cortarse, el selector de herramienta del plano usa todo el ancho y se acortan algunos textos (herramientas, grupos y ejemplos).'],[19,'2026-12-22','Vibraciones: pulso débil = pulso menor a 2/3 del pulso típico de su serie del Blaster Report (se compara la rainura con la rainura, el contorno con el contorno, etc.), medido en el canal del gráfico.'],[18,'2026-12-22','Vibraciones: cada detonador queda solo como con pulso, pulso débil o sin pulso visible (se quita "superpuesto"). En retardos muy seguidos, como la rainura, se revisa si la señal sube justo en ese retardo.'],[17,'2026-12-22','Vibraciones: gráficos con el formato de los informes de monitoreo (señal del canal principal, eje en tiempo del Blaster Report, número de detonador sobre cada pulso y "falta N°" en rojo), uno a la vez según el botón Todo, Rainura, Auxiliares, Contorno o Zapateras. Los gráficos y el plano se pueden ampliar con zoom. Sin plano con pozos, los grupos se estiman con las series del Blaster Report.'],[16,'2026-12-22','Monitoreo de vibraciones: pregunta inicial "¿Hubo monitoreo?". Si la respuesta es No, la sección queda oculta y no aparece en el informe ni en las observaciones. El CSV agrega la columna "Monitoreo de vibraciones" al final.'],[15,'2026-12-22','Vibraciones en el plano: estado estimado de cada detonador sobre el plano tipo (con pulso, débil, superpuesto o sin pulso visible) y botones para ver la rainura, auxiliares, contorno o zapateras con el registro ampliado. El informe agrega el plano y una tabla por tipo de pozo.'],[14,'2026-12-22','Vibraciones: lectura directa del .IDFW sin exportar a ASCII, filtro de deriva lenta del geófono (aviso cuando un canal no está bien acoplado) y lista de detonadores con pulso débil en el informe.'],[13,'2026-12-22','Monitoreo de vibraciones en el cierre de carguío: lectura del registro del sismógrafo (.IDFW del Minimate o ASCII), PPV y pulsos, y cruce con el Blaster Report para detectar detonadores sin pulso visible.'],[12,'2026-12-22','Famecorte en amarillo ámbar, más intenso y cercano al naranjo.'],[11,'2026-12-22','Colores de explosivo en el plano de carguío: Emulsión azul, Famecorte amarillo y Encartuchado fucsia.'],[10,'2026-12-22','Plano de carguío: Famecorte como explosivo aparte (color celeste), además de Emulsión PDBG y Encartuchado.'],[9,'2026-12-22','SUBE Piso calculado al adjuntar el informe de topografía: subexcavación bajo la gradiente en los perfiles, sobre el área de diseño. DTM también desde la portada.'],[8,'2026-12-22','SUBE Piso (subexcavación de piso) en Disparo anterior y Resultados, con su comparación, informe, Excel y CSV.'],[7,'2026-12-13','El Excel vuelve a ser una sola hoja (informe de una página).'],[6,'2026-12-12','Excel con hojas "Datos" (un dato por fila, siempre en la misma celda, para referenciarlo desde otro informe) y "Fila" (mismas columnas del CSV).'],[5,'2026-12-12','Informe en Excel: una hoja horizontal ajustada a una página, con plano, tablas, comentarios y fotos.'],[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
 const formTag=()=>`${FORM.code} Rev. ${FORM.rev}`;
 let autoT=null;
 function autoHist(now){clearTimeout(autoT); if(hRecs===null||!hasData(S)||S.hid==='demo') return Promise.resolve(false); if(now) return saveHistory(true); autoT=setTimeout(()=>saveHistory(true),1500); return Promise.resolve(true);}
@@ -2914,11 +3139,14 @@ function renderStageInfo(){
   setH(el,`${a?'<span>'+a+'</span> ':''}<a href="#s-historial">Mis checklists${n?' · '+n+' en curso':''}</a>`);
 }
 function when(iso){if(!iso) return '—';const d=new Date(iso),n=new Date(),hm=`${pad(d.getHours())}:${pad(d.getMinutes())}`,day=x=>x.toDateString(),y=new Date(n);y.setDate(n.getDate()-1);return day(d)===day(n)?'hoy a las '+hm:day(d)===day(y)?'ayer a las '+hm:fdt(iso);}
+/* DTM de resultado de la postura (topografía de este disparo), si ya está */
+const recDtm=g=>{for(const t of ['carg','perf']){const r=g.find(x=>hTipo(x)===t), v=r&&r.state&&r.state.res&&String(r.state.res.dtm||'').trim(); if(v) return v;} return '';};
 function curRows(G,cls,menu){
   const chip=(r,l,o)=>r?`<button class="btn stg${r.conf?' ok':''}${r.id===S.hid?' cur':''}" type="button" data-hopen="${esc(r.id)}">${l}<small>${r.id===S.hid?(r.conf?'✓ terminado · abierto':'abierto ahora'):r.conf?'✓ terminado':'en curso'}</small></button>`:o?`<button class="btn stg none" type="button" data-hstart="${esc(o.id)}:${l==='Carguío'?'carg':'perf'}">${l}<small>+ iniciar</small></button>`:`<span class="stg none">${l}<small>sin iniciar</small></span>`;
-  const acts=(r,l)=>r?`<p class="hdh">${l}${r.conf?' · ✓ terminado':' · en curso'}</p><button type="button" data-hact="ck:${esc(r.id)}"><i>📤</i>Enviar checklist</button><button type="button" data-hact="rep:${esc(r.id)}"><i>📄</i>Descargar informe</button><button type="button" data-hact="xls:${esc(r.id)}"><i>📊</i>Descargar informe Excel</button>${AC.db?`<button type="button" data-hact="send:${esc(r.id)}"><i>☁️</i>Enviar al Archivo central</button>`:''}<button type="button" class="dng" data-hact="del:${esc(r.id)}"><i>🗑</i>Borrar del teléfono</button>`:'';
+  const acts=(r,l)=>r?`<p class="hdh">${l}${r.conf?' · ✓ terminado':' · en curso'}</p><button type="button" data-hact="ck:${esc(r.id)}"><i>📤</i>Enviar checklist</button><button type="button" data-hact="rep:${esc(r.id)}"><i>📄</i>Descargar informe</button><button type="button" data-hact="xls:${esc(r.id)}"><i>📊</i>Descargar informe Excel</button>${drvCid()&&DRV.email?`<button type="button" class="noart" data-hact="drive:${esc(r.id)}"><i>☁️</i>Guardar en Google Drive</button>`:''}${AC.db?`<button type="button" data-hact="send:${esc(r.id)}"><i>☁️</i>Enviar al Archivo central</button>`:''}<button type="button" class="dng" data-hact="del:${esc(r.id)}"><i>🗑</i>Borrar del teléfono</button>`:'';
   const dd=(pf,cg,n)=>menu?`<button type="button" class="hmbtn" data-hmenu aria-label="Opciones de ${esc(n)}" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="hdrop" role="menu">${acts(pf,'Perforación')}${acts(cg,'Carguío')}</div>`:'';
-  return G.map(g=>{const r0=g[0],pf=g.find(r=>hTipo(r)==='perf'),cg=g.find(r=>hTipo(r)==='carg');return `<div class="hrow ${cls||'hcur'}${menu?' hm':''}"><div><b>${esc(r0.frente||'Sin nombre')}</b><small>${r0.fecha?fd(r0.fecha):''}${r0.turno?' · Turno '+esc(r0.turno):''} · guardado ${when(r0.savedAt)}</small></div><div class="hbtns">${chip(pf,'Perforación',cg)}${chip(cg,'Carguío',pf)}</div>${dd(pf,cg,r0.frente||'esta postura')}</div>`;}).join('');
+  return G.map(g=>{const r0=g[0],pf=g.find(r=>hTipo(r)==='perf'),cg=g.find(r=>hTipo(r)==='carg');const fP=pf&&pf.fecha, fC=cg&&cg.fecha, nw=t=>`<span class="nw">${t}</span>`, fx=fP&&fC&&fP===fC?`${nw(fd(fP))} · ${nw('perforación y carguío')}`:[fP?nw('Perforación '+fd(fP)):'',fC?nw('Carguío '+fd(fC)):''].filter(Boolean).join(' · ')||'Sin fecha';
+    return `<div class="hrow ${cls||'hcur'}${menu?' hm':''}"><div><b>${esc(r0.frente||'Sin nombre')}</b><small>${fx}${r0.turno?' · Turno '+esc(r0.turno):''}${(()=>{const t=recDtm(g); return t?' · '+nw('DTM '+esc(t)):'';})()}</small></div><div class="hbtns">${chip(pf,'Perforación',cg)}${chip(cg,'Carguío',pf)}</div>${dd(pf,cg,r0.frente||'esta postura')}</div>`;}).join('');
 }
 /* menú de inicio: elegir qué postura continuar */
 function doneGroups(){
@@ -2926,7 +3154,7 @@ function doneGroups(){
   const G=new Map(); for(const r of hRecs){const k=recPid(r)||r.id; if(!G.has(k)) G.set(k,[]); G.get(k).push(r);}
   return [...G.values()].filter(g=>g.every(r=>r.conf)).map(g=>g.sort(byNew)).sort((a,b)=>byNew(a[0],b[0])).slice(0,8);
 }
-const PREF_KEY='chk-dmc-prefs'; let PREF={vista:'terreno',mina:false}; try{Object.assign(PREF,JSON.parse(localStorage.getItem(PREF_KEY)||'{}'));}catch(_){}
+const PREF_KEY='chk-dmc-prefs'; let PREF={vista:'terreno',mina:false,wk:2}; try{Object.assign(PREF,JSON.parse(localStorage.getItem(PREF_KEY)||'{}'));}catch(_){}
 function savePref(){try{localStorage.setItem(PREF_KEY,JSON.stringify(PREF));}catch(_){}}
 function applyPref(){document.body.classList.toggle('terreno',PREF.vista!=='completa');document.body.classList.toggle('mina',!!PREF.mina);
   $$('[data-vista]').forEach(b=>b.classList.toggle('on',b.dataset.vista===(PREF.vista==='completa'?'completa':'terreno')));
@@ -2936,16 +3164,42 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vista]'); 
 document.addEventListener('change',e=>{if(e.target.id==='minaChk'){PREF.mina=e.target.checked;savePref();applyPref();}});
 function setupHelp(){$$('main section.card').forEach(sec=>{const h=sec.querySelector(':scope > h2'), ld=sec.querySelector(':scope > p.lead'); if(!h||!ld||h.querySelector('.qbtn')) return; sec.classList.add('hashelp'); h.insertAdjacentHTML('beforeend',' <button type="button" class="qbtn" aria-label="Ver ayuda de esta sección">?</button>');});}
 document.addEventListener('click',e=>{const q=e.target.closest('.qbtn'); if(q){const sec=q.closest('section.card'); sec.classList.toggle('help'); q.classList.toggle('on',sec.classList.contains('help'));}});
+/* Semana (turno): bloques de 7 días que empiezan el día elegido en Ajustes (martes por defecto, como las carpetas "Semana 22-28" de Drive) */
+const DOWN=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const wkDay=()=>[0,1,2,3,4,5,6].includes(+PREF.wk)?+PREF.wk:2;
+function wkKey(f){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(f||''); if(!m) return ''; const d=new Date(Date.UTC(+m[1],+m[2]-1,+m[3])); d.setUTCDate(d.getUTCDate()-((d.getUTCDay()-wkDay()+7)%7)); return d.toISOString().slice(0,10);}
+function wkLabel(k){const a=new Date(k+'T00:00:00Z'), b=new Date(a); b.setUTCDate(b.getUTCDate()+6); const y=new Date().getFullYear(), dd=x=>pad(x.getUTCDate()), mm=x=>MES3[x.getUTCMonth()];
+  return 'Semana '+(a.getUTCMonth()===b.getUTCMonth()?`${dd(a)}-${dd(b)} ${mm(b)}`:`${dd(a)} ${mm(a)} – ${dd(b)} ${mm(b)}`)+(b.getUTCFullYear()!==y?' '+b.getUTCFullYear():'');}
+function allGroups(){
+  if(!hRecs) return [];
+  const G=new Map(); for(const r of hRecs){const k=recPid(r)||r.id; if(!G.has(k)) G.set(k,[]); G.get(k).push(r);}
+  return [...G.values()].map(g=>g.sort(byNew)).map(g=>({g,f:g.map(r=>r.fecha||'').sort().pop()||'',open:g.some(r=>!r.conf)})).sort((a,b)=>b.f.localeCompare(a.f)||byNew(a.g[0],b.g[0]));
+}
+let WKO={}; try{WKO=JSON.parse(localStorage.getItem('chk-dmc-wk')||'{}')||{};}catch(_){}
+const sKey=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+function renderHomeList(){
+  const A=allGroups(), q=($('#homeQ')&&$('#homeQ').value||'').trim(), row=x=>curRows([x.g],x.open?'':'hdone',1);
+  if(q){const k=sKey(q), F=A.filter(x=>sKey(x.g[0].frente).includes(k)||x.g.some(r=>sKey(r.frente).includes(k)||(r.fecha&&fd(r.fecha).includes(q)))||(/\d{3}/.test(q)&&sKey(recDtm(x.g)).includes(k)));
+    setH($('#homeList'),F.length?`<p class="hint hres">${F.length} ${pl(F.length,'postura encontrada','posturas encontradas')}${F.length>40?' (se muestran las 40 más recientes)':''}.</p><div class="hlist">${F.slice(0,40).map(row).join('')}</div>`:`<p class="hint hres">No hay posturas que coincidan con "${esc(q)}".</p>`);
+    return;}
+  if(!A.length){setH($('#homeList'),'<p class="hint">Todavía no hay posturas. Empieza un checklist nuevo.</p>');return;}
+  const W=new Map(); for(const x of A){const k=wkKey(x.f)||'sin'; if(!W.has(k)) W.set(k,[]); W.get(k).push(x);}
+  const now=wkKey(today()), first=[...W.keys()][0];
+  setH($('#homeList'),[...W.entries()].map(([k,L])=>{const nOpen=L.filter(x=>x.open).length, open=k in WKO?!!WKO[k]:(nOpen>0||k===now||k===first);
+    return `<section class="hwk${open?' on':''}"><button type="button" class="hwkh" data-hwk="${esc(k)}" aria-expanded="${open}"><span><b>${k==='sin'?'Sin fecha':esc(wkLabel(k))}${k===now?' · esta semana':''}</b><small>${L.length} ${pl(L.length,'postura','posturas')}${nOpen?` · ${nOpen} en curso`:' · terminadas'}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>${open?`<div class="hlist">${L.map(row).join('')}</div>`:''}</section>`;}).join(''));
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hwk]'); if(!b) return; const k=b.dataset.hwk; WKO[k]=b.getAttribute('aria-expanded')!=='true'; try{localStorage.setItem('chk-dmc-wk',JSON.stringify(WKO));}catch(_){} renderHomeList();});
+let hqT=0; document.addEventListener('input',e=>{if(e.target.id==='homeQ'){clearTimeout(hqT); hqT=setTimeout(renderHomeList,120);}});
+document.addEventListener('change',e=>{if(e.target.id==='wkSel'){PREF.wk=+e.target.value; savePref(); renderHomeList();}});
 function renderHome(){
-  const G=openGroups(), D=doneGroups();
-  setH($('#homeList'),G.length?curRows(G,'',1):'<p class="hint">No hay posturas en curso. Empieza un checklist nuevo.</p>');
+  renderHomeList(); {const w=$('#wkSel'); if(w) w.value=String(wkDay());}
   $('#homeForm').textContent='Formulario '+formTag()+' · '+fd(FORM.fecha);
-  setH($('#homeDone'),D.length?'<h3 class="hh">Terminados</h3><p class="hint" style="margin:0 0 6px">Toca uno para revisarlo o editarlo.</p><div class="hlist">'+curRows(D,'hdone',1)+'</div>':'');
+  setH($('#homeDone'),'');
   const cur=hasData(S); $('#homeClose').hidden=!cur; if(cur) $('#homeClose').textContent='Volver a '+(S.d.frente.trim()||'el checklist abierto');
 }
 function openHome(){
   if(hRecs===null){$('#s-historial').scrollIntoView({behavior:'smooth'});return;}
-  autoHist(true); renderHome(); $('#home').hidden=false; $('#home').scrollTop=0; document.body.classList.add('lock');
+  autoHist(true); renderHome(); renderDrvSet(); drvPre(); $('#home').hidden=false; $('#home').scrollTop=0; document.body.classList.add('lock');
 }
 function closeHome(){$('#home').hidden=true;document.body.classList.toggle('lock',!$('#viewer').hidden||$('#s-plano').classList.contains('full'));}
 function openGroups(){
@@ -2985,6 +3239,7 @@ document.addEventListener('change',async e=>{
 async function histAct(id,act){
   const rec=hRecs&&hRecs.find(x=>x.id===id); if(!rec||!act) return;
   if(act==='xls'){downXls(normalize(rec.state));return;}
+  if(act==='drive'){drvSyncUI(id,false);return;}
   if(act==='rep'){const st=normalize(rec.state);saveFile(repName(st),reportHTML(st),'text/html');}
   else if(act==='ck'){const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;sendChecklist(st);}
   else if(act==='send'){try{const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;const r=await putState(st,'Mis checklists');if(rec.id===S.hid){S.sent={key:r.key,at:new Date().toISOString(),h:stableHash(S)};persist();renderSendState();}toast(sendMsg(r));}catch(err){toast(sendErr(err));}}
@@ -3060,7 +3315,7 @@ const segOk=x=>String(x).replace(/[^A-Za-z0-9_\-.~:@+]/g,'').slice(0,140)||'x';
 function b64Blob(u){const m=/^data:([^;]+);base64,(.*)$/.exec(u||'');if(!m) return null;const bin=atob(m[2]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++) a[i]=bin.charCodeAt(i);return new Blob([a],{type:m[1]});}
 function stableHash(st){
   const noId=a=>a.map(x=>{const y=Object.assign({},x);delete y.id;return y;});
-  const lite=Object.assign({},st,{hid:'',sent:null,d:Object.assign({},st.d,{_c:(st.conf.at||'')+'|'+(st.conf.by||'')}),plan:Object.assign({},st.plan,{holes:noId(st.plan.holes),notes:noId(st.plan.notes),strokes:noId(st.plan.strokes)})});
+  const lite=Object.assign({},st,{hid:'',sent:null,drive:undefined,d:Object.assign({},st.d,{_c:(st.conf.at||'')+'|'+(st.conf.by||'')}),plan:Object.assign({},st.plan,{holes:noId(st.plan.holes),notes:noId(st.plan.notes),strokes:noId(st.plan.strokes)})});
   return hashState(lite).replace(/[^a-z0-9]/g,'').slice(0,10);
 }
 function docKey(st){const f=normName(st.d.frente)||'sin-nombre',fe=st.d.fecha||'sin-fecha';return segOk(st.hid?`${f}_${fe}_${st.hid}`:`${f}_${fe}_${normName(st.d.turno)||'x'}_${stableHash(st)}`);}
@@ -3470,25 +3725,31 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('#cfBtn')){
     const by=$('#cf-by').value.trim(); if(!by||cfErrs||!$('#cf-ok').checked) return;
     S.conf={by,at:new Date().toISOString(),h:''}; S.conf.h=hashState(S);
+    const drvTokP=drvOn()&&navigator.onLine&&!GT.busy?drvToken().then(()=>true,e=>e):null;
     try{const set=new Set(JSON.parse(localStorage.getItem(NKEY)||'[]'));set.add(by);localStorage.setItem(NKEY,JSON.stringify([...set].slice(-40)));fillNames([...set]);}catch(_){}
     refresh(); $('#repView').innerHTML=reportBody(S,stampNow());
     const savedH=await saveHistory(true);
     let sentTxt='';
     if(AC.db){$('#doneTxt').innerHTML='Enviando al Archivo central…';const okS=await sendCurrent(true);sentTxt=okS?'<br><b>Enviado al Archivo central.</b>':'<br>No se pudo enviar al Archivo: queda pendiente y se reintenta al volver la conexión.';}
-    $('#doneTxt').innerHTML=`${esc(S.d.frente)} · ${fd(S.d.fecha)}<br>Confirmado por ${esc(by)}<br>el ${fdt(S.conf.at)}${savedH?'<br>Quedó guardado en Mis checklists.':''}${sentTxt}`;
+    let drvTxt='';
+    if(drvTokP){$('#doneTxt').innerHTML='Guardando en Google Drive…'; $('#done').hidden=false; const tk=await drvTokP;
+      if(tk===true){const r=await drvSyncUI(null,false,'confirm'); drvTxt=r.ok?`<br><b>Guardado en Drive:</b> ${esc(r.path)} › Checklists.`:r.conflict?'<br>No se guardó en Drive: este checklist también cambió en otro equipo. Revísalo en Revisión e informe.':`<br>No se pudo guardar en Drive (${esc(r.err||'error')}). Toca "Guardar en Drive" cuando tengas señal.`;}
+      else drvTxt=`<br>No se guardó en Drive: ${esc((tk&&tk.message)||'Google no dio permiso')}. Toca "Guardar en Drive" para reintentar.`;}
+    else if(drvOn()&&!navigator.onLine) drvTxt='<br>Sin señal: queda pendiente guardarlo en Drive (botón "Guardar en Drive").';
+    $('#doneTxt').innerHTML=`${esc(S.d.frente)} · ${fd(S.d.fecha)}<br>Confirmado por ${esc(by)}<br>el ${fdt(S.conf.at)}${savedH?'<br>Quedó guardado en Mis checklists.':''}${sentTxt}${drvTxt}`;
     $('#doneShare').hidden=!canShareFiles(); $('#toast').classList.remove('on'); $('#done').hidden=false;
     try{navigator.vibrate&&navigator.vibrate([40,60,40]);}catch(_){}
     return;
   }
   const a=e.target.closest('[data-act]'); if(!a) return;
-  if(a.dataset.act==='down') down(); else if(a.dataset.act==='xls') downXls(S); else if(a.dataset.act==='share') share(); else if(a.dataset.act==='send') sendCurrent(false);
+  if(a.dataset.act==='down') down(); else if(a.dataset.act==='xls') downXls(S); else if(a.dataset.act==='drive') drvSyncUI(null,false); else if(a.dataset.act==='share') share(); else if(a.dataset.act==='send') sendCurrent(false);
   else if(a.dataset.act==='done'){$('#done').hidden=true;$('#viewer').hidden=true;document.body.classList.remove('lock');}
   else if(a.dataset.act==='ck'){sendChecklist();}
   else if(a.dataset.act==='menu'){$('#done').hidden=true;$('#viewer').hidden=true;document.body.classList.remove('lock');openHome();}
 });
 $('#vClose').onclick=()=>{$('#viewer').hidden=true;document.body.classList.remove('lock');};
 const down=()=>saveFile(repName(S),reportHTML(S),'text/html'), share=()=>shareFile(repName(S),reportHTML(S),'text/html');
-$('#bDown').onclick=down; $('#vDown').onclick=down; $('#bXls').onclick=()=>downXls(S); $('#vXls').onclick=()=>downXls(S); $('#bShare').onclick=share; $('#vShare').onclick=share;
+$('#vDrive').onclick=()=>drvSyncUI(null,false); $('#bDown').onclick=down; $('#vDown').onclick=down; $('#bXls').onclick=()=>downXls(S); $('#vXls').onclick=()=>downXls(S); $('#bShare').onclick=share; $('#vShare').onclick=share;
 $('#vPrint').onclick=()=>{$('#printRoot').innerHTML=reportBody(S,stampNow());try{window.print();}catch(e){toast('Este navegador no permite imprimir desde aquí.');}};
 $('#bSendCk').onclick=()=>sendChecklist();
 document.addEventListener('click',e=>{const b=e.target.closest('#bUsePrev'); if(!b) return; const r=hRecs&&hRecs.find(x=>x.id===b.dataset.rec); if(!r) return; const x=normalize(r.state);
@@ -3506,13 +3767,17 @@ document.head.insertAdjacentHTML('beforeend','<style>'+REPORT_CSS+'</style>');
 
 /* ---------- inicio ---------- */
 /* aviso de actualización: 'down' (descargando), 'ready' (lista: cerrar y abrir), 'done' (ya aplicada). La versión web (service worker) llama a window.chkUpd */
+const FORM_SHORT={"24":["Posturas agrupadas por semana","Buscador de posturas","Fecha y DTM en cada tarjeta"],"23":["Aviso de actualización más corto"],"22": ["Se guarda solo en Drive al confirmar", "Los cambios posteriores se suben solos"], "21": ["Guardar y abrir checklists en Google Drive"], "20": ["Textos completos en el celular"], "19": ["Nuevo criterio de pulso débil"], "18": ["Vibraciones: con pulso, débil o sin pulso"], "17": ["Gráficos de vibraciones con zoom", "Vista por tipo de pozo"], "16": ["Pregunta \"¿Hubo monitoreo?\""], "15": ["Detonadores sin pulso en el plano"], "14": ["Lectura directa del .IDFW"], "13": ["Monitoreo de vibraciones en el cierre"], "12": ["Famecorte en amarillo más intenso"], "11": ["Nuevos colores de explosivo"], "10": ["Famecorte como explosivo aparte"], "9": ["SUBE Piso automático desde topografía"], "8": ["Campo SUBE Piso"], "7": ["Excel en una sola hoja"], "6": ["Excel con hojas Datos y Fila"], "5": ["Informe en Excel"], "4": ["Aviso de actualizaciones"], "3": ["Menú de opciones en cada postura"], "2": ["Lectura del informe de topografía"], "1": ["Perforación y carguío comparten datos"], "0": ["Primera versión formal"]};
+/* puntos cortos de lo nuevo (lo más reciente primero, máximo 6) */
+function updList(from){const L=FORM.log.filter(l=>l[0]>(from||0)).sort((a,b)=>b[0]-a[0]).flatMap(l=>FORM_SHORT[l[0]]||[l[2]]);
+  return L.length?`<ul class="updl">${L.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}${L.length>6?`<li>y ${L.length-6} ${L.length-6===1?'mejora más':'mejoras más'}</li>`:''}</ul>`:'Ya estás usando la versión nueva.';}
 function chkUpd(st,o){
   o=o||{}; const el=$('#updBar'); if(!el) return;
   if(st==='hide'){el.hidden=true;return;}
   const B=(id,l,pri)=>`<button class="btn${pri?' pri':''}" type="button" data-upd="${id}">${l}</button>`;
   const M={down:['<i class="spin"></i>','Hay una actualización nueva','Se está descargando. Puedes seguir trabajando: te aviso cuando esté lista.',B('hide','Ocultar')],
     ready:['✅','Actualización lista'+(o.rev?' ('+esc(o.rev)+')':''),'Cierra y vuelve a abrir la app para aplicarla, o toca "Aplicar ahora". Tus checklists quedan guardados.',B('hide','Después')+B('apply','Aplicar ahora',1)],
-    done:['✅','Checklist actualizado a la Rev. '+FORM.rev,FORM.log.filter(l=>l[0]>(o.from||0)).map(l=>esc(l[2])).join(' ')||'Ya estás usando la versión nueva.',B('hide','Entendido',1)]}[st];
+    done:['✅','Checklist actualizado a la Rev. '+FORM.rev,updList(o.from),B('hide','Entendido',1)]}[st];
   if(!M) return;
   el.className='updbar'+(st==='down'?'':' ok'); el.dataset.st=st;
   el.querySelector('.updic').innerHTML=M[0]; el.querySelector('.updtx b').innerHTML=M[1]; el.querySelector('.updtx small').innerHTML=M[2]; el.querySelector('.updbtns').innerHTML=M[3];
@@ -3535,7 +3800,7 @@ if(window.claude&&window.claude.hot&&window.claude.hot.ready) window.claude.hot.
 </script>
 <script>
 {
-  const BUILD='chk-dmc-0451f0c1';
+  const BUILD='chk-dmc-7abf1e23';
   /* actualizaciones: el service worker baja la versión nueva en segundo plano; se avisa "descargando" y luego "lista" */
   if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)) addEventListener('load',async()=>{
     const sw=navigator.serviceWorker, had=!!sw.controller, U=(s,o)=>{try{window.chkUpd&&window.chkUpd(s,o);}catch(e){}}; let shown=false, down=false;
