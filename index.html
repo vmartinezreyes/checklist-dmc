@@ -468,6 +468,21 @@ body.lock{overflow:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.tick circle,.tick path{animation:none;stroke-dashoffset:0}.donecard{animation:none}}
 @media print{body{padding:0;background:#fff}body>*:not(#printRoot){display:none!important}#printRoot{display:block!important}}
 input.fixed{background:var(--chip);border-style:dashed;font-weight:700}
+.cfg{z-index:96}
+.cfghd{display:flex;align-items:center;gap:12px;margin:0 0 6px}
+.cfghd h2{margin:0;font-size:22px}
+.cfg .homeset{margin-top:12px}
+.cfg .homeset .hh{margin:0 0 8px!important}
+.cfgseg{display:flex}.cfgseg button{flex:1 1 0}
+.homehd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cfgbtn{flex:0 0 auto;min-width:96px;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:22px;line-height:1;padding:6px 8px}
+.cfgbtn small{font-size:11px;font-weight:650;margin-top:3px}
+.homefoot{display:flex;flex-wrap:wrap;gap:8px}.homefoot .btn{flex:1 1 180px}
+.stobar{height:8px;border-radius:6px;background:var(--chip);overflow:hidden;margin:6px 0 8px}.stobar i{display:block;height:100%;background:var(--acc)}
+.stoline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}
+.stg small .cl{font-style:normal}
+.cfg .drvset{margin-top:0;padding-top:0;border-top:0}
+.cfg .drvset h4{font-size:15px;color:var(--muted);margin:0 0 8px}
 </style>
 </head>
 <body>
@@ -858,7 +873,7 @@ input.fixed{background:var(--chip);border-style:dashed;font-weight:700}
 <div class="home" id="home" hidden role="dialog" aria-label="Menú de posturas">
   <div class="homein">
     <div class="logos"><img src="data:image/png;base64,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" alt="DMC Mining Services" width="277" height="120"><img src="data:image/png;base64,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" alt="BlastMine" width="199" height="120"></div>
-    <div class="homehd"><div><p class="k">Checklist de frente · Perforación y carguío</p><h2>¿Qué postura quieres trabajar?</h2></div></div>
+    <div class="homehd"><div><p class="k">Checklist de frente · Perforación y carguío</p><h2>¿Qué postura quieres trabajar?</h2></div><button class="btn cfgbtn" type="button" id="homeCfg" aria-label="Configuración">⚙<small>Configuración</small></button></div>
     <button class="btn homeback" type="button" id="homeClose" hidden>Volver al checklist</button>
     <div class="homenew"><button class="btn pri" type="button" data-homenew="perf">+ Nueva perforación</button><button class="btn pri" type="button" data-homenew="carg">+ Nuevo carguío</button></div>
     <label class="btn homeopen">📂 Abrir checklist desde archivo<small>Formatos admitidos: .html y .json</small><input type="file" id="openIn2" class="vh"></label>
@@ -868,16 +883,30 @@ input.fixed{background:var(--chip);border-style:dashed;font-weight:700}
     <div class="hsearch"><input type="search" id="homeQ" placeholder="Buscar postura o DTM (ej: CX31)" autocomplete="off" enterkeyhint="search" aria-label="Buscar postura"></div>
     <div id="homeList"></div>
     <div id="homeDone"></div>
-    <div class="homeset">
-      <h3 class="hh">Ajustes</h3>
-      <div class="q"><span>Vista del checklist</span><div class="seg"><button type="button" data-vista="terreno">Terreno</button><button type="button" data-vista="completa">Completa</button></div></div>
-      <p class="hint" style="margin:4px 0 10px">Terreno: solo lo que se llena en la frente. Completa: agrega disparo anterior, geología, factor de carga, burden y resultados.</p>
-      <label class="chk"><input type="checkbox" id="minaChk"> <span>Modo mina: letra grande y más contraste</span></label>
-      <label class="f wksel"><span>Las semanas (turnos) empiezan el</span><select id="wkSel"><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
-      <div class="drvset noart" id="drvSet"></div>
-    </div>
     <p class="formtag" id="homeForm"></p>
-    <div class="btns" style="margin-top:16px"><button class="btn ghost" type="button" id="homeAll">Mis checklists y archivo</button></div>
+    <div class="btns homefoot" style="margin-top:16px"><button class="btn ghost" type="button" id="homeAll">Mis checklists y archivo</button><button class="btn ghost" type="button" id="homeCfg2">⚙ Configuración</button></div>
+  </div>
+</div>
+
+<div class="home cfg" id="cfg" hidden role="dialog" aria-label="Configuración">
+  <div class="homein">
+    <div class="cfghd"><button class="btn" type="button" id="cfgClose">← Volver</button><h2>⚙ Configuración</h2></div>
+    <div class="homeset">
+      <h3 class="hh">Vista del checklist</h3>
+      <div class="seg cfgseg"><button type="button" data-vista="terreno">Terreno</button><button type="button" data-vista="completa">Completa</button></div>
+      <p class="hint" style="margin:6px 0 10px">Terreno: solo lo que se llena en la frente. Completa: agrega disparo anterior, geología, factor de carga, burden y resultados.</p>
+      <label class="chk"><input type="checkbox" id="minaChk"> <span>Modo mina: letra grande y más contraste</span></label>
+    </div>
+    <div class="homeset">
+      <h3 class="hh">Posturas</h3>
+      <label class="f wksel"><span>Las semanas (turnos) empiezan el</span><select id="wkSel"><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
+    </div>
+    <div class="homeset noart"><div class="drvset" id="drvSet"></div></div>
+    <div class="homeset">
+      <h3 class="hh">Espacio en el teléfono</h3>
+      <div id="stoBox"><p class="hint">Calculando…</p></div>
+    </div>
+    <p class="formtag" id="cfgForm"></p>
   </div>
 </div>
 
@@ -1626,6 +1655,11 @@ function reportBody(st,stamp){
   const sis=x=>x==='si'?'<span class="si">Funciona</span>':x==='no'?'<span class="no">No funciona</span>':x==='na'?'No tiene':'—';
   const anyRet=st.plan.holes.some(h=>h.ret.trim());
   const acc=st.carga.acc.map(a=>a==='Otro'&&st.carga.accOtro?st.carga.accOtro:a);
+  /* secciones opcionales sin ningún dato: no se imprimen (el informe queda más corto) */
+  const bl=x=>String(x??'').trim()==='', TK=['sobre','sube','pis','des'];
+  const antE=bl(st.ant.dtm)&&TK.every(k=>bl(st.ant[k]))&&!st.adj.topoAnt.length, resE=PF||(bl(st.res.dtm)&&TK.every(k=>bl(st.res[k]))&&!st.adj.topoRes.length);
+  const geoE=bl(st.geo.ugt)&&bl(st.geo.lito)&&!st.geo.est.length&&bl(st.geo.estDet)&&bl(st.geo.agua), mueE=bl(st.mue.tomada)&&bl(st.mue.dens)&&bl(st.mue.resp)&&bl(st.mue.pozo);
+  const burE=BUR.every(([k,t])=>burVal(st,k,t).v==null);
   return keepSmall(`<article class="rep">
 ${(()=>{const LG=[...document.querySelectorAll('.logos img')].map(i=>i.getAttribute('src')),cs=x=>String(x).replace(/["\\]/g,'');
   return `<style>@media print{@page{margin:13mm 9mm 12mm;@top-left{content:"${cs(formTag())} · Checklist de ${PF?'perforación':'carguío'} · ${cs(st.d.frente||'')}";font:8pt Arial,sans-serif;color:#6b7280}@bottom-right{content:"Página " counter(page) " de " counter(pages);font:8pt Arial,sans-serif;color:#6b7280}@bottom-left{content:"${cs(formTag())}";font:8pt Arial,sans-serif;color:#6b7280}}}</style>
@@ -1644,14 +1678,14 @@ ${PF?`<div class="two">
 <section><h2>Chequeo final</h2><table>${checksOf(st).map(([k,l])=>row(l,yn(st.chk[k]))).join('')}</table></section></div>
 <div><section><h2>Inspección de frente</h2><table>${INSP.map(([k,l])=>row(esc(l),yn(st.insp[k]))).join('')}</table></section></div>
 </div>`:`<div class="two">
-<div><section><h2>Voucher Enaex</h2><table>${row('UBT (camión)',v(st.vou.ubt))}${row('Pozos cargados (voucher)',v(st.vou.pozos))}${KG_TYPES.map(([c,ck,l])=>{if(c==='M'&&st.mue.tomada==='no') return '';const q=D.kt[c];if(q==null) return row('Kg '+l.toLowerCase(),'—');const info=ck?[D.kg?fmt(q/D.kg*100,0)+' %':'',st.c[ck]?'≈ '+fmt(q/st.c[ck],2)+' kg/pozo':''].filter(Boolean).join(' · '):'no va a los pozos';return row('Kg '+l.toLowerCase(),`${fmt(q,1)} kg${info?` <span class="mut">(${info})</span>`:''}`);}).join('')}${row('Kg total del voucher',D.kgTot==null?'—':`<b>${fmt(D.kgTot,1)} kg</b>`+(D.kgT==null?' <span class="mut">(suma por tipo)</span>':D.kgSum!=null&&Math.abs(D.kgSum-D.kgT)>0.05?` <span class="no">(suma por tipo: ${fmt(D.kgSum,1)} kg)</span>`:''))}${row('Kg en pozos',D.kg==null?'—':fmt(D.kg,1)+' kg')}${row('Kg por pozo',D.kgPozo==null?'—':fmt(D.kgPozo,2)+' kg')}${row('Factor de carga real',fcInfo(st).real==null?'—':fmt(fcInfo(st).real,2)+' kg/m³'+(fcInfo(st).manual?' (ingresado)':' (calculado con el voucher)'))}${row('Factor de carga de diseño',fcInfo(st).dis==null?'—':fcInfo(st).dis.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg/m³')}${fcInfo(st).dev!=null?row('Real vs diseño',(fcInfo(st).dev>0?'+':'')+fmt(fcInfo(st).dev,1)+' %'):''}</table></section>
+<div><section><h2>Voucher Enaex</h2><table>${row('UBT (camión)',v(st.vou.ubt))}${row('Pozos cargados (voucher)',v(st.vou.pozos))}${KG_TYPES.map(([c,ck,l])=>{if(c==='M'&&st.mue.tomada==='no') return '';const q=D.kt[c];if(q==null) return '';const info=ck?[D.kg?fmt(q/D.kg*100,0)+' %':'',st.c[ck]?'≈ '+fmt(q/st.c[ck],2)+' kg/pozo':''].filter(Boolean).join(' · '):'no va a los pozos';return row('Kg '+l.toLowerCase(),`${fmt(q,1)} kg${info?` <span class="mut">(${info})</span>`:''}`);}).join('')}${row('Kg total del voucher',D.kgTot==null?'—':`<b>${fmt(D.kgTot,1)} kg</b>`+(D.kgT==null?' <span class="mut">(suma por tipo)</span>':D.kgSum!=null&&Math.abs(D.kgSum-D.kgT)>0.05?` <span class="no">(suma por tipo: ${fmt(D.kgSum,1)} kg)</span>`:''))}${D.kg==null?'':row('Kg en pozos',fmt(D.kg,1)+' kg')}${D.kgPozo==null?'':row('Kg por pozo',fmt(D.kgPozo,2)+' kg')}${fcInfo(st).real==null?'':row('Factor de carga real',fmt(fcInfo(st).real,2)+' kg/m³'+(fcInfo(st).manual?' (ingresado)':' (calculado con el voucher)'))}${row('Factor de carga de diseño',fcInfo(st).dis==null?'—':fcInfo(st).dis.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2})+' kg/m³')}${fcInfo(st).dev!=null?row('Real vs diseño',(fcInfo(st).dev>0?'+':'')+fmt(fcInfo(st).dev,1)+' %'):''}</table></section>
 <section><h2>Carguío</h2><table>${st.adj.blaster.length?row('Blaster Report',adjTxt(st,'blaster')):''}${hasLoad(st)?row('Explosivo',esc(loadSummaryTxt(st).exp))+row('Booster',esc(loadSummaryTxt(st).bst)||'—'):row('Explosivo principal',v(prodName(st)))}${row('Accesorios',acc.length?esc(acc.join(', ')):'—')}${row('Detonadores según logger',v(st.carga.deton))+row('Detonadores según libro de tronaduras',v(st.carga.detonLibro))}${hasLoad(st)?'':row(usedB(st).length>1?'Boosters':'Booster',usedB(st).length?usedB(st).map(b=>esc(bTxt(b))).join('<br>'):'—')}${row('¿Se usó taco?',yn(st.carga.taco))}${st.carga.taco==='si'?row('Tipo de taco',v(st.carga.tacoTipo))+row('Tacos en',tacoStats(st).n?`${tacoStats(st).n} ${pl(tacoStats(st).n,'pozo','pozos')}: ${esc(tacoStats(st).txt)}`:st.carga.tacoDonde.length?esc(st.carga.tacoDonde.map(x=>TN[x]||x).join(', ')):'—')+row('Diámetro del taco',n(st.carga.tacoDiam,3,' m'))+row('Cantidad de tacos',v(st.carga.tacoCant,' unid.')):''}</table></section></div>
-<div><section><h2>Secuencia de detonación</h2>${(()=>{const Q=seqStats(st), D=Q.dd!=null;return `<table class="ct"><thead><tr><th>Retardo entre pozos</th>${D?'<th>Diseño</th>':''}<th>Terreno</th></tr></thead><tbody>${Q.rows.map(r=>`<tr><td>${esc(r.l)}</td>${D?`<td>${r.d==null?'—':r.d+' ms'}</td>`:''}<td${r.dif?' class="lo"':''}>${r.ms==null?'—':`<b>${fmt(r.ms,0)} ms</b>`}${r.dif?' ≠':''}${r.exc&&r.exc.length?`<br><small>${esc(excTxt(r))}</small>`:''}</td></tr>`).join('')}<tr class="tt"><td>Duración del disparo</td>${D?`<td>${Q.dd} ms</td>`:''}<td${D&&Q.tot!=null&&Q.tot!==Q.dd?' class="lo"':''}>${Q.tot==null?'—':(D?'≈ ':'')+fmt(Q.tot,0)+' ms'}</td></tr></tbody></table>${D?'':'<p class="nt">Sin secuencia de diseño: duración = retardo × pozos cargados de cada tipo.</p>'}</section><section><h2>Burden de alivio</h2><table>${BUR.map(([k,t,l])=>{const V=burVal(st,k,t);return row(l,V.v==null?'—':`<b>${fmt(V.v,V.manual?1:0)} ms/m</b> ${V.manual?'(ingresado)':'(calculado del plano)'}${V.b?`<br><small>${esc(burTxt(V.b))}</small>`:''}`);}).join('')}</table>`;})()}</section><section><h2>Chequeo final</h2><table>${checksOf(st).map(([k,l])=>row(l,yn(st.chk[k]))).join('')}</table></section>
+<div><section><h2>Secuencia de detonación</h2>${(()=>{const Q=seqStats(st), D=Q.dd!=null;return `<table class="ct"><thead><tr><th>Retardo entre pozos</th>${D?'<th>Diseño</th>':''}<th>Terreno</th></tr></thead><tbody>${Q.rows.map(r=>`<tr><td>${esc(r.l)}</td>${D?`<td>${r.d==null?'—':r.d+' ms'}</td>`:''}<td${r.dif?' class="lo"':''}>${r.ms==null?'—':`<b>${fmt(r.ms,0)} ms</b>`}${r.dif?' ≠':''}${r.exc&&r.exc.length?`<br><small>${esc(excTxt(r))}</small>`:''}</td></tr>`).join('')}<tr class="tt"><td>Duración del disparo</td>${D?`<td>${Q.dd} ms</td>`:''}<td${D&&Q.tot!=null&&Q.tot!==Q.dd?' class="lo"':''}>${Q.tot==null?'—':(D?'≈ ':'')+fmt(Q.tot,0)+' ms'}</td></tr></tbody></table>${D?'':'<p class="nt">Sin secuencia de diseño: duración = retardo × pozos cargados de cada tipo.</p>'}</section>${burE?'':`<section><h2>Burden de alivio</h2><table>${BUR.map(([k,t,l])=>{const V=burVal(st,k,t);return row(l,V.v==null?'—':`<b>${fmt(V.v,V.manual?1:0)} ms/m</b> ${V.manual?'(ingresado)':'(calculado del plano)'}${V.b?`<br><small>${esc(burTxt(V.b))}</small>`:''}`);}).join('')}</table></section>`}`;})()}<section><h2>Chequeo final</h2><table>${checksOf(st).map(([k,l])=>row(l,yn(st.chk[k]))).join('')}</table></section>
 <section><h2>Explosivo sobrante</h2><table>${row('¿Sobró explosivo?',yn(st.sob.exp))}${st.sob.exp==='si'?row('Emulsión',n(st.sob.expKg,1,' kg'))+row('Detonadores',v(st.sob.expDet))+row('Otro',v(st.sob.expOtro))+row('Destino',v(st.sob.destino)):''}${row('¿Sobró Famecorte?',yn(st.sob.fame))}${st.sob.fame==='si'?row('Famecorte',v(st.sob.fameCant,' unid.')):''}</table></section>
-<section><h2>Control de muestra</h2><table>${row('Muestra tomada',yn(st.mue.tomada))}${st.mue.tomada==='no'?'':row('Densidad medida',n(st.mue.dens,2,' g/cm³'))+row('Responsable',v(st.mue.resp))+row('Pozo de la muestra',v(st.mue.pozo))}</table></section></div>
+${mueE?'':`<section><h2>Control de muestra</h2><table>${row('Muestra tomada',yn(st.mue.tomada))}${st.mue.tomada==='no'?'':row('Densidad medida',n(st.mue.dens,2,' g/cm³'))+row('Responsable',v(st.mue.resp))+row('Pozo de la muestra',v(st.mue.pozo))}</table></section>`}</div>
 </div>`}
-<div class="two"><section><h2>Disparo anterior</h2><table>${st.ant.dtm.trim()?row('DTM',esc(st.ant.dtm.trim())):''}${row('SOBRE',n(st.ant.sobre,1,' %'))}${row('SUBE',n(st.ant.sube,1,' %'))}${row('SUBE Piso',n(st.ant.pis,2,' %'))}${row('Desarrollo horizontal',n(st.ant.des,2,' m'))}${st.adj.topoAnt.length?row('Informe de topografía',adjTxt(st,'topoAnt')):''}</table></section>${PF?'':`<section><h2>Resultados del disparo (topografía)</h2>${st.res.dtm.trim()?`<table>${row('DTM',esc(st.res.dtm.trim()))}</table>`:''}${cmpHTML(st,true)}<table>${resAv(st)?row('Avance efectivo',esc(resAv(st))):''}${st.adj.topoRes.length?row('Informe de topografía',adjTxt(st,'topoRes')):''}</table></section>`}
-<section><h2>Información geológica</h2><table>${row('Unidad geotécnica',v(st.geo.ugt))}${row('Litología',v(st.geo.lito))}${row('Estructuras',st.geo.est.length?esc(st.geo.est.join(', ')):'—')}${st.geo.estDet.trim()?row('Detalle',v(st.geo.estDet)):''}${row('Presencia de agua',yn(st.geo.agua))}</table></section></div>
+${antE&&resE&&geoE?'':`<div class="two">${antE?'':`<section><h2>Disparo anterior</h2><table>${st.ant.dtm.trim()?row('DTM',esc(st.ant.dtm.trim())):''}${row('SOBRE',n(st.ant.sobre,1,' %'))}${row('SUBE',n(st.ant.sube,1,' %'))}${row('SUBE Piso',n(st.ant.pis,2,' %'))}${row('Desarrollo horizontal',n(st.ant.des,2,' m'))}${st.adj.topoAnt.length?row('Informe de topografía',adjTxt(st,'topoAnt')):''}</table></section>`}${resE?'':`<section><h2>Resultados del disparo (topografía)</h2>${st.res.dtm.trim()?`<table>${row('DTM',esc(st.res.dtm.trim()))}</table>`:''}${cmpHTML(st,true)}<table>${resAv(st)?row('Avance efectivo',esc(resAv(st))):''}${st.adj.topoRes.length?row('Informe de topografía',adjTxt(st,'topoRes')):''}</table></section>`}
+${geoE?'':`<section><h2>Información geológica</h2><table>${row('Unidad geotécnica',v(st.geo.ugt))}${row('Litología',v(st.geo.lito))}${row('Estructuras',st.geo.est.length?esc(st.geo.est.join(', ')):'—')}${st.geo.estDet.trim()?row('Detalle',v(st.geo.estDet)):''}${row('Presencia de agua',yn(st.geo.agua))}</table></section>`}</div>`}
 </div>
 ${PF?'':vibRep(st)}
 ${FOT}
@@ -2008,10 +2042,11 @@ const drvOn=()=>!!(drvCid()&&DRV.email);
 async function drvSyncUI(rid,force,mode){
   const q=!!mode;
   if(GT.busy) return {err:'ocupado'};
-  if(!drvOn()){if(!q) toast('Primero conecta Google Drive en ☰ Menú → Ajustes.');return {err:'off'};}
+  if(!drvOn()){if(!q) toast('Primero conecta Google Drive en ☰ Menú → ⚙ Configuración.');return {err:'off'};}
   if(!navigator.onLine){if(!q) toast('Sin conexión. Guarda en Drive cuando tengas señal.');return {err:'Sin conexión'};}
-  const rec=rid&&rid!==S.hid?hRecs&&hRecs.find(x=>x.id===rid):null, st=rec?normalize(rec.state):S;
-  if(rec&&!st.hid) st.hid=rec.id;
+  const rec=rid&&rid!==S.hid?hRecs&&hRecs.find(x=>x.id===rid):null;
+  if(rec&&rec.cloud){if(!q) toast('Ese checklist ya está en Drive.');return {ok:true,path:(rec.state.drive||{}).path||'',up:[]};}
+  let st=S; if(rec){try{st=await stFull(rec);}catch(e){if(!q) toast(e.message);return {err:e.message};}}
   if(!hasData(st)){if(!q) toast('Este checklist todavía está vacío.');return {err:'vacío'};}
   try{await drvToken();}catch(e){if(!q) toast(e.message);return {err:e.message};}
   GT.busy=true; GT.pend=null; GT.err=''; renderDriveState(); if(!q) toast('Guardando en Drive…');
@@ -2020,14 +2055,14 @@ async function drvSyncUI(rid,force,mode){
     if(r.conflict){if(!rec){GT.pend={kind:r.conflict,file:r.file,hid:st.hid,h:stableHash(st)};}
       if(mode!=='confirm') toast(r.conflict==='newer'?'En Drive hay una versión más nueva de este checklist (se editó en otro equipo).':'Este checklist cambió aquí y también en Drive desde otro equipo.',rec?undefined:{label:'Ver',fn:()=>{const el=$('#driveState'); if(el) el.scrollIntoView({behavior:'smooth',block:'center'});}});
       return {conflict:r.conflict};}
-    if(rec){rec.state.drive=st.drive; await idbReq('readwrite',o=>o.put(rec));} else {persist(); autoHist(true);}
+    if(rec){await recPatch(rec.id,f=>{f.state.drive=st.drive;});} else {persist(); autoHist(true);}
     if(!q) toast(r.up.length?`Guardado en Drive: ${r.path} (${r.up.length} ${pl(r.up.length,'archivo','archivos')}).`:`Ya estaba al día en Drive: ${r.path}.`);
     return {ok:true,path:r.path,up:r.up};
   }catch(e){if(!e||!e.code) console.error(e); const m=drvErr(e); if(!q) toast(m); else if(!rec) GT.err=m; return {err:m};}
   finally{GT.busy=false; renderDriveState();}
 }
 /* Subir de una vez todos los checklists terminados que aún no están en Drive (o que cambiaron desde que se subieron) */
-const drvPendRecs=()=>(hRecs||[]).filter(r=>r.conf&&r.state).map(r=>{const st=r.id===S.hid?S:normalize(r.state); if(!st.hid) st.hid=r.id; return [r,st];}).filter(([,st])=>!(st.drive&&st.drive.at&&st.drive.h===stableHash(st)&&st.drive.lay===DRV_LAY));
+const drvPendRecs=()=>(hRecs||[]).filter(r=>r.conf&&r.state&&!r.cloud).filter(r=>{const cur=r.id===S.hid, dv=(cur?S.drive:r.state.drive)||{}, h=cur?stableHash(S):r.h; return !(dv.at&&dv.h===h&&dv.lay===DRV_LAY);}).map(r=>[r,null]);
 async function drvAll(){
   if(GT.busy){toast('Espera: ya se está guardando en Drive.');return;}
   if(!drvOn()){toast('Primero conecta Google Drive.');return;}
@@ -2035,16 +2070,16 @@ async function drvAll(){
   try{await drvToken();}catch(e){toast(e.message);return;}
   const box=$('#drvAll'), say=h=>{if(box){box.hidden=false; box.innerHTML=h;}};
   await autoHist(true);
-  const nAll=(hRecs||[]).filter(r=>r.conf&&r.state).length, todo=drvPendRecs().sort((a,b)=>String(a[0].fecha||'').localeCompare(String(b[0].fecha||''))), ok0=nAll-todo.length;
+  const nAll=(hRecs||[]).filter(r=>r.conf&&r.state&&!r.cloud).length, todo=drvPendRecs().sort((a,b)=>String(a[0].fecha||'').localeCompare(String(b[0].fecha||''))), ok0=nAll-todo.length;
   if(!todo.length){say(`<p class="hint">${nAll?`Los ${nAll} checklists terminados ya están en Drive.`:'Todavía no hay checklists terminados.'}</p>`); toast(nAll?'Todo estaba al día en Drive.':'No hay checklists terminados.'); return;}
   GT.busy=true; renderDriveState(); const up=[], bad=[]; let stop='';
   try{
     for(let i=0;i<todo.length;i++){
-      const [r,st]=todo[i], nm=`${r.frente||'Sin nombre'} · ${TNAME[hTipo(r)]}${r.fecha?' '+fd(r.fecha):''}`;
+      const [r]=todo[i], nm=`${r.frente||'Sin nombre'} · ${TNAME[hTipo(r)]}${r.fecha?' '+fd(r.fecha):''}`;
       say(`<p class="hint">Subiendo ${i+1} de ${todo.length}: <b>${esc(nm)}</b>…</p>`);
-      try{const x=await drvSync(st,false);
+      try{const st=r.id===S.hid?S:await stFull(r), x=await drvSync(st,false);
         if(x.conflict){bad.push([nm,'también se editó en otro equipo. Ábrelo y guárdalo a mano.']);continue;}
-        if(r.id===S.hid){persist(); await autoHist(true);} else {r.state.drive=st.drive; await idbReq('readwrite',o=>o.put(r));}
+        if(r.id===S.hid){persist(); await autoHist(true);} else {await recPatch(r.id,f=>{f.state.drive=st.drive;});}
         up.push(nm);}
       catch(e){if(e&&e.code===401){stop='La sesión de Google venció: vuelve a tocar el botón para seguir con los que faltan.';break;}
         if(e instanceof TypeError){stop='Se perdió la conexión: vuelve a tocar el botón cuando tengas señal.';break;}
@@ -2052,7 +2087,7 @@ async function drvAll(){
     }
   }finally{GT.busy=false; renderDriveState();}
   say(`<p class="hint"><b>Listo:</b> ${up.length} ${pl(up.length,'checklist subido','checklists subidos')}${ok0?`, ${ok0} ya ${ok0===1?'estaba':'estaban'} al día`:''}.${stop?' '+esc(stop):''}</p>${bad.length?`<p class="hint"><b>No se pudieron subir:</b></p><ul class="drvbad">${bad.map(([n,m])=>`<li><b>${esc(n)}</b>: ${esc(m)}</li>`).join('')}</ul>`:''}`);
-  toast(`Drive: ${up.length} ${pl(up.length,'subido','subidos')}${bad.length?`, ${bad.length} con problemas (detalle en Ajustes)`:''}.`);
+  toast(`Drive: ${up.length} ${pl(up.length,'subido','subidos')}${bad.length?`, ${bad.length} con problemas (detalle en ⚙ Configuración)`:''}.`);
   const b=$('[data-drv=all]'); if(b) b.innerHTML=drvAllLabel();
 }
 function drvAllLabel(){const n=hRecs?drvPendRecs().length:0; return `Subir a Drive todos los terminados${n?` <small>${n} ${pl(n,'pendiente','pendientes')}</small>`:' <small>todos al día</small>'}`;}
@@ -2082,7 +2117,7 @@ async function drvOpenFile(f){
 }
 async function drvShowList(){
   const box=$('#drvList'); if(!box) return;
-  if(!drvCid()||!DRV.email){toast('Primero conecta Google Drive en Ajustes, más abajo.');const s=$('#drvSet'); if(s) s.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  if(!drvCid()||!DRV.email){toast('Primero conecta Google Drive en ⚙ Configuración.');openCfg();return;}
   if(!navigator.onLine){toast('Sin conexión. Abre desde Drive cuando tengas señal.');return;}
   try{await drvToken();}catch(e){toast(e.message);return;}
   box.hidden=false; box.innerHTML='<p class="hint">Buscando checklists en Drive…</p>';
@@ -2749,9 +2784,51 @@ async function rotatePlan(){
 
 /* historial en el teléfono (IndexedDB) */
 let IDB=null, hRecs=[];
-function idb(){return new Promise((res,rej)=>{if(IDB) return res(IDB);try{const r=indexedDB.open('chk-dmc',2);r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains('informes')) r.result.createObjectStore('informes',{keyPath:'id'});if(!r.result.objectStoreNames.contains('files')) r.result.createObjectStore('files',{keyPath:'id'});};r.onsuccess=()=>{IDB=r.result;res(IDB);};r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
+function idb(){return new Promise((res,rej)=>{if(IDB) return res(IDB);try{const r=indexedDB.open('chk-dmc',3);r.onupgradeneeded=()=>{for(const n of ['informes','files','idx']) if(!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n,{keyPath:'id'});};r.onblocked=()=>toast('Cierra las otras pestañas de la app para actualizar el almacenamiento.');r.onsuccess=()=>{IDB=r.result;res(IDB);};r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
 function idbReq(mode,fn){return idb().then(d=>new Promise((res,rej)=>{const q=fn(d.transaction('informes',mode).objectStore('informes'));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}));}
-async function loadHistory(){try{hRecs=(await idbReq('readonly',o=>o.getAll()))||[];}catch(e){hRecs=null;}renderHistory();}
+/* Mis checklists: en memoria solo va un resumen liviano de cada checklist (sin fotos, imagen del plano ni registro de vibraciones).
+   El checklist completo se lee del teléfono recién al abrirlo. Así la app no se pone lenta con cientos de checklists guardados. */
+function idbStore(store,mode,fn){return idb().then(d=>new Promise((res,rej)=>{const q=fn(d.transaction(store,mode).objectStore(store));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}));}
+function liteState(st){
+  st=st||{}; const o=Object.assign({},st);
+  o.fotos={}; for(const k in (st.fotos||{})) if(st.fotos[k]) o.fotos[k]='1';
+  if(st.plan) o.plan=Object.assign({},st.plan,{img:st.plan.img?{w:st.plan.img.w,h:st.plan.img.h}:null});
+  o.vibA=null;
+  if(st.adj&&typeof st.adj==='object'){o.adj={}; for(const k in st.adj) o.adj[k]=Array.isArray(st.adj[k])?st.adj[k].map(a=>a&&typeof a==='object'?Object.assign({},a,{data:undefined}):a):st.adj[k];}
+  return o;
+}
+function liteRec(rec){let h=''; try{h=stableHash(normalize(rec.state));}catch(_){} return Object.assign({},rec,{state:liteState(rec.state),h,lite:true,cloud:false});}
+async function recSave(rec){
+  const lr=liteRec(rec);
+  await idb().then(d=>new Promise((res,rej)=>{const tx=d.transaction(['informes','idx'],'readwrite'); tx.objectStore('informes').put(rec); tx.objectStore('idx').put(lr); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error); tx.onabort=()=>rej(tx.error);}));
+  if(hRecs){const i=hRecs.findIndex(x=>x.id===rec.id); if(i>=0) hRecs[i]=lr; else hRecs.push(lr);}
+  return lr;
+}
+const recFull=id=>idbReq('readonly',o=>o.get(id));
+async function recPatch(id,fn){const f=await recFull(id); if(!f) return null; fn(f); return recSave(f);}
+async function recDel(id){
+  await idb().then(d=>new Promise((res,rej)=>{const tx=d.transaction(['informes','idx'],'readwrite'); tx.objectStore('informes').delete(id); tx.objectStore('idx').delete(id); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);}));
+  if(hRecs) hRecs=hRecs.filter(r=>r.id!==id);
+}
+/* el checklist completo: del teléfono, o de Google Drive si se liberó espacio */
+async function stFull(rec){
+  let st;
+  if(rec.cloud) st=await drvFetchState(rec);
+  else{const f=await recFull(rec.id); if(!f) throw new Error('No encontré ese checklist en este teléfono.'); st=normalize(f.state);}
+  if(!st.hid) st.hid=rec.id; return st;
+}
+async function loadHistory(){
+  try{
+    let L=(await idbStore('idx','readonly',o=>o.getAll()))||[]; const keys=(await idbReq('readonly',o=>o.getAllKeys()))||[];
+    const ks=new Set(keys), have=new Set(L.map(r=>r.id));
+    for(const r of L) if(!r.cloud&&!ks.has(r.id)) await idbStore('idx','readwrite',o=>o.delete(r.id));
+    L=L.filter(r=>r.cloud||ks.has(r.id));
+    const miss=keys.filter(k=>!have.has(k)||(L.find(r=>r.id===k)||{}).cloud);
+    for(const k of miss){const f=await recFull(k); if(!f) continue; const lr=liteRec(f); await idbStore('idx','readwrite',o=>o.put(lr)); L=L.filter(r=>r.id!==k); L.push(lr);}
+    hRecs=L;
+  }catch(e){console.warn(e); try{hRecs=((await idbReq('readonly',o=>o.getAll()))||[]).map(liteRec);}catch(_){hRecs=null;}}
+  renderHistory();
+}
 function renderHistory(){
   const el=$('#hlist'); if(!el) return;
   if(hRecs===null){el.innerHTML='<p class="hint">Este navegador no permite guardar el historial. Descarga los informes para conservarlos.</p>';$('#bSaveHist').hidden=true;setH($('#hcur'),'');renderStageInfo();return;}
@@ -3129,9 +3206,13 @@ document.addEventListener('click',e=>{
     persist(); fillInputs(); refresh(); toast('Se copiaron los valores del registro de vibraciones.',{label:'Deshacer',fn:()=>{S.vib=JSON.parse(prev);persist();fillInputs();refresh();}});}
 });
 function vibRep(st){
-  const V=st.vib, A=st.vibA; if(V.hubo!=='si'||(!A&&!['ppv','pulsos','det','sin','sinTxt','rain'].some(k=>String(V[k]).trim()))) return '';
-  const C=vibCounts(A), r=(l,x)=>`<tr><th>${l}</th><td>${x}</td></tr>`, nv=(x,d,u)=>String(x).trim()?esc(fmt(num(x),d))+u:'—';
-  return `<section><h2>Monitoreo de vibraciones</h2><table>${A?r('Registro',esc([A.sn,A.date?fd(A.date):'',A.time].filter(Boolean).join(' · '))+(A.f?` <small>(${esc(A.f)})</small>`:'')):''}${r('PPV vector suma',nv(V.ppv,1,' mm/s'))}${r('Pulsos detectados',nv(V.pulsos,0,''))}${String(V.det).trim()?r('Detonadores (Blaster Report)',nv(V.det,0,'')):''}${A&&A.m?r('Con pulso · débil',`${C.ok} · ${C.deb}`):''}${r('Sin pulso visible',String(V.sin).trim()?`<b${num(V.sin)>0?` style="color:${VIBST.sin[1]}"`:''}>${esc(V.sin)}</b>${V.sinTxt.trim()?': '+esc(V.sinTxt):''}`:'—')}${String(V.rain).trim()?r('Rainura con onda clara',nv(V.rain,1,' %')):''}</table>${A?vibChart(A,A&&vibMap(st,A),null,true):''}${vibDriftTxt(A)?`<p class="nt">⚠ ${esc(vibDriftTxt(A))}</p>`:''}${A&&A.m?'<p class="nt">Estimación preliminar a partir del registro del sismógrafo y los retardos del Blaster Report. "Sin pulso visible" son candidatos a tiro no detonado; pulso débil = menos de 2/3 del pulso típico de su serie del Blaster Report.</p>':''}</section>${(()=>{const M=A&&vibMap(st,A); if(!M||M.gs.length<2) return '';
+  let V=st.vib; const A=st.vibA; if(V.hubo!=='si'||(!A&&!['ppv','pulsos','det','sin','sinTxt','rain'].some(k=>String(V[k]).trim()))) return '';
+  const C=vibCounts(A), r=(l,x)=>`<tr><th>${l}</th><td>${x}</td></tr>`;
+  /* si no se tocó "Usar estos valores", el informe toma los del registro del sismógrafo */
+  const E=A?{ppv:String(A.ppv),pulsos:String(A.on.length),det:A.m&&A.bl?String(A.bl.n):'',sin:A.m?String(C.sin):'',sinTxt:A.m?vibSinTxt(A):''}:{}; let auto=false;
+  V=Object.assign({},V); for(const k of ['ppv','pulsos','det','sin']) if(!String(V[k]).trim()&&String(E[k]||'').trim()){V[k]=E[k]; auto=true; if(k==='sin'&&!String(V.sinTxt).trim()) V.sinTxt=E.sinTxt||'';}
+  const nv=(x,d,u)=>String(x).trim()?esc(fmt(num(x),d))+u:'—';
+  return `<section><h2>Monitoreo de vibraciones</h2><table>${A?r('Registro',esc([A.sn,A.date?fd(A.date):'',A.time].filter(Boolean).join(' · '))+(A.f?` <small>(${esc(A.f)})</small>`:'')):''}${r('PPV vector suma',nv(V.ppv,1,' mm/s'))}${r('Pulsos detectados',nv(V.pulsos,0,''))}${String(V.det).trim()?r('Detonadores (Blaster Report)',nv(V.det,0,'')):''}${A&&A.m?r('Con pulso · débil',`${C.ok} · ${C.deb}`):''}${r('Sin pulso visible',String(V.sin).trim()?`<b${num(V.sin)>0?` style="color:${VIBST.sin[1]}"`:''}>${esc(V.sin)}</b>${V.sinTxt.trim()?': '+esc(V.sinTxt):''}`:'—')}${String(V.rain).trim()?r('Rainura con onda clara',nv(V.rain,1,' %')):''}</table>${A?vibChart(A,A&&vibMap(st,A),null,true):''}${vibDriftTxt(A)?`<p class="nt">⚠ ${esc(vibDriftTxt(A))}</p>`:''}${auto?'<p class="nt">PPV, pulsos y detonadores sin pulso calculados directamente del registro del sismógrafo.</p>':''}${A&&A.m?'<p class="nt">Estimación preliminar a partir del registro del sismógrafo y los retardos del Blaster Report. "Sin pulso visible" son candidatos a tiro no detonado; pulso débil = menos de 2/3 del pulso típico de su serie del Blaster Report.</p>':''}</section>${(()=>{const M=A&&vibMap(st,A); if(!M||M.gs.length<2) return '';
     const tb=`<table class="ct vgt"><thead><tr><th>Grupo</th><th>Det.</th><th>Con pulso</th><th>Débil</th><th>Sin pulso</th></tr></thead><tbody>${M.gs.map(k=>{const T=vibGrpTxt(M,k);return `<tr><td>${esc(VGN[k])}</td><td>${M.G[k].dets.length}</td><td>${T.c.ok}</td><td>${T.c.deb}</td><td${T.c.sin?' class="lo"':''}>${T.c.sin}${T.sin?` <small>(${esc(T.sin)})</small>`:''}</td></tr>`;}).join('')}</tbody></table>`;
     return M.pos?`<div class="two vtwo"><section class="plan"><h2>Detonadores en el plano</h2>${vibPlanSVG(st,M,null,null,true)}<div class="lg vlg">${vibPlanLg(M)}</div><p class="nt">${esc(vibPlanNote(M))}</p></section><section><h2>Vibraciones por tipo de pozo</h2>${tb}</section></div>`:`<section><h2>Vibraciones por tipo de pozo</h2>${tb}<p class="nt">Grupos armados con la secuencia y la cantidad de pozos de cada tipo (sin plano tipo no se puede ubicar cada detonador en el plano).</p></section>`;})()}`;
 }
@@ -3178,7 +3259,7 @@ const recPid=r=>r.pid||(r.state&&r.state.pid)||'';
 const byNew=(a,b)=>(b.savedAt||'').localeCompare(a.savedAt||'');
 const TNAME={perf:'perforación',carg:'carguío'};
 /* código del formulario: la revisión sube en cada cambio publicado de la app */
-const FORM={code:'DET-CH-PYT-001',rev:30,fecha:'2026-12-23',log:[[30,'2026-12-23','En el PC (pantalla ancha) las secciones de cada paso se ordenan en dos columnas sin dejar media pantalla vacía, y en el paso Plano el plano queda al lado de las herramientas. En el celular no cambia.'],[29,'2026-12-23','Plano tipo nuevo para UCL sin doble zapatera: sin números, con los retardos de diseño del plano nuevo. Los checklists ya hechos mantienen su plano anterior.'],[28,'2026-12-23','Planos tipo nuevos para NP con y sin doble zapatera y UCL con doble zapatera: sin título ni números, con los retardos de diseño del plano nuevo. Factor de carga de diseño fijo según el plano: NP con doble zapatera 3,89; NP 3,30; UCL con doble zapatera 3,57; UCL 3,11 kg/m³. Los checklists ya hechos mantienen su plano anterior.'],[27,'2026-12-23','Google Drive: dentro de la semana, los archivos de cada postura van en una carpeta con su nombre (en Checklists, Monitoreos e Imágenes). Los checklists ya subidos se mueven a su carpeta al volver a guardarlos. Informe y Excel: se quita la lista de pulsos débiles y el Excel incluye el plano con el estado de cada pozo.'],[26,'2026-12-23','Google Drive: botón en Ajustes para subir de una vez todos los checklists terminados que aún no están en Drive, con el detalle de los que no se pudieron subir.'],[25,'2026-12-23','Google Drive: el Client ID de la app queda incluido, así que en cada equipo basta con tocar "Conectar con Google".'],[24,'2026-12-23','Menú principal: posturas agrupadas por semana (turno) y desplegables, buscador de posturas, y tarjetas con la fecha de perforación y de carguío y el DTM de resultado (también se puede buscar por DTM). En Ajustes se elige el día en que empieza la semana (martes por defecto).'],[23,'2026-12-23','Aviso de actualización resumido en puntos cortos con lo nuevo de cada revisión.'],[22,'2026-12-23','Google Drive automático: el checklist se guarda en Drive al confirmarlo, y los cambios posteriores se suben solos mientras el permiso de Google siga vigente (1 hora); si no, queda el aviso para guardarlo con el botón.'],[21,'2026-12-23','Google Drive: cada checklist se guarda en DET › 05. Registros de Terreno › año › mes › semana (según su fecha): el archivo del checklist y el Excel en Checklists, el registro de vibraciones y el Blaster Report en Monitoreos, y las fotos en Imágenes. Se puede abrir desde Drive en otro equipo (PC o celular) y avisa si el checklist se editó en otro equipo.'],[20,'2026-12-22','Textos completos en el celular: las etiquetas de los campos y los botones de explosivo y booster pasan a dos líneas en vez de cortarse, el selector de herramienta del plano usa todo el ancho y se acortan algunos textos (herramientas, grupos y ejemplos).'],[19,'2026-12-22','Vibraciones: pulso débil = pulso menor a 2/3 del pulso típico de su serie del Blaster Report (se compara la rainura con la rainura, el contorno con el contorno, etc.), medido en el canal del gráfico.'],[18,'2026-12-22','Vibraciones: cada detonador queda solo como con pulso, pulso débil o sin pulso visible (se quita "superpuesto"). En retardos muy seguidos, como la rainura, se revisa si la señal sube justo en ese retardo.'],[17,'2026-12-22','Vibraciones: gráficos con el formato de los informes de monitoreo (señal del canal principal, eje en tiempo del Blaster Report, número de detonador sobre cada pulso y "falta N°" en rojo), uno a la vez según el botón Todo, Rainura, Auxiliares, Contorno o Zapateras. Los gráficos y el plano se pueden ampliar con zoom. Sin plano con pozos, los grupos se estiman con las series del Blaster Report.'],[16,'2026-12-22','Monitoreo de vibraciones: pregunta inicial "¿Hubo monitoreo?". Si la respuesta es No, la sección queda oculta y no aparece en el informe ni en las observaciones. El CSV agrega la columna "Monitoreo de vibraciones" al final.'],[15,'2026-12-22','Vibraciones en el plano: estado estimado de cada detonador sobre el plano tipo (con pulso, débil, superpuesto o sin pulso visible) y botones para ver la rainura, auxiliares, contorno o zapateras con el registro ampliado. El informe agrega el plano y una tabla por tipo de pozo.'],[14,'2026-12-22','Vibraciones: lectura directa del .IDFW sin exportar a ASCII, filtro de deriva lenta del geófono (aviso cuando un canal no está bien acoplado) y lista de detonadores con pulso débil en el informe.'],[13,'2026-12-22','Monitoreo de vibraciones en el cierre de carguío: lectura del registro del sismógrafo (.IDFW del Minimate o ASCII), PPV y pulsos, y cruce con el Blaster Report para detectar detonadores sin pulso visible.'],[12,'2026-12-22','Famecorte en amarillo ámbar, más intenso y cercano al naranjo.'],[11,'2026-12-22','Colores de explosivo en el plano de carguío: Emulsión azul, Famecorte amarillo y Encartuchado fucsia.'],[10,'2026-12-22','Plano de carguío: Famecorte como explosivo aparte (color celeste), además de Emulsión PDBG y Encartuchado.'],[9,'2026-12-22','SUBE Piso calculado al adjuntar el informe de topografía: subexcavación bajo la gradiente en los perfiles, sobre el área de diseño. DTM también desde la portada.'],[8,'2026-12-22','SUBE Piso (subexcavación de piso) en Disparo anterior y Resultados, con su comparación, informe, Excel y CSV.'],[7,'2026-12-13','El Excel vuelve a ser una sola hoja (informe de una página).'],[6,'2026-12-12','Excel con hojas "Datos" (un dato por fila, siempre en la misma celda, para referenciarlo desde otro informe) y "Fila" (mismas columnas del CSV).'],[5,'2026-12-12','Informe en Excel: una hoja horizontal ajustada a una página, con plano, tablas, comentarios y fotos.'],[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
+const FORM={code:'DET-CH-PYT-001',rev:31,fecha:'2026-12-23',log:[[31,'2026-12-23','Nueva pantalla ⚙ Configuración, aparte del menú principal: vista del checklist, modo mina, semanas, Google Drive y espacio en el teléfono. La app guarda en memoria solo un resumen de cada checklist (abre rápido aunque haya cientos guardados), pide al navegador proteger los datos y permite liberar espacio dejando en Google Drive los checklists terminados que ya están al día (se descargan al abrirlos). Informe y Excel: se omiten las secciones opcionales sin datos (disparo anterior, resultados, geología, muestra, burden y kilos vacíos) y las vibraciones toman PPV, pulsos y detonadores sin pulso del registro si no se copiaron.'],[30,'2026-12-23','En el PC (pantalla ancha) las secciones de cada paso se ordenan en dos columnas sin dejar media pantalla vacía, y en el paso Plano el plano queda al lado de las herramientas. En el celular no cambia.'],[29,'2026-12-23','Plano tipo nuevo para UCL sin doble zapatera: sin números, con los retardos de diseño del plano nuevo. Los checklists ya hechos mantienen su plano anterior.'],[28,'2026-12-23','Planos tipo nuevos para NP con y sin doble zapatera y UCL con doble zapatera: sin título ni números, con los retardos de diseño del plano nuevo. Factor de carga de diseño fijo según el plano: NP con doble zapatera 3,89; NP 3,30; UCL con doble zapatera 3,57; UCL 3,11 kg/m³. Los checklists ya hechos mantienen su plano anterior.'],[27,'2026-12-23','Google Drive: dentro de la semana, los archivos de cada postura van en una carpeta con su nombre (en Checklists, Monitoreos e Imágenes). Los checklists ya subidos se mueven a su carpeta al volver a guardarlos. Informe y Excel: se quita la lista de pulsos débiles y el Excel incluye el plano con el estado de cada pozo.'],[26,'2026-12-23','Google Drive: botón en Ajustes para subir de una vez todos los checklists terminados que aún no están en Drive, con el detalle de los que no se pudieron subir.'],[25,'2026-12-23','Google Drive: el Client ID de la app queda incluido, así que en cada equipo basta con tocar "Conectar con Google".'],[24,'2026-12-23','Menú principal: posturas agrupadas por semana (turno) y desplegables, buscador de posturas, y tarjetas con la fecha de perforación y de carguío y el DTM de resultado (también se puede buscar por DTM). En Ajustes se elige el día en que empieza la semana (martes por defecto).'],[23,'2026-12-23','Aviso de actualización resumido en puntos cortos con lo nuevo de cada revisión.'],[22,'2026-12-23','Google Drive automático: el checklist se guarda en Drive al confirmarlo, y los cambios posteriores se suben solos mientras el permiso de Google siga vigente (1 hora); si no, queda el aviso para guardarlo con el botón.'],[21,'2026-12-23','Google Drive: cada checklist se guarda en DET › 05. Registros de Terreno › año › mes › semana (según su fecha): el archivo del checklist y el Excel en Checklists, el registro de vibraciones y el Blaster Report en Monitoreos, y las fotos en Imágenes. Se puede abrir desde Drive en otro equipo (PC o celular) y avisa si el checklist se editó en otro equipo.'],[20,'2026-12-22','Textos completos en el celular: las etiquetas de los campos y los botones de explosivo y booster pasan a dos líneas en vez de cortarse, el selector de herramienta del plano usa todo el ancho y se acortan algunos textos (herramientas, grupos y ejemplos).'],[19,'2026-12-22','Vibraciones: pulso débil = pulso menor a 2/3 del pulso típico de su serie del Blaster Report (se compara la rainura con la rainura, el contorno con el contorno, etc.), medido en el canal del gráfico.'],[18,'2026-12-22','Vibraciones: cada detonador queda solo como con pulso, pulso débil o sin pulso visible (se quita "superpuesto"). En retardos muy seguidos, como la rainura, se revisa si la señal sube justo en ese retardo.'],[17,'2026-12-22','Vibraciones: gráficos con el formato de los informes de monitoreo (señal del canal principal, eje en tiempo del Blaster Report, número de detonador sobre cada pulso y "falta N°" en rojo), uno a la vez según el botón Todo, Rainura, Auxiliares, Contorno o Zapateras. Los gráficos y el plano se pueden ampliar con zoom. Sin plano con pozos, los grupos se estiman con las series del Blaster Report.'],[16,'2026-12-22','Monitoreo de vibraciones: pregunta inicial "¿Hubo monitoreo?". Si la respuesta es No, la sección queda oculta y no aparece en el informe ni en las observaciones. El CSV agrega la columna "Monitoreo de vibraciones" al final.'],[15,'2026-12-22','Vibraciones en el plano: estado estimado de cada detonador sobre el plano tipo (con pulso, débil, superpuesto o sin pulso visible) y botones para ver la rainura, auxiliares, contorno o zapateras con el registro ampliado. El informe agrega el plano y una tabla por tipo de pozo.'],[14,'2026-12-22','Vibraciones: lectura directa del .IDFW sin exportar a ASCII, filtro de deriva lenta del geófono (aviso cuando un canal no está bien acoplado) y lista de detonadores con pulso débil en el informe.'],[13,'2026-12-22','Monitoreo de vibraciones en el cierre de carguío: lectura del registro del sismógrafo (.IDFW del Minimate o ASCII), PPV y pulsos, y cruce con el Blaster Report para detectar detonadores sin pulso visible.'],[12,'2026-12-22','Famecorte en amarillo ámbar, más intenso y cercano al naranjo.'],[11,'2026-12-22','Colores de explosivo en el plano de carguío: Emulsión azul, Famecorte amarillo y Encartuchado fucsia.'],[10,'2026-12-22','Plano de carguío: Famecorte como explosivo aparte (color celeste), además de Emulsión PDBG y Encartuchado.'],[9,'2026-12-22','SUBE Piso calculado al adjuntar el informe de topografía: subexcavación bajo la gradiente en los perfiles, sobre el área de diseño. DTM también desde la portada.'],[8,'2026-12-22','SUBE Piso (subexcavación de piso) en Disparo anterior y Resultados, con su comparación, informe, Excel y CSV.'],[7,'2026-12-13','El Excel vuelve a ser una sola hoja (informe de una página).'],[6,'2026-12-12','Excel con hojas "Datos" (un dato por fila, siempre en la misma celda, para referenciarlo desde otro informe) y "Fila" (mismas columnas del CSV).'],[5,'2026-12-12','Informe en Excel: una hoja horizontal ajustada a una página, con plano, tablas, comentarios y fotos.'],[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
 const formTag=()=>`${FORM.code} Rev. ${FORM.rev}`;
 let autoT=null;
 function autoHist(now){clearTimeout(autoT); if(hRecs===null||!hasData(S)||S.hid==='demo') return Promise.resolve(false); if(now) return saveHistory(true); autoT=setTimeout(()=>saveHistory(true),1500); return Promise.resolve(true);}
@@ -3204,8 +3285,9 @@ async function switchStage(t){
   if(!S.pid) S.pid=(other&&recPid(other))||uid();
   await autoHist(true);
   if(other){
-    if(recPid(other)!==S.pid){other.pid=S.pid; if(other.state) other.state.pid=S.pid; try{await idbReq('readwrite',o=>o.put(other));}catch(_){}}
-    const st=normalize(other.state); if(!st.hid) st.hid=other.id; st.pid=S.pid;
+    let st; try{st=await stFull(other);}catch(e){toast(e.message);return;}
+    if(recPid(other)!==S.pid&&!other.cloud){try{await recPatch(other.id,f=>{f.pid=S.pid; if(f.state) f.state.pid=S.pid;});}catch(_){}}
+    st.pid=S.pid;
     openState(st,`Retomaste el checklist de ${TNAME[t]} de ${fr}. El de ${from} quedó guardado.`);
   } else {
     const st=stageFrom(S,t); st.hid=uid();
@@ -3230,8 +3312,8 @@ function when(iso){if(!iso) return '—';const d=new Date(iso),n=new Date(),hm=`
 /* DTM de resultado de la postura (topografía de este disparo), si ya está */
 const recDtm=g=>{for(const t of ['carg','perf']){const r=g.find(x=>hTipo(x)===t), v=r&&r.state&&r.state.res&&String(r.state.res.dtm||'').trim(); if(v) return v;} return '';};
 function curRows(G,cls,menu){
-  const chip=(r,l,o)=>r?`<button class="btn stg${r.conf?' ok':''}${r.id===S.hid?' cur':''}" type="button" data-hopen="${esc(r.id)}">${l}<small>${r.id===S.hid?(r.conf?'✓ terminado · abierto':'abierto ahora'):r.conf?'✓ terminado':'en curso'}</small></button>`:o?`<button class="btn stg none" type="button" data-hstart="${esc(o.id)}:${l==='Carguío'?'carg':'perf'}">${l}<small>+ iniciar</small></button>`:`<span class="stg none">${l}<small>sin iniciar</small></span>`;
-  const acts=(r,l)=>r?`<p class="hdh">${l}${r.conf?' · ✓ terminado':' · en curso'}</p><button type="button" data-hact="ck:${esc(r.id)}"><i>📤</i>Enviar checklist</button><button type="button" data-hact="rep:${esc(r.id)}"><i>📄</i>Descargar informe</button><button type="button" data-hact="xls:${esc(r.id)}"><i>📊</i>Descargar informe Excel</button>${drvCid()&&DRV.email?`<button type="button" class="noart" data-hact="drive:${esc(r.id)}"><i>☁️</i>Guardar en Google Drive</button>`:''}${AC.db?`<button type="button" data-hact="send:${esc(r.id)}"><i>☁️</i>Enviar al Archivo central</button>`:''}<button type="button" class="dng" data-hact="del:${esc(r.id)}"><i>🗑</i>Borrar del teléfono</button>`:'';
+  const chip=(r,l,o)=>r?`<button class="btn stg${r.conf?' ok':''}${r.id===S.hid?' cur':''}" type="button" data-hopen="${esc(r.id)}">${l}<small>${r.id===S.hid?(r.conf?'✓ terminado · abierto':'abierto ahora'):r.conf?'✓ terminado':'en curso'}${r.cloud?' · ☁ en Drive':''}</small></button>`:o?`<button class="btn stg none" type="button" data-hstart="${esc(o.id)}:${l==='Carguío'?'carg':'perf'}">${l}<small>+ iniciar</small></button>`:`<span class="stg none">${l}<small>sin iniciar</small></span>`;
+  const acts=(r,l)=>r?`<p class="hdh">${l}${r.conf?' · ✓ terminado':' · en curso'}${r.cloud?' · ☁ solo en Drive':''}</p><button type="button" data-hact="ck:${esc(r.id)}"><i>📤</i>Enviar checklist</button><button type="button" data-hact="rep:${esc(r.id)}"><i>📄</i>Descargar informe</button><button type="button" data-hact="xls:${esc(r.id)}"><i>📊</i>Descargar informe Excel</button>${drvCid()&&DRV.email&&!r.cloud?`<button type="button" class="noart" data-hact="drive:${esc(r.id)}"><i>☁️</i>Guardar en Google Drive</button>`:''}${AC.db?`<button type="button" data-hact="send:${esc(r.id)}"><i>☁️</i>Enviar al Archivo central</button>`:''}<button type="button" class="dng" data-hact="del:${esc(r.id)}"><i>🗑</i>Borrar del teléfono</button>`:'';
   const dd=(pf,cg,n)=>menu?`<button type="button" class="hmbtn" data-hmenu aria-label="Opciones de ${esc(n)}" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="hdrop" role="menu">${acts(pf,'Perforación')}${acts(cg,'Carguío')}</div>`:'';
   return G.map(g=>{const r0=g[0],pf=g.find(r=>hTipo(r)==='perf'),cg=g.find(r=>hTipo(r)==='carg');const fP=pf&&pf.fecha, fC=cg&&cg.fecha, nw=t=>`<span class="nw">${t}</span>`, fx=fP&&fC&&fP===fC?`${nw(fd(fP))} · ${nw('perforación y carguío')}`:[fP?nw('Perforación '+fd(fP)):'',fC?nw('Carguío '+fd(fC)):''].filter(Boolean).join(' · ')||'Sin fecha';
     return `<div class="hrow ${cls||'hcur'}${menu?' hm':''}"><div><b>${esc(r0.frente||'Sin nombre')}</b><small>${fx}${r0.turno?' · Turno '+esc(r0.turno):''}${(()=>{const t=recDtm(g); return t?' · '+nw('DTM '+esc(t)):'';})()}</small></div><div class="hbtns">${chip(pf,'Perforación',cg)}${chip(cg,'Carguío',pf)}</div>${dd(pf,cg,r0.frente||'esta postura')}</div>`;}).join('');
@@ -3278,7 +3360,7 @@ function renderHomeList(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hwk]'); if(!b) return; const k=b.dataset.hwk; WKO[k]=b.getAttribute('aria-expanded')!=='true'; try{localStorage.setItem('chk-dmc-wk',JSON.stringify(WKO));}catch(_){} renderHomeList();});
 let hqT=0; document.addEventListener('input',e=>{if(e.target.id==='homeQ'){clearTimeout(hqT); hqT=setTimeout(renderHomeList,120);}});
-document.addEventListener('change',e=>{if(e.target.id==='wkSel'){PREF.wk=+e.target.value; savePref(); renderHomeList();}});
+document.addEventListener('change',e=>{if(e.target.id==='wkSel'){PREF.wk=+e.target.value; savePref(); renderHomeList();} if(e.target.id==='freeAge'){PREF.freeDays=+e.target.value; savePref(); renderSto();}});
 function renderHome(){
   renderHomeList(); {const w=$('#wkSel'); if(w) w.value=String(wkDay());}
   $('#homeForm').textContent='Formulario '+formTag()+' · '+fd(FORM.fecha);
@@ -3289,7 +3371,63 @@ function openHome(){
   if(hRecs===null){$('#s-historial').scrollIntoView({behavior:'smooth'});return;}
   autoHist(true); renderHome(); renderDrvSet(); drvPre(); $('#home').hidden=false; $('#home').scrollTop=0; document.body.classList.add('lock');
 }
-function closeHome(){$('#home').hidden=true;document.body.classList.toggle('lock',!$('#viewer').hidden||$('#s-plano').classList.contains('full'));}
+function closeHome(){$('#home').hidden=true;closeCfg(true);document.body.classList.toggle('lock',!$('#viewer').hidden||$('#s-plano').classList.contains('full'));}
+/* Configuración: pantalla aparte, para no llenar el menú principal */
+function openCfg(){renderDrvSet(); renderSto(); const f=$('#cfgForm'); if(f) f.innerHTML=$('#homeForm')?$('#homeForm').innerHTML:''; $('#cfg').hidden=false; $('#cfg').scrollTop=0; document.body.classList.add('lock');}
+function closeCfg(quiet){const c=$('#cfg'); if(!c||c.hidden) return; c.hidden=true; if(!quiet) document.body.classList.toggle('lock',!$('#home').hidden||!$('#viewer').hidden||$('#s-plano').classList.contains('full'));}
+/* Espacio en el teléfono: uso, datos protegidos y liberar espacio */
+const mbTxt=b=>fmt(b/1048576,b<10*1048576?1:0)+' MB';
+function freeCands(days){const lim=Date.now()-days*864e5; return (hRecs||[]).filter(r=>{if(r.cloud||!r.conf||r.id===S.hid||!r.state||!r.h) return false; const dv=r.state.drive||{}; return !!(dv.id&&dv.at&&dv.h===r.h&&dv.lay===DRV_LAY)&&(!days||Date.parse(r.savedAt||0)<lim);});}
+async function renderSto(){
+  const el=$('#stoBox'); if(!el) return;
+  let est=null, per=null; try{if(navigator.storage&&navigator.storage.estimate) est=await navigator.storage.estimate();}catch(_){}
+  try{if(navigator.storage&&navigator.storage.persisted) per=await navigator.storage.persisted();}catch(_){}
+  const R=hRecs||[], loc=R.filter(r=>!r.cloud).length, nube=R.filter(r=>r.cloud).length, days=+(PREF.freeDays??7), n=freeCands(days).length;
+  const u=est&&est.usage||0, q=est&&est.quota||0;
+  el.innerHTML=`<div class="stoline"><span>Usado por la app: <b>${est?mbTxt(u):'—'}</b></span>${q?`<span class="hint" style="margin:0">disponible: ${mbTxt(q)}</span>`:''}</div>${q?`<div class="stobar"><i style="width:${Math.max(1,Math.min(100,u/q*100)).toFixed(1)}%"></i></div>`:''}
+  <p class="hint">${loc} ${pl(loc,'checklist guardado','checklists guardados')} en el teléfono${nube?` · ${nube} ${pl(nube,'guardado','guardados')} solo en Google Drive`:''}.</p>
+  <p class="hint">${per===true?'✓ Datos protegidos: el navegador no los borra aunque el teléfono se quede sin espacio.':per===false?'⚠ Datos sin proteger: si el teléfono se queda sin espacio, el navegador podría borrar los checklists.':''}</p>
+  ${per===false?'<div class="btns"><button class="btn" type="button" id="bPersist">Proteger los datos</button></div>':''}
+  <h4 style="margin:14px 0 4px">Liberar espacio</h4>
+  <p class="hint">Quita del teléfono los checklists terminados que ya están al día en Google Drive (con fotos y archivos). Siguen apareciendo en las posturas, marcados con ☁, y se descargan de Drive al abrirlos (necesitas Drive conectado y señal).</p>
+  <label class="f"><span>Terminados hace más de</span><select id="freeAge"><option value="7">7 días</option><option value="30">30 días</option><option value="0">Todos los terminados</option></select></label>
+  <div class="btns" style="margin-top:8px"><button class="btn" type="button" id="bFree"${n?'':' disabled'}>Liberar espacio <small>${n?`${n} ${pl(n,'checklist','checklists')}`:'nada por liberar'}</small></button></div>
+  <p class="hint" id="freeRes" hidden></p>`;
+  const sel=$('#freeAge'); if(sel) sel.value=String(days);
+}
+async function freeSpace(){
+  const days=+(PREF.freeDays??7), C=freeCands(days); if(!C.length){toast('No hay checklists terminados al día en Drive para liberar.');return;}
+  const ids=st=>{const a=(st&&st.adj)||{}, o=[]; for(const k in a) if(Array.isArray(a[k])) for(const x of a[k]) if(x&&x.id) o.push(x.id); return o;};
+  const fr=new Set(C.map(r=>r.id)), keep=new Set(ids(S));
+  for(const r of hRecs||[]) if(!r.cloud&&!fr.has(r.id)) ids(r.state).forEach(i=>keep.add(i));
+  let before=null; try{before=(await navigator.storage.estimate()).usage;}catch(_){}
+  let n=0;
+  for(const r of C){
+    const stub=Object.assign({},r,{cloud:true});
+    try{await idb().then(d=>new Promise((res,rej)=>{const tx=d.transaction(['informes','idx','files'],'readwrite'); tx.objectStore('informes').delete(r.id); tx.objectStore('idx').put(stub); for(const fid of ids(r.state)) if(!keep.has(fid)) tx.objectStore('files').delete(fid); tx.oncomplete=()=>res(); tx.onerror=()=>rej(tx.error);}));
+      const i=hRecs.findIndex(x=>x.id===r.id); if(i>=0) hRecs[i]=stub; n++;}catch(e){console.warn(e);}
+  }
+  await renderSto(); renderHistory();
+  let after=null; try{after=(await navigator.storage.estimate()).usage;}catch(_){}
+  const msg=`Listo: ${n} ${pl(n,'checklist quedó','checklists quedaron')} solo en Google Drive${before!=null&&after!=null&&before>after?` (se liberaron ${mbTxt(before-after)})`:''}.`;
+  const fr2=$('#freeRes'); if(fr2){fr2.hidden=false; fr2.textContent=msg;} toast(msg);
+}
+async function askPersist(user){
+  try{if(!(navigator.storage&&navigator.storage.persist)) return null; if(await navigator.storage.persisted()) return true;
+    if(!user&&localStorage.getItem('chk-dmc-persist')) return false; localStorage.setItem('chk-dmc-persist','1');
+    const ok=await navigator.storage.persist(); if(user) toast(ok?'Listo: los datos quedaron protegidos.':'El navegador no permitió protegerlos. Instalar la app como aplicación suele ayudar.'); return ok;}catch(_){return null;}
+}
+/* descarga desde Drive un checklist que se quitó del teléfono para liberar espacio */
+async function drvFetchState(rec){
+  const dv=(rec.state&&rec.state.drive)||{};
+  if(!dv.id) throw new Error('No encontré la copia en Google Drive de ese checklist.');
+  if(!drvOn()) throw new Error('Ese checklist está guardado solo en Google Drive: conecta Drive en ⚙ Configuración para abrirlo.');
+  if(!navigator.onLine) throw new Error('Ese checklist está guardado solo en Google Drive: ábrelo cuando tengas señal.');
+  await drvToken(); toast('Descargando de Google Drive…');
+  const r=await gdf(GDA+'files/'+encodeURIComponent(dv.id)+gq({alt:'media'})), st=stateFromText(await r.text());
+  st.drive=Object.assign({},st.drive||{},{id:dv.id,h:dv.h,at:dv.at,path:dv.path||'',lay:dv.lay||''});
+  return st;
+}
 function openGroups(){
   if(!hRecs) return [];
   const G=new Map(); for(const r of hRecs){const k=recPid(r)||r.id; if(!G.has(k)) G.set(k,[]); G.get(k).push(r);}
@@ -3299,13 +3437,15 @@ function openGroups(){
 function sharedSig(st){return JSON.stringify([st.ant,st.adj.topoAnt,st.geo,st.plan.lib,st.plan.holes.map(h=>[h.id,h.m||''])]);}
 async function syncStages(){
   if(!hRecs||!S.pid) return;
-  for(const r of hRecs){
-    if(r.id===S.hid||recPid(r)!==S.pid||!r.state||hTipo(r)===S.tipo||r.conf||(r.state.conf&&r.state.conf.at)) continue; // un checklist terminado no se modifica
-    const o=r.state, before=sharedSig(normalize(o));
+  const apply=o=>{
     o.ant=JSON.parse(JSON.stringify(S.ant)); o.geo=JSON.parse(JSON.stringify(S.geo)); o.adj=o.adj||{}; o.adj.topoAnt=JSON.parse(JSON.stringify(S.adj.topoAnt));
     if(o.plan&&o.plan.lib===S.plan.lib&&Array.isArray(o.plan.holes)&&o.plan.holes.length===S.plan.holes.length&&(!o.plan.img||!S.plan.img||(+o.plan.img.w===+S.plan.img.w&&+o.plan.img.h===+S.plan.img.h))){const M=new Map(S.plan.holes.map(h=>[h.id,h.m||''])); o.plan.holes.forEach(h=>{if(M.has(h.id)) h.m=M.get(h.id);});}
+  };
+  for(const r of hRecs.slice()){
+    if(r.cloud||r.id===S.hid||recPid(r)!==S.pid||!r.state||hTipo(r)===S.tipo||r.conf||(r.state.conf&&r.state.conf.at)) continue; // un checklist terminado no se modifica
+    const o=JSON.parse(JSON.stringify(r.state)), before=sharedSig(normalize(o)); apply(o);
     if(sharedSig(normalize(o))===before) continue;
-    r.savedAt=new Date().toISOString(); try{await idbReq('readwrite',q=>q.put(r));}catch(_){}
+    try{await recPatch(r.id,f=>{if(f.state) apply(f.state); f.savedAt=new Date().toISOString();});}catch(_){}
   }
 }
 async function saveHistory(silent){
@@ -3313,8 +3453,8 @@ async function saveHistory(silent){
     if(!S.hid){S.hid=uid();persist();}
     const D=derived(S);
     const rec={id:S.hid,pid:S.pid,frente:S.d.frente.trim(),fecha:S.d.fecha,turno:S.d.turno,jefe:S.d.jefe.trim(),tipo:S.tipo,tot:D.tot,nc:S.c.nc,kg:D.kgTot,conf:!!S.conf.at,savedAt:new Date().toISOString(),state:JSON.parse(JSON.stringify(S))};
-    await idbReq('readwrite',o=>o.put(rec));
-    if(hRecs){const i=hRecs.findIndex(x=>x.id===rec.id); if(i>=0) hRecs[i]=rec; else hRecs.push(rec); await syncStages(); renderHistory();} else await loadHistory();
+    await recSave(rec);
+    if(hRecs){await syncStages(); renderHistory();} else await loadHistory();
     if(!silent) toast('Guardado en Mis checklists.');
     return true;
   }catch(e){if(!silent) toast('No se pudo guardar en este teléfono (memoria llena o navegador sin permiso).');return false;}
@@ -3326,12 +3466,13 @@ document.addEventListener('change',async e=>{
 });
 async function histAct(id,act){
   const rec=hRecs&&hRecs.find(x=>x.id===id); if(!rec||!act) return;
-  if(act==='xls'){downXls(normalize(rec.state));return;}
   if(act==='drive'){drvSyncUI(id,false);return;}
-  if(act==='rep'){const st=normalize(rec.state);saveFile(repName(st),reportHTML(st),'text/html');}
-  else if(act==='ck'){const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;sendChecklist(st);}
-  else if(act==='send'){try{const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;const r=await putState(st,'Mis checklists');if(rec.id===S.hid){S.sent={key:r.key,at:new Date().toISOString(),h:stableHash(S)};persist();renderSendState();}toast(sendMsg(r));}catch(err){toast(sendErr(err));}}
-  else if(act==='del') toast(`¿Borrar ${TNAME[hTipo(rec)]} de "${rec.frente||'checklist'}" de este teléfono?`,{label:'Borrar',fn:async()=>{try{await idbReq('readwrite',x=>x.delete(id));await loadHistory();toast('Checklist borrado del teléfono.');}catch(_){toast('No se pudo borrar.');}}});
+  if(act==='del'){toast(`¿Borrar ${TNAME[hTipo(rec)]} de "${rec.frente||'checklist'}" de este teléfono?${rec.cloud?' Sigue guardado en Google Drive.':''}`,{label:'Borrar',fn:async()=>{try{await recDel(id);renderHistory();toast('Checklist borrado del teléfono.');}catch(_){toast('No se pudo borrar.');}}});return;}
+  let st0; try{st0=await stFull(rec);}catch(e){toast(e.message);return;}
+  if(act==='xls'){downXls(st0);return;}
+  if(act==='rep'){const st=st0;saveFile(repName(st),reportHTML(st),'text/html');}
+  else if(act==='ck'){sendChecklist(st0);}
+  else if(act==='send'){try{const st=st0;const r=await putState(st,'Mis checklists');if(rec.id===S.hid){S.sent={key:r.key,at:new Date().toISOString(),h:stableHash(S)};persist();renderSendState();}toast(sendMsg(r));}catch(err){toast(sendErr(err));}}
 }
 function closeHMenus(except){$$('.hrow.mopen').forEach(r=>{if(r!==except){r.classList.remove('mopen');const b=r.querySelector('[data-hmenu]'); if(b) b.setAttribute('aria-expanded','false');}});}
 document.addEventListener('click',e=>{
@@ -3347,20 +3488,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.hrow.mopen')){c
 document.addEventListener('click',async e=>{
   const st0=e.target.closest('[data-hstart]');
   if(st0){const [id,t]=st0.dataset.hstart.split(':'), rec=hRecs&&hRecs.find(x=>x.id===id); if(!rec) return; const fh=!!st0.closest('#home');
-    if(rec.id!==S.hid){await autoHist(true); const st=normalize(rec.state); if(!st.hid) st.hid=rec.id; openState(st);} await switchStage(t); if(fh) closeHome(); return;}
+    if(rec.id!==S.hid){await autoHist(true); let st; try{st=await stFull(rec);}catch(e){toast(e.message);return;} openState(st);} await switchStage(t); if(fh) closeHome(); return;}
   const nw=e.target.closest('[data-homenew]');
   if(nw){const t=nw.dataset.homenew, had=hasData(S); await autoHist(true); openState(blank(t),'Nuevo checklist de '+TNAME[t]+'.'+(had?' El anterior quedó guardado en Mis checklists.':'')); closeHome(); return;}
   if(e.target.closest('#homeClose')){closeHome();return;}
+  if(e.target.closest('#homeCfg,#homeCfg2')){openCfg();return;}
+  if(e.target.closest('#cfgClose')){closeCfg();return;}
+  if(e.target.closest('#bFree')){const b=e.target.closest('#bFree'); b.disabled=true; await freeSpace(); return;}
+  if(e.target.closest('#bPersist')){await askPersist(true); renderSto(); return;}
   if(e.target.closest('#homeAll')){closeHome();setStep('admin');return;}
   if(e.target.closest('#barHome')){openHome();return;}
   const hs=e.target.closest('[data-hsend]');
-  if(hs){const rec=hRecs&&hRecs.find(x=>x.id===hs.dataset.hsend);if(!rec) return;hs.disabled=true;try{const st=normalize(rec.state);if(!st.hid) st.hid=rec.id;const r=await putState(st,'Mis checklists');if(rec.id===S.hid){S.sent={key:r.key,at:new Date().toISOString(),h:stableHash(S)};persist();renderSendState();}toast(sendMsg(r));}catch(err){toast(sendErr(err));}finally{hs.disabled=false;}return;}
+  if(hs){const rec=hRecs&&hRecs.find(x=>x.id===hs.dataset.hsend);if(!rec) return;hs.disabled=true;try{const st=await stFull(rec);const r=await putState(st,'Mis checklists');if(rec.id===S.hid){S.sent={key:r.key,at:new Date().toISOString(),h:stableHash(S)};persist();renderSendState();}toast(sendMsg(r));}catch(err){toast(sendErr(err));}finally{hs.disabled=false;}return;}
   const o=e.target.closest('[data-hopen]'), r=e.target.closest('[data-hrep]'), d=e.target.closest('[data-hdel]');
   if(!o&&!r&&!d) return;
   const id=(o||r||d).dataset.hopen||(o||r||d).dataset.hrep||(o||r||d).dataset.hdel, rec=hRecs&&hRecs.find(x=>x.id===id); if(!rec) return;
-  if(o){const fh=!!o.closest('#home'); if(rec.id===S.hid){if(fh) closeHome(); else{window.scrollTo({top:0});toast('Ese checklist ya está abierto.');} return;} await autoHist(true); const st=normalize(rec.state); if(!st.hid) st.hid=rec.id; openState(st,`Abierto: ${TNAME[st.tipo]} de ${rec.frente||'checklist sin nombre'}.${st.conf.at?' Está terminado: puedes revisarlo o editarlo.':''}`); if(fh) closeHome();}
-  else if(r){const st=normalize(rec.state);saveFile(repName(st),reportHTML(st),'text/html');}
-  else confirmTap(d,async()=>{try{await idbReq('readwrite',x=>x.delete(id));await loadHistory();toast('Checklist borrado del teléfono.');}catch(_){toast('No se pudo borrar.');}});
+  if(o){const fh=!!o.closest('#home'); if(rec.id===S.hid){if(fh) closeHome(); else{window.scrollTo({top:0});toast('Ese checklist ya está abierto.');} return;} await autoHist(true); let st; try{st=await stFull(rec);}catch(e){toast(e.message);return;} openState(st,`Abierto: ${TNAME[st.tipo]} de ${rec.frente||'checklist sin nombre'}.${rec.cloud?' Se descargó de Google Drive.':''}${st.conf.at?' Está terminado: puedes revisarlo o editarlo.':''}`); if(fh) closeHome();}
+  else if(r){let st; try{st=await stFull(rec);}catch(e){toast(e.message);return;} saveFile(repName(st),reportHTML(st),'text/html');}
+  else confirmTap(d,async()=>{try{await recDel(id);renderHistory();toast('Checklist borrado del teléfono.');}catch(_){toast('No se pudo borrar.');}});
 });
 $('#bSaveHist').onclick=()=>saveHistory(false);
 document.addEventListener('click',e=>{
@@ -3496,7 +3641,7 @@ $('#aClose').onclick=acClose;
 $('#aDown').onclick=async()=>{if(!AC.open) return;toast('Preparando el informe…');try{const st=await acFull(AC.open);saveFile(repName(st),reportHTML(st),'text/html');}catch(e){toast('No se pudieron leer las fotos guardadas.');}};
 $('#aOpen').onclick=async()=>{if(!AC.open) return;toast('Abriendo…');try{const st=await acFull(AC.open);const r=AC.open;acClose();replaceState(st,'Abierto desde el Archivo: '+(r.frente||'checklist')+'.');window.scrollTo({top:0});}catch(e){toast('No se pudo abrir este checklist.');}};
 $('#aDel').onclick=e=>{const r=AC.open;if(!r) return;confirmTap(e.currentTarget,async()=>{try{await AC.db.collection('informes').doc(r.id).delete();if(AC.assets){for(const id of [...Object.values(r.fotos||{}),r.planImg].filter(Boolean)){try{await AC.assets.delete(id);}catch(_){}}}acClose();toast('Checklist borrado del Archivo central.');}catch(err){toast('No se pudo borrar (necesitas ser editor).');}});};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#home').hidden&&hasData(S)) closeHome();if(e.key==='Escape'&&!$('#aViewer').hidden) acClose();if(e.key==='Escape'&&!$('#lightbox').hidden) $('#lbClose').click();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#cfg').hidden){closeCfg();return;} if(e.key==='Escape'&&!$('#home').hidden&&hasData(S)) closeHome();if(e.key==='Escape'&&!$('#aViewer').hidden) acClose();if(e.key==='Escape'&&!$('#lightbox').hidden) $('#lbClose').click();});
 (async()=>{
   const C=window.claude&&typeof window.claude.use==='function'?window.claude:null; if(!C) return;
   const [db,assets,user]=await Promise.all(['db','assets','user'].map(n=>C.use(n).catch(()=>null)));
@@ -3840,7 +3985,7 @@ const down=()=>saveFile(repName(S),reportHTML(S),'text/html'), share=()=>shareFi
 $('#vDrive').onclick=()=>drvSyncUI(null,false); $('#bDown').onclick=down; $('#vDown').onclick=down; $('#bXls').onclick=()=>downXls(S); $('#vXls').onclick=()=>downXls(S); $('#bShare').onclick=share; $('#vShare').onclick=share;
 $('#vPrint').onclick=()=>{$('#printRoot').innerHTML=reportBody(S,stampNow());try{window.print();}catch(e){toast('Este navegador no permite imprimir desde aquí.');}};
 $('#bSendCk').onclick=()=>sendChecklist();
-document.addEventListener('click',e=>{const b=e.target.closest('#bUsePrev'); if(!b) return; const r=hRecs&&hRecs.find(x=>x.id===b.dataset.rec); if(!r) return; const x=normalize(r.state);
+document.addEventListener('click',async e=>{const b=e.target.closest('#bUsePrev'); if(!b) return; const r=hRecs&&hRecs.find(x=>x.id===b.dataset.rec); if(!r) return; let x; try{x=await stFull(r);}catch(_){x=normalize(r.state);}
   const prev=JSON.stringify([S.ant,S.adj.topoAnt]);
   S.ant={dtm:x.res.dtm,sobre:x.res.sobre,sube:x.res.sube,pis:x.res.pis,des:x.res.des}; S.adj.topoAnt=JSON.parse(JSON.stringify(x.adj.topoRes||[]));
   fillInputs(); renderAdj(); refresh(); toast('Se copiaron SOBRE, SUBE, SUBE Piso, desarrollo, DTM e informe de topografía del disparo anterior.',{label:'Deshacer',fn:()=>{const [a,t]=JSON.parse(prev);S.ant=a;S.adj.topoAnt=t;fillInputs();renderAdj();refresh();}});});
@@ -3855,7 +4000,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+REPORT_CSS+'</style>');
 
 /* ---------- inicio ---------- */
 /* aviso de actualización: 'down' (descargando), 'ready' (lista: cerrar y abrir), 'done' (ya aplicada). La versión web (service worker) llama a window.chkUpd */
-const FORM_SHORT={"30":["Pantalla ordenada en el PC"],"29":["Plano UCL nuevo"],"28":["Planos NP y UCL con doble zapatera nuevos","FC de diseño fijo por plano"],"27":["Carpeta por postura en Drive","Informe y Excel sin lista de pulsos débiles"],"26":["Subir a Drive todos los terminados"],"25":["Google Drive listo para conectar"],"24":["Posturas agrupadas por semana","Buscador de posturas","Fecha y DTM en cada tarjeta"],"23":["Aviso de actualización más corto"],"22": ["Se guarda solo en Drive al confirmar", "Los cambios posteriores se suben solos"], "21": ["Guardar y abrir checklists en Google Drive"], "20": ["Textos completos en el celular"], "19": ["Nuevo criterio de pulso débil"], "18": ["Vibraciones: con pulso, débil o sin pulso"], "17": ["Gráficos de vibraciones con zoom", "Vista por tipo de pozo"], "16": ["Pregunta \"¿Hubo monitoreo?\""], "15": ["Detonadores sin pulso en el plano"], "14": ["Lectura directa del .IDFW"], "13": ["Monitoreo de vibraciones en el cierre"], "12": ["Famecorte en amarillo más intenso"], "11": ["Nuevos colores de explosivo"], "10": ["Famecorte como explosivo aparte"], "9": ["SUBE Piso automático desde topografía"], "8": ["Campo SUBE Piso"], "7": ["Excel en una sola hoja"], "6": ["Excel con hojas Datos y Fila"], "5": ["Informe en Excel"], "4": ["Aviso de actualizaciones"], "3": ["Menú de opciones en cada postura"], "2": ["Lectura del informe de topografía"], "1": ["Perforación y carguío comparten datos"], "0": ["Primera versión formal"]};
+const FORM_SHORT={"31":["Menú ⚙ Configuración aparte","Abre rápido con muchos checklists","Liberar espacio y proteger datos","Informe sin secciones vacías","Vibraciones con valores del registro"],"30":["Pantalla ordenada en el PC"],"29":["Plano UCL nuevo"],"28":["Planos NP y UCL con doble zapatera nuevos","FC de diseño fijo por plano"],"27":["Carpeta por postura en Drive","Informe y Excel sin lista de pulsos débiles"],"26":["Subir a Drive todos los terminados"],"25":["Google Drive listo para conectar"],"24":["Posturas agrupadas por semana","Buscador de posturas","Fecha y DTM en cada tarjeta"],"23":["Aviso de actualización más corto"],"22": ["Se guarda solo en Drive al confirmar", "Los cambios posteriores se suben solos"], "21": ["Guardar y abrir checklists en Google Drive"], "20": ["Textos completos en el celular"], "19": ["Nuevo criterio de pulso débil"], "18": ["Vibraciones: con pulso, débil o sin pulso"], "17": ["Gráficos de vibraciones con zoom", "Vista por tipo de pozo"], "16": ["Pregunta \"¿Hubo monitoreo?\""], "15": ["Detonadores sin pulso en el plano"], "14": ["Lectura directa del .IDFW"], "13": ["Monitoreo de vibraciones en el cierre"], "12": ["Famecorte en amarillo más intenso"], "11": ["Nuevos colores de explosivo"], "10": ["Famecorte como explosivo aparte"], "9": ["SUBE Piso automático desde topografía"], "8": ["Campo SUBE Piso"], "7": ["Excel en una sola hoja"], "6": ["Excel con hojas Datos y Fila"], "5": ["Informe en Excel"], "4": ["Aviso de actualizaciones"], "3": ["Menú de opciones en cada postura"], "2": ["Lectura del informe de topografía"], "1": ["Perforación y carguío comparten datos"], "0": ["Primera versión formal"]};
 /* puntos cortos de lo nuevo (lo más reciente primero, máximo 6) */
 function updList(from){const L=FORM.log.filter(l=>l[0]>(from||0)).sort((a,b)=>b[0]-a[0]).flatMap(l=>FORM_SHORT[l[0]]||[l[2]]);
   return L.length?`<ul class="updl">${L.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}${L.length>6?`<li>y ${L.length-6} ${L.length-6===1?'mejora más':'mejoras más'}</li>`:''}</ul>`:'Ya estás usando la versión nueva.';}
@@ -3878,7 +4023,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-upd]'); if
   setTimeout(rl,2500); autoHist(true).catch(()=>{}).then(rl);});
 {let lr=0; try{lr=+localStorage.getItem('chk-dmc-rev')||(localStorage.getItem(KEY)?FORM.rev-1:0); localStorage.setItem('chk-dmc-rev',String(FORM.rev));}catch(_){}
  if(lr&&lr<FORM.rev) setTimeout(()=>chkUpd('done',{from:lr}),700);}
-buildUI(); setupHelp(); applyPref(); renderFormInfo(); fillNames(); fillUbt(); fillJumbo(); fillMemo(); loadHistory().then(()=>{if(hRecs!==null&&!/[?&]nomenu/.test(location.search)) openHome();});
+buildUI(); setupHelp(); applyPref(); renderFormInfo(); fillNames(); fillUbt(); fillJumbo(); fillMemo(); loadHistory().then(()=>{if(hRecs!==null&&!/[?&]nomenu/.test(location.search)) openHome(); if(hRecs&&hRecs.length) askPersist(false);});
 const start=hot=>{
   const st=(hot&&hot.d)?hot:loadLocal(); S=normalize(st); mode=defMode(); renderAll();
   try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot) window.claude.hot.snapshot(()=>S);}catch(e){}
@@ -3888,7 +4033,7 @@ if(window.claude&&window.claude.hot&&window.claude.hot.ready) window.claude.hot.
 </script>
 <script>
 {
-  const BUILD='chk-dmc-5b5189d3';
+  const BUILD='chk-dmc-64b5edfe';
   /* actualizaciones: el service worker baja la versión nueva en segundo plano; se avisa "descargando" y luego "lista" */
   if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)) addEventListener('load',async()=>{
     const sw=navigator.serviceWorker, had=!!sw.controller, U=(s,o)=>{try{window.chkUpd&&window.chkUpd(s,o);}catch(e){}}; let shown=false, down=false;
