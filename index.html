@@ -92,10 +92,15 @@ body.mina{--line:#8f8a7f;--muted:#2f3337}
 .wrap>.dcol{display:grid;gap:14px;align-content:start;min-width:0}
 .wrap>.dcol>section{min-width:0}
 /* PC: en el paso Plano, herramientas a la izquierda y plano a la derecha */
-#s-plano:not(.full){display:grid;grid-template-columns:minmax(330px,1fr) minmax(0,min(58%,calc(100vh - 290px)));grid-template-rows:auto repeat(24,auto) 1fr;column-gap:20px;align-items:start}
+/* plano lo más grande posible: cabe completo entre la barra de pasos y la barra inferior; las herramientas usan una columna angosta */
+:root{--planH:calc(100vh - var(--stepsH,64px) - var(--barH,72px) - 30px)}
+#s-plano:not(.full){display:grid;grid-template-columns:minmax(310px,420px) minmax(0,1fr);grid-template-rows:repeat(26,auto) 1fr;column-gap:22px;align-items:start}
 #s-plano:not(.full)>*{grid-column:1;min-width:0}
-#s-plano:not(.full)>.ph2{grid-column:1/-1;grid-row:1}
-#s-plano:not(.full)>#planBox{grid-column:2;grid-row:2/-1;position:sticky;top:12px;max-height:calc(100vh - 150px);margin-top:4px}
+#s-plano:not(.full)>.ph2{grid-column:1;grid-row:1}
+#s-plano:not(.full)>#planBox{grid-column:2;grid-row:1/-1;position:sticky;top:calc(var(--stepsH,64px) + 8px);justify-self:center;width:min(100%,calc(var(--planH) / var(--planAR,1)));max-height:var(--planH);margin:0}
+.steps .stp{flex-direction:row;min-height:46px;gap:8px;padding:5px 10px}
+body.mina .steps .stp{min-height:52px}
+.stpbar{margin-top:6px}
 }
 @media(min-width:1000px) and (max-width:1299px){.dcol .g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -483,6 +488,18 @@ input.fixed{background:var(--chip);border-style:dashed;font-weight:700}
 .stg small .cl{font-style:normal}
 .cfg .drvset{margin-top:0;padding-top:0;border-top:0}
 .cfg .drvset h4{font-size:15px;color:var(--muted);margin:0 0 8px}
+.drvhd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px}
+.drvhd b{font-size:16px}
+#drvQ{margin:0 0 10px}
+.drvpost{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px;margin:0 0 8px}
+.drvph{display:flex;flex-direction:column;gap:1px;margin:0 0 8px}.drvph b{font-size:16px;overflow-wrap:anywhere}.drvph small{color:var(--muted);font-size:13px}
+.drvbtns{display:flex;flex-wrap:wrap;gap:8px}
+.drvck{flex:1 1 140px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;white-space:normal}
+.drvck small{color:var(--muted);font-weight:500;font-size:12.5px}
+.drvmore{width:100%}
+#drvQ{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);font-size:16px;color:inherit}
+#drvQ:focus{border-color:var(--acc);outline:none}
+body.mina #drvQ{font-size:20px;min-height:58px}
 </style>
 </head>
 <body>
@@ -1336,6 +1353,36 @@ function planGeom(st){
   return {paths:st.plan.paths,grid:false,unit:st.plan.unit};
 }
 function planImgData(st){const P=st.plan, L=libOf(P); if(L) return st.tipo==='perf'&&L.img0?L.img0.data:L.img?L.img.data:(P.img?P.img.data:''); return P.img?P.img.data:'';}
+/* largos medidos: cada etiqueta se ubica alrededor de su pozo donde no tape otros pozos ni otras etiquetas */
+function medLabels(ML,OBS,RB,W,H,fs,k,f){
+  if(!ML.length) return '';
+  const fz=fs*1.02, g=1.6*k, placed=RB.map(b=>b.slice()), out=[];
+  const ovR=(a,b)=>{const w=Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]), h=Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]); return w>0&&h>0?w*h:0;};
+  const ovC=(r,c)=>{const qx=Math.max(r[0],Math.min(c[0],r[0]+r[2])), qy=Math.max(r[1],Math.min(c[1],r[1]+r[3])), d=Math.hypot(c[0]-qx,c[1]-qy); return d<c[2]?(c[2]-d)*c[2]*2.2:0;};
+  const dens=L=>OBS.reduce((a,c)=>a+(Math.hypot(c[0]-L.cx,c[1]-L.cy)<L.R*5?1:0),0);
+  const order=ML.map(L=>Object.assign(L,{dn:dens(L)})).sort((a,b)=>b.dn-a.dn||a.cy-b.cy||a.cx-b.cx);
+  for(const L of order){
+    const bw=L.tx.length*fz*0.58+fz*0.62, bh=fz*1.24, c=[];
+    for(const [far,R] of [[0,L.R+g],[1,L.R+g+bh*0.95],[2,L.R+g+bh*2]]){
+      const d=R*0.72;
+      c.push([L.cx+R,L.cy-bh/2,far],[L.cx+d,L.cy+d,far],[L.cx+d,L.cy-d-bh,far],[L.cx-R-bw,L.cy-bh/2,far],[L.cx-d-bw,L.cy+d,far],[L.cx-d-bw,L.cy-d-bh,far],[L.cx-bw/2,L.cy+R,far],[L.cx-bw/2,L.cy-R-bh,far]);
+    }
+    let best=null, bc=Infinity;
+    c.forEach(([x,y,far],i)=>{
+      const r=[x,y,bw,bh]; let cost=far*bh*bh*0.6+i*0.01;
+      if(x<1||y<1||x+bw>W-1||y+bh>H-1) cost+=1e6;
+      for(const b of placed) cost+=ovR(r,b)*12;
+      for(const o of OBS) cost+=ovC(r,o);
+      if(cost<bc){bc=cost;best=[x,y,far];}
+    });
+    const [bx,by,far]=best; placed.push([bx,by,bw,bh]);
+    let ln='';
+    if(far){const mx=bx+bw/2, my=by+bh/2, a=Math.atan2(my-L.cy,mx-L.cx), qx=Math.max(bx,Math.min(L.cx,bx+bw)), qy=Math.max(by,Math.min(L.cy,by+bh));
+      ln=`<path d="M${f(L.cx+Math.cos(a)*L.R)} ${f(L.cy+Math.sin(a)*L.R)}L${f(qx)} ${f(qy)}" stroke="#0369a1" stroke-width="${f(1.1*k)}"/>`;}
+    out.push(`${ln}<rect x="${f(bx)}" y="${f(by)}" width="${f(bw)}" height="${f(bh)}" rx="${f(bh*0.28)}" fill="#ffffff" fill-opacity="0.96" stroke="#0369a1" stroke-width="${f(1.2*k)}"/><text x="${f(bx+bw/2)}" y="${f(by+bh*0.76)}" font-size="${f(fz)}" font-weight="800" text-anchor="middle" fill="#0c4a6e">${esc(L.tx)}</text>`);
+  }
+  return out.join('');
+}
 function planSVG(st,o){
   const P=st.plan, G=planGeom(st), hs=P.holes, img=P.src==='imagen'&&P.img?P.img:null;
   let minx=Infinity,maxx=-Infinity,miny=Infinity,maxy=-Infinity;
@@ -1357,7 +1404,7 @@ function planSVG(st,o){
   for(const p of G.paths) base+=`<path d="M${p.map(q=>f(X(q[0]))+' '+f(Y(q[1]))).join('L')}" fill="none" stroke="${o.ink}" stroke-width="${f(1.7*k)}" stroke-linejoin="round" stroke-linecap="round"/>`;
   let ov='';
   for(const sk of P.strokes) ov+=`<path d="M${sk.pts.map(q=>f(X(q[0]))+' '+f(Y(q[1]))).join('L')}" fill="none" stroke="${o.acc}" stroke-width="${f(2.8*k)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const leg=st.v<2, CG=st.tipo==='carg'&&!leg;
+  const leg=st.v<2, CG=st.tipo==='carg'&&!leg, OBS=[], ML=[], RB=[];
   for(const h of hs){
     const cx=f(X(h.x)), cy=f(Y(h.y)), on=leg||isCnt(h), col=h.roto?TC.roto:TC[h.t], R0=img&&h.t!=='marca'?Math.max(hr*0.8,(h.r||0)*s+1.8*k):hr;
     if(h.t==='marca'){if(!h.nc) ov+=`<circle cx="${cx}" cy="${cy}" r="${f(hr*0.9)}" fill="none" stroke="${o.acc}" stroke-width="${f(2.4*k)}"/>`;}
@@ -1381,11 +1428,13 @@ function planSVG(st,o){
     if(h.roto&&!leg) ov+=`<text x="${cx}" y="${f(+cy+hr+fs*1.05)}" text-anchor="middle" font-size="${f(fs*0.95)}" font-weight="700" fill="${TC.roto}" stroke="${halo}" stroke-width="${f(3*k)}" paint-order="stroke">R</text>`;
     if(h.tc&&CG){const R2=(img?R0:hr)*1.2+3.2*k; ov+=`<circle cx="${cx}" cy="${cy}" r="${f(R2)}" fill="none" stroke="${img?'#111111':o.ink}" stroke-width="${f(1.6*k)}" stroke-dasharray="${f(2.5*k)} ${f(2*k)}"/><text x="${f(Math.max(fs*0.1,cx-R2*0.75-fs*0.62))}" y="${f(Math.max(fs*0.95,cy-R2*0.6))}" font-size="${f(fs*0.95)}" font-weight="800" fill="${img?'#111111':o.ink}" stroke="${halo}" stroke-width="${f(3*k)}" paint-order="stroke">T</text>`;}
     if(h.ex&&!leg) ov+=`<text x="${f(+cx-hr-2*k)}" y="${f(cy-hr+2*k)}" text-anchor="end" font-size="${f(fs*1.15)}" font-weight="800" fill="${o.acc}" stroke="${halo}" stroke-width="${f(3*k)}" paint-order="stroke">+</text>`;
-    if(num(h.m)!=null){const tx=fmt(num(h.m),2), fz=fs*1.15, bw=tx.length*fz*0.6+fz*0.7, bh=fz*1.3, bx=Math.min(+cx+hr*0.6,W-bw-1), by=Math.min(+cy+hr*0.6,H-bh-1);
-      ov+=`<rect x="${f(bx)}" y="${f(by)}" width="${f(bw)}" height="${f(bh)}" rx="${f(bh*0.28)}" fill="#ffffff" fill-opacity="0.96" stroke="#0369a1" stroke-width="${f(1.3*k)}"/><text x="${f(bx+bw/2)}" y="${f(by+bh*0.76)}" font-size="${f(fz)}" font-weight="800" text-anchor="middle" fill="#0c4a6e">${esc(tx)}</text>`;}
+    if(h.t!=='marca') OBS.push([+cx,+cy,(h.nc?Math.max(hr*1.15,R0*1.25):R0)+1.2*k]);
+    if(num(h.m)!=null) ML.push({cx:+cx,cy:+cy,R:R0,tx:fmt(num(h.m),2)});
+    if(h.ret.trim()) RB.push([+cx+hr+2*k,cy-hr-1*k-fs*1.1,h.ret.trim().length*fs*0.62,fs*1.15]);
     if(h.ret.trim()) ov+=`<text x="${f(+cx+hr+2*k)}" y="${f(cy-hr-1*k)}" font-size="${f(fs*1.1)}" font-weight="700" fill="${o.acc}" stroke="${halo}" stroke-width="${f(3.5*k)}" paint-order="stroke">${esc(h.ret.trim())}</text>`;
     if(o.sel===h.id) ov+=`<circle cx="${cx}" cy="${cy}" r="${f(hr+6*k)}" fill="none" stroke="${o.acc}" stroke-width="${f(2.6*k)}" stroke-dasharray="${f(4*k)} ${f(3*k)}"/>`;
   }
+  ov+=medLabels(ML,OBS,RB,W,H,fs,k,f);
   for(const n of P.notes){
     const t=n.text.trim()||(o.sel===n.id?'…':''); if(!t) continue;
     const nx=f(X(n.x)), ny=f(Y(n.y)), nfs=fs*1.2;
@@ -2120,12 +2169,34 @@ async function drvShowList(){
   if(!drvCid()||!DRV.email){toast('Primero conecta Google Drive en ⚙ Configuración.');openCfg();return;}
   if(!navigator.onLine){toast('Sin conexión. Abre desde Drive cuando tengas señal.');return;}
   try{await drvToken();}catch(e){toast(e.message);return;}
-  box.hidden=false; box.innerHTML='<p class="hint">Buscando checklists en Drive…</p>';
-  try{const L=(await gdList(`appProperties has { key='dmcK' and value='ck' } and trashed=false`,'id,name,modifiedTime,appProperties,lastModifyingUser(displayName)')).sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime))).slice(0,40);
+  box.hidden=false; GT.q=''; GT.n=6; box.innerHTML='<p class="hint">Buscando checklists en Drive…</p>';
+  try{const L=(await gdList(`appProperties has { key='dmcK' and value='ck' } and trashed=false`,'id,name,modifiedTime,appProperties,lastModifyingUser(displayName)')).sort((a,b)=>String(b.modifiedTime).localeCompare(String(a.modifiedTime)));
     GT.list=L;
-    box.innerHTML=L.length?`<p class="hint">Checklists en Drive, del más reciente al más antiguo. Toca uno para abrirlo aquí.</p>${L.map((f,i)=>`<button class="btn drvitem" type="button" data-drvopen="${i}"><b>${esc(f.name.replace(/^checklist_DMC_/,'').replace(/\.html$/,'').replace(/_/g,' '))}</b><small>Guardado el ${esc(fdt(f.modifiedTime))}${f.lastModifyingUser&&f.lastModifyingUser.displayName?' por '+esc(f.lastModifyingUser.displayName):''}</small></button>`).join('')}`:'<p class="hint">Todavía no hay checklists guardados en Drive desde la app.</p>';}
+    if(!L.length){box.innerHTML='<div class="drvhd"><b>Checklists en Google Drive</b><button class="btn sm" type="button" data-drvclose>Cerrar ✕</button></div><p class="hint">Todavía no hay checklists guardados en Drive desde la app.</p>';return;}
+    box.innerHTML=`<div class="drvhd"><b>Checklists en Google Drive</b><button class="btn sm" type="button" data-drvclose>Cerrar ✕</button></div>
+      <input type="search" id="drvQ" autocomplete="off" placeholder="Buscar postura o fecha (ej: CX31, 12-12)" aria-label="Buscar en Google Drive"><div id="drvRes"></div>`;
+    renderDrvList();}
   catch(e){console.error(e); box.innerHTML=`<p class="hint">${esc(drvErr(e))}</p>`;}
 }
+/* lista de Drive agrupada por postura, con buscador: no se alarga aunque haya cientos de checklists */
+function drvParse(f){const raw=String(f.name||'').replace(/^checklist_DMC_/,'').replace(/\.html?$/i,''), p=raw.split('_'); let tipo=/^(PERF|CARG)$/i.test(p[0])?p.shift().toUpperCase():''; let fecha=''; if(p.length&&/^\d{4}-\d{2}-\d{2}$/.test(p[p.length-1])) fecha=p.pop(); return {tipo,fecha,frente:p.join(' ').trim()||raw};}
+function renderDrvList(){
+  const el=$('#drvRes'); if(!el||!GT.list) return;
+  const nq=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s_-]+/g,' ').trim();
+  const q=nq(GT.q), here=new Set((hRecs||[]).map(r=>r.state&&r.state.drive&&r.state.drive.id).filter(Boolean)), G=new Map();
+  GT.list.forEach((f,i)=>{const P=drvParse(f), key=nq(P.frente); if(!G.has(key)) G.set(key,{frente:P.frente,last:f.modifiedTime,items:[]}); G.get(key).items.push({i,f,P});});
+  let A=[...G.values()];
+  if(q){const qs=q.split(' ').filter(Boolean); A=A.filter(g=>{const t=nq(g.frente+' '+g.items.map(x=>x.P.fecha+' '+(x.P.fecha?fd(x.P.fecha):'')).join(' ')); return qs.every(w=>t.includes(w));});}
+  const N=q?A.length:Math.min(A.length,GT.n||6), TN2={PERF:'Perforación',CARG:'Carguío'};
+  el.innerHTML=(A.length?`<p class="hint">${q?`${A.length} ${pl(A.length,'postura encontrada','posturas encontradas')}.`:`Posturas guardadas, de la más reciente a la más antigua${A.length>N?` (se muestran ${N} de ${A.length}; busca para encontrar otra)`:''}.`} Toca un checklist para abrirlo aquí.</p>`:`<p class="hint">No encontré posturas con "${esc(GT.q)}".</p>`)
+   +A.slice(0,N).map(g=>`<div class="drvpost"><div class="drvph"><b>${esc(g.frente)}</b><small>Guardado el ${esc(fdt(g.last))}${g.items[0].f.lastModifyingUser&&g.items[0].f.lastModifyingUser.displayName?' por '+esc(g.items[0].f.lastModifyingUser.displayName):''}</small></div><div class="drvbtns">${g.items.sort((a,b)=>(a.P.tipo==='PERF'?0:1)-(b.P.tipo==='PERF'?0:1)||String(b.P.fecha).localeCompare(String(a.P.fecha))).map(x=>`<button class="btn sm drvck" type="button" data-drvopen="${x.i}"><b>${esc(TN2[x.P.tipo]||'Checklist')}</b><small>${x.P.fecha?esc(fd(x.P.fecha)):esc(fdt(x.f.modifiedTime))}${here.has(x.f.id)?' · en este equipo':''}</small></button>`).join('')}</div></div>`).join('')
+   +(!q&&A.length>N?`<button class="btn ghost drvmore" type="button" data-drvmore>Ver más posturas (${A.length-N})</button>`:'');
+}
+document.addEventListener('input',e=>{if(e.target.id==='drvQ'){GT.q=e.target.value; renderDrvList();}});
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-drvclose]')){const b=$('#drvList'); if(b){b.hidden=true; b.innerHTML='';} return;}
+  if(e.target.closest('[data-drvmore]')){GT.n=(GT.n||6)+10; renderDrvList(); return;}
+});
 function renderDrvSet(){
   const el=$('#drvSet'); if(!el) return; const cid=drvCid(), on=!!(cid&&DRV.email);
   el.innerHTML=`<h4>Google Drive</h4>`+(on
@@ -2148,7 +2219,7 @@ async function drvConnect(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-drv]'), o=e.target.closest('[data-drvopen]');
   if(o){const f=GT.list&&GT.list[+o.dataset.drvopen]; if(f) drvOpenFile(f); return;}
-  if(e.target.closest('#homeDrive')){drvShowList();return;}
+  if(e.target.closest('#homeDrive')){const bx=$('#drvList'); if(bx&&!bx.hidden&&GT.list){bx.hidden=true; bx.innerHTML=''; return;} drvShowList();return;}
   if(!b) return; const k=b.dataset.drv;
   if(k==='on') drvConnect();
   else if(k==='off'){try{if(GT.tok&&window.google&&google.accounts&&google.accounts.oauth2) google.accounts.oauth2.revoke(GT.tok,()=>{});}catch(_){} GT.tok='';GT.exp=0;DRV.email='';DRV.root=null;drvSave();renderDrvSet();renderDriveState();const l=$('#drvList'); if(l){l.hidden=true;l.innerHTML='';} toast('Google Drive desconectado de este equipo.');}
@@ -2494,8 +2565,16 @@ function layoutDesk(){
   finally{DESK_BUSY=false;}
   if(wasIn&&document.contains(wasIn)) try{wasIn.focus({preventScroll:true});}catch(_){}
 }
+function deskVars(){const r=document.documentElement.style, st=$('#steps'), br=document.querySelector('.bar'); r.setProperty('--stepsH',((st&&st.offsetHeight)||0)+'px'); r.setProperty('--barH',((br&&br.offsetHeight)||0)+'px');}
+try{const ro=new ResizeObserver(()=>deskVars()); ['#steps','.bar'].forEach(q=>{const e=document.querySelector(q); if(e) ro.observe(e);});}catch(_){}
+try{let pw=0, pt=0; const ro2=new ResizeObserver(en=>{const w=en[0].contentRect.width; if(!pw){pw=w;return;} if(Math.abs(w-pw)/pw>0.06){pw=w; clearTimeout(pt); pt=setTimeout(()=>{try{renderPlan();}catch(_){}},120);}}); const pb=document.querySelector('#planBox'); if(pb) ro2.observe(pb);}catch(_){}
 try{DESK.addEventListener('change',()=>{layoutDesk(); if(typeof renderPlan==='function') try{renderPlan();}catch(_){}});}catch(_){}
-function setStep(id,o){STEP=id;applyStep();if(!(o&&o.keep)) window.scrollTo({top:0});}
+function setStep(id,o){STEP=id;applyStep();if(!(o&&o.keep)){
+  /* PC, paso Plano: el plano queda completo a la vista, justo bajo la barra de pasos */
+  const sp=$('#s-plano');
+  if(id==='plano'&&DESK.matches&&sp&&!sp.classList.contains('full')){deskVars(); const st=$('#steps'), y=sp.getBoundingClientRect().top+window.scrollY-((st&&st.offsetHeight)||0)-8; window.scrollTo({top:Math.max(0,y)});}
+  else window.scrollTo({top:0});
+}}
 function renderSteps(){
   const L=STEPS(S.tipo), idx=L.findIndex(x=>x[0]===STEP), st=k=>{let w='ok';for(const id in STEPMAP){if(STEPMAP[id]!==k) continue;const v=SECW[id.slice(2)];if(v==='err') return 'err';if(v==='warn') w='warn';}return w;};
   setH($('#steps'),STEP==='admin'?'':`<div class="stprow">${L.map(([k,l],i)=>`<button type="button" class="stp${k===STEP?' on':''}${i<idx?' past':''}" data-step="${k}"><span class="n">${i+1}</span><span class="l">${l}</span><i class="${st(k)==='err'?'err-d':st(k)==='warn'?'warn-d':'ok-d'}"></i></button>`).join('')}</div><div class="stpbar"><i style="width:${Math.round((idx+1)/L.length*100)}%"></i></div>`);
@@ -2587,6 +2666,7 @@ function renderPlan(){
   const box=$('#planBox'), dw=Math.max(200,(box.clientWidth||600)*zoom), k=Math.min(3,Math.max(0.35,700/dw)), P=S.plan, img=P.src==='imagen'&&P.img?P.img:null;
   V=planSVG(S,{k,sel,id:'planSvg',bg:'var(--field)',ink:'var(--ink)',red:'var(--err)',acc:'var(--acc)',grid:'var(--line)',imgHref:img?'':null});
   const imd=img?planImgData(S):'', key=V.base+'|'+V.H+'|'+(img?imd.length+imd.slice(-48):'');
+  box.style.setProperty('--planAR',(V.H/V.W).toFixed(4));
   if($('#planSvg')&&key===lastBase) $('#ov').innerHTML=V.ov;
   else{box.innerHTML=V.svg;lastBase=key;if(img) $('#planSvg image[data-plan-img]').setAttribute('href',imd);}
   $('#planSvg').style.width=(zoom*100)+'%';
@@ -3259,7 +3339,7 @@ const recPid=r=>r.pid||(r.state&&r.state.pid)||'';
 const byNew=(a,b)=>(b.savedAt||'').localeCompare(a.savedAt||'');
 const TNAME={perf:'perforación',carg:'carguío'};
 /* código del formulario: la revisión sube en cada cambio publicado de la app */
-const FORM={code:'DET-CH-PYT-001',rev:31,fecha:'2026-12-23',log:[[31,'2026-12-23','Nueva pantalla ⚙ Configuración, aparte del menú principal: vista del checklist, modo mina, semanas, Google Drive y espacio en el teléfono. La app guarda en memoria solo un resumen de cada checklist (abre rápido aunque haya cientos guardados), pide al navegador proteger los datos y permite liberar espacio dejando en Google Drive los checklists terminados que ya están al día (se descargan al abrirlos). Informe y Excel: se omiten las secciones opcionales sin datos (disparo anterior, resultados, geología, muestra, burden y kilos vacíos) y las vibraciones toman PPV, pulsos y detonadores sin pulso del registro si no se copiaron.'],[30,'2026-12-23','En el PC (pantalla ancha) las secciones de cada paso se ordenan en dos columnas sin dejar media pantalla vacía, y en el paso Plano el plano queda al lado de las herramientas. En el celular no cambia.'],[29,'2026-12-23','Plano tipo nuevo para UCL sin doble zapatera: sin números, con los retardos de diseño del plano nuevo. Los checklists ya hechos mantienen su plano anterior.'],[28,'2026-12-23','Planos tipo nuevos para NP con y sin doble zapatera y UCL con doble zapatera: sin título ni números, con los retardos de diseño del plano nuevo. Factor de carga de diseño fijo según el plano: NP con doble zapatera 3,89; NP 3,30; UCL con doble zapatera 3,57; UCL 3,11 kg/m³. Los checklists ya hechos mantienen su plano anterior.'],[27,'2026-12-23','Google Drive: dentro de la semana, los archivos de cada postura van en una carpeta con su nombre (en Checklists, Monitoreos e Imágenes). Los checklists ya subidos se mueven a su carpeta al volver a guardarlos. Informe y Excel: se quita la lista de pulsos débiles y el Excel incluye el plano con el estado de cada pozo.'],[26,'2026-12-23','Google Drive: botón en Ajustes para subir de una vez todos los checklists terminados que aún no están en Drive, con el detalle de los que no se pudieron subir.'],[25,'2026-12-23','Google Drive: el Client ID de la app queda incluido, así que en cada equipo basta con tocar "Conectar con Google".'],[24,'2026-12-23','Menú principal: posturas agrupadas por semana (turno) y desplegables, buscador de posturas, y tarjetas con la fecha de perforación y de carguío y el DTM de resultado (también se puede buscar por DTM). En Ajustes se elige el día en que empieza la semana (martes por defecto).'],[23,'2026-12-23','Aviso de actualización resumido en puntos cortos con lo nuevo de cada revisión.'],[22,'2026-12-23','Google Drive automático: el checklist se guarda en Drive al confirmarlo, y los cambios posteriores se suben solos mientras el permiso de Google siga vigente (1 hora); si no, queda el aviso para guardarlo con el botón.'],[21,'2026-12-23','Google Drive: cada checklist se guarda en DET › 05. Registros de Terreno › año › mes › semana (según su fecha): el archivo del checklist y el Excel en Checklists, el registro de vibraciones y el Blaster Report en Monitoreos, y las fotos en Imágenes. Se puede abrir desde Drive en otro equipo (PC o celular) y avisa si el checklist se editó en otro equipo.'],[20,'2026-12-22','Textos completos en el celular: las etiquetas de los campos y los botones de explosivo y booster pasan a dos líneas en vez de cortarse, el selector de herramienta del plano usa todo el ancho y se acortan algunos textos (herramientas, grupos y ejemplos).'],[19,'2026-12-22','Vibraciones: pulso débil = pulso menor a 2/3 del pulso típico de su serie del Blaster Report (se compara la rainura con la rainura, el contorno con el contorno, etc.), medido en el canal del gráfico.'],[18,'2026-12-22','Vibraciones: cada detonador queda solo como con pulso, pulso débil o sin pulso visible (se quita "superpuesto"). En retardos muy seguidos, como la rainura, se revisa si la señal sube justo en ese retardo.'],[17,'2026-12-22','Vibraciones: gráficos con el formato de los informes de monitoreo (señal del canal principal, eje en tiempo del Blaster Report, número de detonador sobre cada pulso y "falta N°" en rojo), uno a la vez según el botón Todo, Rainura, Auxiliares, Contorno o Zapateras. Los gráficos y el plano se pueden ampliar con zoom. Sin plano con pozos, los grupos se estiman con las series del Blaster Report.'],[16,'2026-12-22','Monitoreo de vibraciones: pregunta inicial "¿Hubo monitoreo?". Si la respuesta es No, la sección queda oculta y no aparece en el informe ni en las observaciones. El CSV agrega la columna "Monitoreo de vibraciones" al final.'],[15,'2026-12-22','Vibraciones en el plano: estado estimado de cada detonador sobre el plano tipo (con pulso, débil, superpuesto o sin pulso visible) y botones para ver la rainura, auxiliares, contorno o zapateras con el registro ampliado. El informe agrega el plano y una tabla por tipo de pozo.'],[14,'2026-12-22','Vibraciones: lectura directa del .IDFW sin exportar a ASCII, filtro de deriva lenta del geófono (aviso cuando un canal no está bien acoplado) y lista de detonadores con pulso débil en el informe.'],[13,'2026-12-22','Monitoreo de vibraciones en el cierre de carguío: lectura del registro del sismógrafo (.IDFW del Minimate o ASCII), PPV y pulsos, y cruce con el Blaster Report para detectar detonadores sin pulso visible.'],[12,'2026-12-22','Famecorte en amarillo ámbar, más intenso y cercano al naranjo.'],[11,'2026-12-22','Colores de explosivo en el plano de carguío: Emulsión azul, Famecorte amarillo y Encartuchado fucsia.'],[10,'2026-12-22','Plano de carguío: Famecorte como explosivo aparte (color celeste), además de Emulsión PDBG y Encartuchado.'],[9,'2026-12-22','SUBE Piso calculado al adjuntar el informe de topografía: subexcavación bajo la gradiente en los perfiles, sobre el área de diseño. DTM también desde la portada.'],[8,'2026-12-22','SUBE Piso (subexcavación de piso) en Disparo anterior y Resultados, con su comparación, informe, Excel y CSV.'],[7,'2026-12-13','El Excel vuelve a ser una sola hoja (informe de una página).'],[6,'2026-12-12','Excel con hojas "Datos" (un dato por fila, siempre en la misma celda, para referenciarlo desde otro informe) y "Fila" (mismas columnas del CSV).'],[5,'2026-12-12','Informe en Excel: una hoja horizontal ajustada a una página, con plano, tablas, comentarios y fotos.'],[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
+const FORM={code:'DET-CH-PYT-001',rev:32,fecha:'2026-12-25',log:[[32,'2026-12-25','Abrir desde Google Drive: lista agrupada por postura (perforación y carguío juntos), con buscador por postura o fecha y botón Ver más; se cierra con ✕. En el PC el plano es más grande: las herramientas usan una columna angosta, el plano cabe completo bajo la barra de pasos y esa barra es más baja. Los largos medidos se ubican alrededor de cada pozo sin taparse entre sí ni tapar otros pozos (también en el informe).'],[31,'2026-12-23','Nueva pantalla ⚙ Configuración, aparte del menú principal: vista del checklist, modo mina, semanas, Google Drive y espacio en el teléfono. La app guarda en memoria solo un resumen de cada checklist (abre rápido aunque haya cientos guardados), pide al navegador proteger los datos y permite liberar espacio dejando en Google Drive los checklists terminados que ya están al día (se descargan al abrirlos). Informe y Excel: se omiten las secciones opcionales sin datos (disparo anterior, resultados, geología, muestra, burden y kilos vacíos) y las vibraciones toman PPV, pulsos y detonadores sin pulso del registro si no se copiaron.'],[30,'2026-12-23','En el PC (pantalla ancha) las secciones de cada paso se ordenan en dos columnas sin dejar media pantalla vacía, y en el paso Plano el plano queda al lado de las herramientas. En el celular no cambia.'],[29,'2026-12-23','Plano tipo nuevo para UCL sin doble zapatera: sin números, con los retardos de diseño del plano nuevo. Los checklists ya hechos mantienen su plano anterior.'],[28,'2026-12-23','Planos tipo nuevos para NP con y sin doble zapatera y UCL con doble zapatera: sin título ni números, con los retardos de diseño del plano nuevo. Factor de carga de diseño fijo según el plano: NP con doble zapatera 3,89; NP 3,30; UCL con doble zapatera 3,57; UCL 3,11 kg/m³. Los checklists ya hechos mantienen su plano anterior.'],[27,'2026-12-23','Google Drive: dentro de la semana, los archivos de cada postura van en una carpeta con su nombre (en Checklists, Monitoreos e Imágenes). Los checklists ya subidos se mueven a su carpeta al volver a guardarlos. Informe y Excel: se quita la lista de pulsos débiles y el Excel incluye el plano con el estado de cada pozo.'],[26,'2026-12-23','Google Drive: botón en Ajustes para subir de una vez todos los checklists terminados que aún no están en Drive, con el detalle de los que no se pudieron subir.'],[25,'2026-12-23','Google Drive: el Client ID de la app queda incluido, así que en cada equipo basta con tocar "Conectar con Google".'],[24,'2026-12-23','Menú principal: posturas agrupadas por semana (turno) y desplegables, buscador de posturas, y tarjetas con la fecha de perforación y de carguío y el DTM de resultado (también se puede buscar por DTM). En Ajustes se elige el día en que empieza la semana (martes por defecto).'],[23,'2026-12-23','Aviso de actualización resumido en puntos cortos con lo nuevo de cada revisión.'],[22,'2026-12-23','Google Drive automático: el checklist se guarda en Drive al confirmarlo, y los cambios posteriores se suben solos mientras el permiso de Google siga vigente (1 hora); si no, queda el aviso para guardarlo con el botón.'],[21,'2026-12-23','Google Drive: cada checklist se guarda en DET › 05. Registros de Terreno › año › mes › semana (según su fecha): el archivo del checklist y el Excel en Checklists, el registro de vibraciones y el Blaster Report en Monitoreos, y las fotos en Imágenes. Se puede abrir desde Drive en otro equipo (PC o celular) y avisa si el checklist se editó en otro equipo.'],[20,'2026-12-22','Textos completos en el celular: las etiquetas de los campos y los botones de explosivo y booster pasan a dos líneas en vez de cortarse, el selector de herramienta del plano usa todo el ancho y se acortan algunos textos (herramientas, grupos y ejemplos).'],[19,'2026-12-22','Vibraciones: pulso débil = pulso menor a 2/3 del pulso típico de su serie del Blaster Report (se compara la rainura con la rainura, el contorno con el contorno, etc.), medido en el canal del gráfico.'],[18,'2026-12-22','Vibraciones: cada detonador queda solo como con pulso, pulso débil o sin pulso visible (se quita "superpuesto"). En retardos muy seguidos, como la rainura, se revisa si la señal sube justo en ese retardo.'],[17,'2026-12-22','Vibraciones: gráficos con el formato de los informes de monitoreo (señal del canal principal, eje en tiempo del Blaster Report, número de detonador sobre cada pulso y "falta N°" en rojo), uno a la vez según el botón Todo, Rainura, Auxiliares, Contorno o Zapateras. Los gráficos y el plano se pueden ampliar con zoom. Sin plano con pozos, los grupos se estiman con las series del Blaster Report.'],[16,'2026-12-22','Monitoreo de vibraciones: pregunta inicial "¿Hubo monitoreo?". Si la respuesta es No, la sección queda oculta y no aparece en el informe ni en las observaciones. El CSV agrega la columna "Monitoreo de vibraciones" al final.'],[15,'2026-12-22','Vibraciones en el plano: estado estimado de cada detonador sobre el plano tipo (con pulso, débil, superpuesto o sin pulso visible) y botones para ver la rainura, auxiliares, contorno o zapateras con el registro ampliado. El informe agrega el plano y una tabla por tipo de pozo.'],[14,'2026-12-22','Vibraciones: lectura directa del .IDFW sin exportar a ASCII, filtro de deriva lenta del geófono (aviso cuando un canal no está bien acoplado) y lista de detonadores con pulso débil en el informe.'],[13,'2026-12-22','Monitoreo de vibraciones en el cierre de carguío: lectura del registro del sismógrafo (.IDFW del Minimate o ASCII), PPV y pulsos, y cruce con el Blaster Report para detectar detonadores sin pulso visible.'],[12,'2026-12-22','Famecorte en amarillo ámbar, más intenso y cercano al naranjo.'],[11,'2026-12-22','Colores de explosivo en el plano de carguío: Emulsión azul, Famecorte amarillo y Encartuchado fucsia.'],[10,'2026-12-22','Plano de carguío: Famecorte como explosivo aparte (color celeste), además de Emulsión PDBG y Encartuchado.'],[9,'2026-12-22','SUBE Piso calculado al adjuntar el informe de topografía: subexcavación bajo la gradiente en los perfiles, sobre el área de diseño. DTM también desde la portada.'],[8,'2026-12-22','SUBE Piso (subexcavación de piso) en Disparo anterior y Resultados, con su comparación, informe, Excel y CSV.'],[7,'2026-12-13','El Excel vuelve a ser una sola hoja (informe de una página).'],[6,'2026-12-12','Excel con hojas "Datos" (un dato por fila, siempre en la misma celda, para referenciarlo desde otro informe) y "Fila" (mismas columnas del CSV).'],[5,'2026-12-12','Informe en Excel: una hoja horizontal ajustada a una página, con plano, tablas, comentarios y fotos.'],[4,'2026-12-12','Aviso de actualización: la app avisa cuando hay una versión nueva, cuando está lista para aplicarse y qué cambió.'],[3,'2026-12-12','Menú principal: cada postura tiene una flecha con sus opciones (enviar checklist, descargar informe, borrar).'],[2,'2026-12-12','Lectura del informe de excavación de Topografía: SOBRE y SUBE desde la fila PROM de la tabla (hoja 3) y DTM desde su columna.'],[1,'2026-12-12','Perforación y carguío de una postura comparten disparo anterior, informe de topografía, geología y largos medidos; se pueden traer los resultados del disparo anterior de la misma frente; lectura de promedios desde el informe de topografía; largos medidos más claros en el plano.'],[0,'2026-12-10','Primera versión formal: trabajo por pasos, vista Terreno/Completa, modo mina, vocabulario único e informe con código y encabezado.']]};
 const formTag=()=>`${FORM.code} Rev. ${FORM.rev}`;
 let autoT=null;
 function autoHist(now){clearTimeout(autoT); if(hRecs===null||!hasData(S)||S.hid==='demo') return Promise.resolve(false); if(now) return saveHistory(true); autoT=setTimeout(()=>saveHistory(true),1500); return Promise.resolve(true);}
@@ -4000,7 +4080,7 @@ document.head.insertAdjacentHTML('beforeend','<style>'+REPORT_CSS+'</style>');
 
 /* ---------- inicio ---------- */
 /* aviso de actualización: 'down' (descargando), 'ready' (lista: cerrar y abrir), 'done' (ya aplicada). La versión web (service worker) llama a window.chkUpd */
-const FORM_SHORT={"31":["Menú ⚙ Configuración aparte","Abre rápido con muchos checklists","Liberar espacio y proteger datos","Informe sin secciones vacías","Vibraciones con valores del registro"],"30":["Pantalla ordenada en el PC"],"29":["Plano UCL nuevo"],"28":["Planos NP y UCL con doble zapatera nuevos","FC de diseño fijo por plano"],"27":["Carpeta por postura en Drive","Informe y Excel sin lista de pulsos débiles"],"26":["Subir a Drive todos los terminados"],"25":["Google Drive listo para conectar"],"24":["Posturas agrupadas por semana","Buscador de posturas","Fecha y DTM en cada tarjeta"],"23":["Aviso de actualización más corto"],"22": ["Se guarda solo en Drive al confirmar", "Los cambios posteriores se suben solos"], "21": ["Guardar y abrir checklists en Google Drive"], "20": ["Textos completos en el celular"], "19": ["Nuevo criterio de pulso débil"], "18": ["Vibraciones: con pulso, débil o sin pulso"], "17": ["Gráficos de vibraciones con zoom", "Vista por tipo de pozo"], "16": ["Pregunta \"¿Hubo monitoreo?\""], "15": ["Detonadores sin pulso en el plano"], "14": ["Lectura directa del .IDFW"], "13": ["Monitoreo de vibraciones en el cierre"], "12": ["Famecorte en amarillo más intenso"], "11": ["Nuevos colores de explosivo"], "10": ["Famecorte como explosivo aparte"], "9": ["SUBE Piso automático desde topografía"], "8": ["Campo SUBE Piso"], "7": ["Excel en una sola hoja"], "6": ["Excel con hojas Datos y Fila"], "5": ["Informe en Excel"], "4": ["Aviso de actualizaciones"], "3": ["Menú de opciones en cada postura"], "2": ["Lectura del informe de topografía"], "1": ["Perforación y carguío comparten datos"], "0": ["Primera versión formal"]};
+const FORM_SHORT={"32":["Drive: lista por postura con buscador","Plano más grande en el PC","Largos medidos sin taparse"],"31":["Menú ⚙ Configuración aparte","Abre rápido con muchos checklists","Liberar espacio y proteger datos","Informe sin secciones vacías","Vibraciones con valores del registro"],"30":["Pantalla ordenada en el PC"],"29":["Plano UCL nuevo"],"28":["Planos NP y UCL con doble zapatera nuevos","FC de diseño fijo por plano"],"27":["Carpeta por postura en Drive","Informe y Excel sin lista de pulsos débiles"],"26":["Subir a Drive todos los terminados"],"25":["Google Drive listo para conectar"],"24":["Posturas agrupadas por semana","Buscador de posturas","Fecha y DTM en cada tarjeta"],"23":["Aviso de actualización más corto"],"22": ["Se guarda solo en Drive al confirmar", "Los cambios posteriores se suben solos"], "21": ["Guardar y abrir checklists en Google Drive"], "20": ["Textos completos en el celular"], "19": ["Nuevo criterio de pulso débil"], "18": ["Vibraciones: con pulso, débil o sin pulso"], "17": ["Gráficos de vibraciones con zoom", "Vista por tipo de pozo"], "16": ["Pregunta \"¿Hubo monitoreo?\""], "15": ["Detonadores sin pulso en el plano"], "14": ["Lectura directa del .IDFW"], "13": ["Monitoreo de vibraciones en el cierre"], "12": ["Famecorte en amarillo más intenso"], "11": ["Nuevos colores de explosivo"], "10": ["Famecorte como explosivo aparte"], "9": ["SUBE Piso automático desde topografía"], "8": ["Campo SUBE Piso"], "7": ["Excel en una sola hoja"], "6": ["Excel con hojas Datos y Fila"], "5": ["Informe en Excel"], "4": ["Aviso de actualizaciones"], "3": ["Menú de opciones en cada postura"], "2": ["Lectura del informe de topografía"], "1": ["Perforación y carguío comparten datos"], "0": ["Primera versión formal"]};
 /* puntos cortos de lo nuevo (lo más reciente primero, máximo 6) */
 function updList(from){const L=FORM.log.filter(l=>l[0]>(from||0)).sort((a,b)=>b[0]-a[0]).flatMap(l=>FORM_SHORT[l[0]]||[l[2]]);
   return L.length?`<ul class="updl">${L.slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}${L.length>6?`<li>y ${L.length-6} ${L.length-6===1?'mejora más':'mejoras más'}</li>`:''}</ul>`:'Ya estás usando la versión nueva.';}
@@ -4033,7 +4113,7 @@ if(window.claude&&window.claude.hot&&window.claude.hot.ready) window.claude.hot.
 </script>
 <script>
 {
-  const BUILD='chk-dmc-64b5edfe';
+  const BUILD='chk-dmc-462597a5';
   /* actualizaciones: el service worker baja la versión nueva en segundo plano; se avisa "descargando" y luego "lista" */
   if('serviceWorker' in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)) addEventListener('load',async()=>{
     const sw=navigator.serviceWorker, had=!!sw.controller, U=(s,o)=>{try{window.chkUpd&&window.chkUpd(s,o);}catch(e){}}; let shown=false, down=false;
